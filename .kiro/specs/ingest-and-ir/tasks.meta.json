@@ -1,0 +1,132 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Install dependencies and switch the test runner to Vitest": [
+      {
+        "executionId": "3def47df-18ad-4c43-845f-bf8b3fe2074e",
+        "chatSessionId": "sess_1d6cb235-ee27-48af-8b19-8642004d50dd",
+        "timestamp": 1795977784116
+      },
+      {
+        "executionId": "3def47df-18ad-4c43-845f-bf8b3fe2074e",
+        "chatSessionId": "sess_1d6cb235-ee27-48af-8b19-8642004d50dd",
+        "timestamp": 1795977902923
+      }
+    ],
+    "1.2 Scaffold parse module skeleton and shared test helper": [
+      {
+        "executionId": "3def47df-18ad-4c43-845f-bf8b3fe2074e",
+        "chatSessionId": "sess_1d6cb235-ee27-48af-8b19-8642004d50dd",
+        "timestamp": 1795977903429
+      },
+      {
+        "executionId": "0f413051-7beb-4a43-9901-89cfd7afab4b",
+        "chatSessionId": "sess_6e34c1e5-2319-46c2-b4b2-428156a50509",
+        "timestamp": 1795978080153
+      },
+      {
+        "executionId": "0f413051-7beb-4a43-9901-89cfd7afab4b",
+        "chatSessionId": "sess_6e34c1e5-2319-46c2-b4b2-428156a50509",
+        "timestamp": 1795978333042
+      }
+    ],
+    "1. Set up tooling for packages/engine": [
+      {
+        "executionId": "0f413051-7beb-4a43-9901-89cfd7afab4b",
+        "chatSessionId": "sess_6e34c1e5-2319-46c2-b4b2-428156a50509",
+        "timestamp": 1795978333228
+      }
+    ],
+    "1.3 Remove passWithNoTests from the engine Vitest config": [
+      {
+        "executionId": "2c007856-32f2-466a-a4c3-847e64b67950",
+        "chatSessionId": "sess_6e34c1e5-2319-46c2-b4b2-428156a50509",
+        "timestamp": 1795978490012
+      },
+      {
+        "executionId": "2c007856-32f2-466a-a4c3-847e64b67950",
+        "chatSessionId": "sess_6e34c1e5-2319-46c2-b4b2-428156a50509",
+        "timestamp": 1795978530367
+      }
+    ],
+    "2.1 Create diagnostics constructors, parse context and stub helper": [
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795978668314
+      },
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795978787922
+      }
+    ],
+    "2.2 Implement the size cap check": [
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795978788702
+      },
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795978930886
+      }
+    ],
+    "2.4 Implement YAML document loading with custom tag stubbing": [
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795978789387
+      },
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795978930289
+      }
+    ],
+    "2.3 Write unit tests for the size cap": [
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795978933774
+      },
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795979075921
+      }
+    ],
+    "2.5 Write unit tests for custom tags": [
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795978934565
+      },
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795979075103
+      }
+    ],
+    "2.6 Write unit tests for YAML errors and alias limit": [
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795978935077
+      },
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795979076209
+      }
+    ],
+    "2. Implement diagnostics, size cap and YAML document loading": [
+      {
+        "executionId": "15235780-f37a-43bb-9649-89008eaf522b",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795979076250
+      }
+    ]
+  }
+}
