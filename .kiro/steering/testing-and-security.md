@@ -23,6 +23,7 @@ Source: docs/planning/07, 03 §5, 06 §4, 02 §4–5.
 ## Rules
 
 - **Seed logging:** always log the seed. Failures must be replayable via `{seed, path}`.
+- Only parseAutomations may catch unexpected exceptions, and it reports them with INTERNAL_ERROR_PREFIX. No other function may catch an exception and turn it into a normal result or diagnostic. Expected failures are returned as values, not thrown.
 - **Every bug gets a regression test or property** (a `bugfix-*` spec where applicable).
 - Nothing in the validation or benchmark tables is filled in except from real outputs. Do not invent results.
 

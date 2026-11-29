@@ -151,6 +151,164 @@
         "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
         "timestamp": 1795979843224
       }
+    ],
+    "4.1 Implement shape detection": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980011999
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980119608
+      }
+    ],
+    "4.2 Implement legacy/modern normalisation": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980012097
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980119832
+      }
+    ],
+    "4.3 Implement Zod schema validation at the parsing boundary": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980012180
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980120538
+      }
+    ],
+    "5.1 Implement duration conversion": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980012452
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980121214
+      }
+    ],
+    "5.4 Implement action entity target resolution": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980013133
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980122017
+      }
+    ],
+    "5.5 Implement domain classification": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980122085
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980164429
+      }
+    ],
+    "4.4 Write unit tests for shape, normalisation and schema": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980172727
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980253946
+      }
+    ],
+    "5.2 Write property test for duration conversion": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980173187
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980254069
+      }
+    ],
+    "5.3 Write unit tests for duration conversion": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980173741
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980254280
+      }
+    ],
+    "5.6 Write unit tests for entities and domains": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980174299
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980255240
+      }
+    ],
+    "4. Implement shape detection, normalisation and schema validation": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980253994
+      }
+    ],
+    "5. Implement leaf helpers: durations, entity targets, domains": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980255284
+      }
+    ],
+    "6. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980257897
+      },
+      {
+        "executionId": "238dfa14-ea81-470a-87d1-b903f39d903d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980277829
+      }
+    ],
+    "6.1 Apply code review fixes to durations, entities and steering": [
+      {
+        "executionId": "e917a558-27c3-4a58-b54b-44d7d7e3edf5",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980401130
+      },
+      {
+        "executionId": "e917a558-27c3-4a58-b54b-44d7d7e3edf5",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980669614
+      }
     ]
   }
 }

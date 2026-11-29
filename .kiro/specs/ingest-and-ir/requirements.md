@@ -156,6 +156,7 @@ Constraints:
 13. THE Parser SHALL treat all parsed values as data and SHALL NOT evaluate Jinja templates or execute any code from Input_Text.
 14. WHEN a `state` or `numeric_state` condition has an `entity_id` that is a list, THE Parser SHALL produce, for a list of more than one entity, an `and` condition whose children are one single-entity condition of the same type per listed entity, each with the same `state` values or the same `above` and `below` values, because Home Assistant requires all listed entities to match; and, for a list of exactly one entity, a plain single-entity condition and no `and` node.
 15. IF two or more automations resolve to the same `Automation.id`, THEN THE Parser SHALL keep the plain id for the first occurrence, SHALL append the suffix `-2`, `-3` and so on, in order of occurrence, to the later occurrences, and SHALL return a warning Diagnostic for each renamed automation with its SourceRange.
+16. IF an automation contains a `use_blueprint` key, THEN THE Parser SHALL NOT expand the blueprint and SHALL represent the automation with an Opaque_Node whose `reason` is `blueprint automation, not expanded`, and SHALL list it in `Coverage.unsupported` as specified in Requirement 9.
 
 ### Requirement 9: Represent unsupported constructs as opaque nodes
 
@@ -220,11 +221,12 @@ Constraints:
 
 #### Acceptance Criteria
 
-1. WHEN an action contains `target.entity_id`, `entity_id` or `data.entity_id`, each with a value that is a string or a list of strings, THE Parser SHALL set the action's `entityIds` to the union of the values, treating a single string as a list of one entity.
+1. WHEN an action contains `target.entity_id`, `entity_id` or `data.entity_id`, each with a value that is a string or a list of strings, THE Parser SHALL set the action's `entityIds` to the union of the values, treating a single string as a list of one entity. A string is split on commas and each part is trimmed, as Home Assistant does (`cv.entity_ids`, via `_entity_ids`, which `cv.comp_entity_ids` uses): `"light.a, light.b"` addresses two entities. List elements are not split. A string with an empty part (for example `"light.a,,light.b"`) is not valid in Home Assistant and is left unsplit.
 2. THE Parser SHALL read the keys in this order to define first-seen order: `target.entity_id`, then `entity_id`, then `data.entity_id`; THE Parser SHALL remove duplicate entity IDs and keep the first occurrence of each.
 3. IF `area_id` or `device_id` appears in the action's `target`, at the top level of the action, or in the action's `data`, THEN THE Parser SHALL represent the whole action as an Opaque_Node whose `reason` names the unsupported target type, even when an `entity_id` is also present.
 4. IF an action calls a service in the Supported_Subset and Requirement 13.1 yields no entity ID, THEN THE Parser SHALL represent the action as an Opaque_Node whose `reason` is `no entity target`.
-5. WHEN the Parser represents an action as an Opaque_Node under criterion 3 or 4, THE Parser SHALL list it in `Coverage.unsupported` as specified in Requirement 9.
+5. WHEN the Parser represents an action as an Opaque_Node under criterion 3, 4 or 6, THE Parser SHALL list it in `Coverage.unsupported` as specified in Requirement 9.
+6. IF an `entity_id` of an action (in `target`, at the top level, or in `data`) is not a string or a list of strings, or is a list with a non-string element, THEN THE Parser SHALL represent the whole action as an Opaque_Node whose `reason` is `invalid entity_id: non-string element`, as it does for triggers and conditions, and SHALL NOT silently drop the element.
 
 ### Requirement 14: Convert durations
 
@@ -232,13 +234,13 @@ Constraints:
 
 #### Acceptance Criteria
 
-1. WHEN a Duration_Value is a number that is zero or greater, THE Parser SHALL interpret it as seconds and convert it to milliseconds.
+1. WHEN a Duration_Value is a number that is zero or greater, or a string that is a plain decimal number such as `"5"` or `"2.5"`, THE Parser SHALL interpret it as seconds and convert it to milliseconds. (Home Assistant `cv.time_period_seconds` applies `float(value)`, so a numeric string is accepted.)
 2. WHEN a Duration_Value is a string in the form `HH:MM:SS` or `HH:MM:SS.mmm`, THE Parser SHALL convert it to milliseconds.
 3. WHEN a Duration_Value is a string in the two-part form `A:B`, THE Parser SHALL interpret `A` as hours and `B` as minutes (the Home Assistant interpretation, not minutes and seconds) and convert it to milliseconds.
 4. WHEN a Duration_Value is a mapping that has at least one of the keys `days`, `hours`, `minutes`, `seconds` and `milliseconds`, has no other keys, and has only values that are numbers of zero or greater, THE Parser SHALL convert the sum of the listed units to milliseconds.
 5. WHEN a Duration_Value is a string that contains `{{` or `{%`, THE Parser SHALL treat it as a template, SHALL represent the owning trigger or action as an Opaque_Node whose `reason` is `duration is a template`, and SHALL NOT evaluate the template. THE Parser SHALL apply this check before the string-format checks of criteria 2 and 3.
-6. IF a Duration_Value is a negative number, or a mapping with a negative value, THEN THE Parser SHALL represent the owning trigger or action as an Opaque_Node whose `reason` is `negative duration`, with the error Diagnostic of Requirement 10.5.
-7. IF a Duration_Value is none of the forms in criteria 1 to 6 (for example the plain numeric string `"5"`, a string that does not match `HH:MM:SS`, `HH:MM:SS.mmm` or `A:B`, a mapping with an unknown key, an empty mapping, or a value of any other type), THEN THE Parser SHALL represent the owning trigger or action as an Opaque_Node whose `reason` is `unrecognised duration format`, with the warning Diagnostic of Requirement 10.7 and no error Diagnostic.
+6. IF a Duration_Value is a negative number, a negative numeric string such as `"-5"`, a string in the form of criterion 2 or 3 with a leading `-` such as `"-00:00:05"` (Home Assistant `cv.time_period_str` negates the offset; a zero offset stays zero), or a mapping with a negative value, THEN THE Parser SHALL represent the owning trigger or action as an Opaque_Node whose `reason` is `negative duration`, with the error Diagnostic of Requirement 10.5.
+7. IF a Duration_Value is none of the forms in criteria 1 to 6 (for example a string that does not match `HH:MM:SS`, `HH:MM:SS.mmm` or `A:B`, a mapping with an unknown key, an empty mapping, or a value of any other type), THEN THE Parser SHALL represent the owning trigger or action as an Opaque_Node whose `reason` is `unrecognised duration format`, with the warning Diagnostic of Requirement 10.7 and no error Diagnostic.
 8. WHEN the Parser represents a trigger or action as an Opaque_Node under criterion 5, 6 or 7, THE Parser SHALL list it in `Coverage.unsupported` as specified in Requirement 9. The Diagnostic severity is: none for criterion 5, error for criterion 6 (Requirement 10.5), and warning for criterion 7 (Requirement 10.7).
 
 ## Open Questions and Assumptions

@@ -77,34 +77,34 @@ Implement the Home Assistant YAML parser in `packages/engine/src/parse/` in Type
 - [x] 3. Checkpoint - Ensure all tests pass
   - Run `pnpm typecheck` and `pnpm test` from the repo root. Both must pass. Ask the user if questions arise.
 
-- [ ] 4. Implement shape detection, normalisation and schema validation
-  - [ ] 4.1 Implement shape detection
+- [x] 4. Implement shape detection, normalisation and schema validation
+  - [x] 4.1 Implement shape detection
     - `src/parse/shape.ts`: classify the root value as `list`, `single-mapping`, `automation-key`, `stub`, `empty` or `unrecognised`
     - Empty, whitespace-only, comments-only and null documents give zero automations and an info Diagnostic that no automations were found, with no error
     - A Stub at the top level or as the `automation:` value gives zero automations and an info Diagnostic telling the user to paste the included file's contents
     - Any other unmatched value gives zero automations and an error Diagnostic that names the three accepted shapes
     - _Requirements: 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 4.12_
 
-  - [ ] 4.2 Implement legacy/modern normalisation
+  - [x] 4.2 Implement legacy/modern normalisation
     - `src/parse/normalise.ts`: resolve `trigger`/`triggers`, `condition`/`conditions`, `action`/`actions` for the automation; `platform`/`trigger` per trigger item; `service`/`action` per action item
     - When both the legacy and modern key are present for the same field, emit a warning Diagnostic and use the modern key
     - Produce the internal `RawAutomation` type (not exported from `types.ts`) that keeps YAML nodes for range extraction
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.9_
 
-  - [ ] 4.3 Implement Zod schema validation at the parsing boundary
+  - [x] 4.3 Implement Zod schema validation at the parsing boundary
     - `src/parse/schema.ts`: Zod schemas for the normalised shape; a failing automation yields error Diagnostics with `path` (and `range` when resolvable) and is excluded, while sibling automations still parse
     - Scope failures for malformed `entity_id` to the single construct: an empty list becomes an Opaque node with reason `invalid entity_id: empty list` for conditions and `no entity target` for actions; a non-string element becomes an Opaque node with reason `invalid entity_id: non-string element`, with the offending index in the Diagnostic path
     - Non-number `above`/`below` yields an error Diagnostic with `path`
     - _Requirements: 10.1, 10.2, 10.4, 10.6, 13.4_
 
-  - [ ] 4.4 Write unit tests for shape, normalisation and schema
+  - [x] 4.4 Write unit tests for shape, normalisation and schema
     - Each input shape (list, single mapping, `automation:` key), empty/whitespace/comments-only/null document, Stub top-level and Stub `automation:` value, unrecognised scalar
     - Legacy-only, modern-only and both-keys-present (warning, modern wins) for every normalised field
     - A failing automation does not remove valid siblings; Zod path is reported; empty and non-string `entity_id` cases; non-number `above`/`below`
     - _Requirements: 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 7.1, 7.2, 7.3, 7.4, 7.5, 7.9, 10.1, 10.4, 10.6_
 
-- [ ] 5. Implement leaf helpers: durations, entity targets, domains
-  - [ ] 5.1 Implement duration conversion
+- [x] 5. Implement leaf helpers: durations, entity targets, domains
+  - [x] 5.1 Implement duration conversion
     - `src/parse/durations.ts`: `convertDuration(value, range)` returning `{ ms }` or `{ opaqueReason, diagnostic? }`
     - Order: template check (`{{` or `{%`, reason `duration is a template`, no Diagnostic) before string formats; then number >= 0 as seconds; `HH:MM:SS[.mmm]`; two-part `A:B` as hours and minutes; mapping with only `days`, `hours`, `minutes`, `seconds`, `milliseconds` and non-negative number values
     - Negative number or mapping value gives reason `negative duration` with an error Diagnostic
@@ -112,34 +112,43 @@ Implement the Home Assistant YAML parser in `packages/engine/src/parse/` in Type
     - Never evaluates a template and never throws
     - _Requirements: 8.3, 8.6, 10.5, 10.7, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8_
 
-  - [ ] 5.2 Write property test for duration conversion
+  - [x] 5.2 Write property test for duration conversion
     - **Property 7: Duration conversion is total and ordered correctly**
     - Generate values from all listed classes; assert each lands in exactly one class, template wins over format checks, negative gives an error Diagnostic, unrecognised gives a warning and no error, and nothing throws
     - **Validates: Requirements 10.5, 10.7, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8**
 
-  - [ ] 5.3 Write unit tests for duration conversion
+  - [x] 5.3 Write unit tests for duration conversion
     - Boundaries: `0`, `"00:00:00"`, `"01:30:00.250"`, `"1:30"` equals 90 minutes, `"5"` unrecognised, mapping with unknown key, empty mapping, boolean, null, template containing `{%`
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7_
 
-  - [ ] 5.4 Implement action entity target resolution
+  - [x] 5.4 Implement action entity target resolution
     - `src/parse/entities.ts`: `resolveEntityIds(actionNode)` reading `target.entity_id`, then `entity_id`, then `data.entity_id`, each a string or list of strings, de-duplicated keeping first occurrence
     - `area_id` or `device_id` in `target`, at the top level or in `data` gives an Opaque reason naming the unsupported target type, even when `entity_id` is present
     - No entity ID gives reason `no entity target`
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5_
 
-  - [ ] 5.5 Implement domain classification
+  - [x] 5.5 Implement domain classification
     - `src/parse/domains.ts`: `ACTION_DOMAINS`, `RECOGNISED_SENSE_DOMAINS`, `checkEntityDomain(entityId, range)` returning a warning Diagnostic naming the unknown domain, and `classifyService(service)`
     - Services outside `light.*`, `switch.*`, `input_boolean.*`, `lock.lock`, `lock.unlock` become Opaque with a reason naming the service and without the unknown-domain warning; a service without `domain.service` form yields an error Diagnostic and an Opaque node
     - _Requirements: 8.5, 9.6, 9.7, 10.3_
 
-  - [ ] 5.6 Write unit tests for entities and domains
+  - [x] 5.6 Write unit tests for entities and domains
     - Union order, de-duplication, single string vs list, `area_id`/`device_id` in each location, `entity_id` plus `area_id` still opaque, no target
     - Recognised and unknown domains for sensing entity IDs, `climate.*`, `lock.open`, unknown service domain, malformed service name
     - _Requirements: 9.6, 9.7, 10.3, 13.1, 13.2, 13.3, 13.4_
 
-- [ ] 6. Checkpoint - Ensure all tests pass
+- [x] 6. Checkpoint - Ensure all tests pass
   - Run `pnpm typecheck` and `pnpm test` from the repo root. Both must pass. Ask the user if questions arise.
 
+  - [x] 6.1 Apply code review fixes to durations, entities and steering
+    - `src/parse/durations.ts`: remove the try/catch around `convertDuration`; it only receives plain values and must not catch exceptions, so internal bugs stay visible to Property 2
+    - Add this rule to `.kiro/steering/testing-and-security.md`: "Only parseAutomations may catch unexpected exceptions, and it reports them with INTERNAL_ERROR_PREFIX. No other function may catch an exception and turn it into a normal result or diagnostic. Expected failures are returned as values, not thrown."
+    - Check Home Assistant `homeassistant/helpers/config_validation.py` (`time_period`, `time_period_str`, `time_period_seconds`, `entity_ids`, `comp_entity_ids`). If HA accepts a numeric string such as `"5"` as seconds, convert it to seconds. If HA accepts a negative string such as `"-00:00:05"`, treat it as a negative duration (error). If HA accepts comma-separated `entity_id` strings, split on commas and trim. Cite the exact function checked in a code comment and report the findings. Change nothing for a form HA does not accept
+    - `src/parse/entities.ts`: a non-string element in an action's `entity_id` makes the action Opaque with reason `invalid entity_id: non-string element` (matching triggers and conditions) instead of being silently dropped
+    - Add a note to task 9.1: a `use_blueprint` automation becomes Opaque with reason `blueprint automation, not expanded`
+    - Update `requirements.md` for any rule that changes
+    - Add unit tests for each change, then run `pnpm typecheck` and `pnpm test`
+    - _Requirements: 6.3, 6.4, 13.1, 13.4, 14.1, 14.2, 14.3, 14.6_
 - [ ] 7. Implement trigger, condition and action mappers
   - [ ] 7.1 Implement the trigger mapper
     - `src/parse/triggers.ts`: map `state` (entityIds as string or list, `from`, `to`, `for`) and `numeric_state` (`above`, `below`, `for`) to the frozen IR nodes, converting `for` through `convertDuration`
@@ -191,6 +200,7 @@ Implement the Home Assistant YAML parser in `packages/engine/src/parse/` in Type
     - `src/parse/automation.ts`: build one `Automation` from a `RawAutomation`: `id`, `alias` (omit when a Stub), `mode` (`single` or `restart` as given; `queued`/`parallel` set `modeApproximated` with an "approximated as single" Diagnostic and a `CoverageItem` using the mode value's range; absent gives `single`; a Stub mode gives `single` with a warning), and the mapped triggers, conditions and actions
     - A Stub list item becomes one Automation with a single Opaque `value stubbed (<tag>)` in each of `triggers`, `conditions` and `actions`, `mode: "single"`, and an id derived from its position
     - A Stub as a whole `triggers`, `conditions` or `actions` value becomes a one-element list holding one Opaque `value stubbed (<tag>)`
+    - A `use_blueprint` automation becomes Opaque with reason `blueprint automation, not expanded` (Req 8.16), with a `CoverageItem`; the blueprint is never expanded
     - _Requirements: 4.7, 4.8, 4.10, 4.11, 8.7, 8.8, 8.9, 8.10, 8.11, 8.12, 9.3_
 
   - [ ] 9.2 Implement the `parseAutomations` orchestrator and export
@@ -265,7 +275,7 @@ Implement the Home Assistant YAML parser in `packages/engine/src/parse/` in Type
     { "id": 6, "tasks": ["3"] },
     { "id": 7, "tasks": ["4.1", "4.2", "4.3", "5.1", "5.4", "5.5"] },
     { "id": 8, "tasks": ["4.4", "5.2", "5.3", "5.6"] },
-    { "id": 9, "tasks": ["6"] },
+    { "id": 9, "tasks": ["6", "6.1"] },
     { "id": 10, "tasks": ["7.1", "7.2", "7.4"] },
     { "id": 11, "tasks": ["7.3", "7.5", "8.1", "8.2"] },
     { "id": 12, "tasks": ["8.3", "9.1"] },
