@@ -68,7 +68,13 @@ Implement the Home Assistant YAML parser in `packages/engine/src/parse/` in Type
     - An alias bomb over 100 expansions yields an error Diagnostic naming alias expansion and does not throw
     - _Requirements: 2.3, 2.4, 5.1, 5.2, 5.3_
 
-- [ ] 3. Checkpoint - Ensure all tests pass
+  - [x] 2.7 Use the internal-error prefix in yamlDocument catch blocks
+    - In `src/parse/yamlDocument.ts`, the "YAML tag processing failed" catch block and the non-alias "YAML could not be converted to data" branch build their message with `INTERNAL_ERROR_PREFIX` from `diagnostics.ts` so Property 2 (task 9.3) detects internal failures there
+    - Keep the alias-limit message unchanged
+    - Add a unit test that the alias-bomb Diagnostic does NOT start with or contain `INTERNAL_ERROR_PREFIX`
+    - Run `pnpm test`
+    - _Requirements: 5.3, 6.3, 6.4_
+- [x] 3. Checkpoint - Ensure all tests pass
   - Run `pnpm typecheck` and `pnpm test` from the repo root. Both must pass. Ask the user if questions arise.
 
 - [ ] 4. Implement shape detection, normalisation and schema validation
@@ -255,16 +261,17 @@ Implement the Home Assistant YAML parser in `packages/engine/src/parse/` in Type
     { "id": 2, "tasks": ["2.1"] },
     { "id": 3, "tasks": ["2.2", "2.4"] },
     { "id": 4, "tasks": ["2.3", "2.5", "2.6"] },
-    { "id": 5, "tasks": ["3"] },
-    { "id": 6, "tasks": ["4.1", "4.2", "4.3", "5.1", "5.4", "5.5"] },
-    { "id": 7, "tasks": ["4.4", "5.2", "5.3", "5.6"] },
-    { "id": 8, "tasks": ["6"] },
-    { "id": 9, "tasks": ["7.1", "7.2", "7.4"] },
-    { "id": 10, "tasks": ["7.3", "7.5", "8.1", "8.2"] },
-    { "id": 11, "tasks": ["8.3", "9.1"] },
-    { "id": 12, "tasks": ["9.2"] },
-    { "id": 13, "tasks": ["9.3", "9.4", "9.5", "9.6", "9.7", "9.8", "9.9"] },
-    { "id": 14, "tasks": ["10"] }
+    { "id": 5, "tasks": ["2.7"] },
+    { "id": 6, "tasks": ["3"] },
+    { "id": 7, "tasks": ["4.1", "4.2", "4.3", "5.1", "5.4", "5.5"] },
+    { "id": 8, "tasks": ["4.4", "5.2", "5.3", "5.6"] },
+    { "id": 9, "tasks": ["6"] },
+    { "id": 10, "tasks": ["7.1", "7.2", "7.4"] },
+    { "id": 11, "tasks": ["7.3", "7.5", "8.1", "8.2"] },
+    { "id": 12, "tasks": ["8.3", "9.1"] },
+    { "id": 13, "tasks": ["9.2"] },
+    { "id": 14, "tasks": ["9.3", "9.4", "9.5", "9.6", "9.7", "9.8", "9.9"] },
+    { "id": 15, "tasks": ["10"] }
   ]
 }
 ```

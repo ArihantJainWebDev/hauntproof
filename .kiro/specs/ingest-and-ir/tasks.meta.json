@@ -127,6 +127,30 @@
         "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
         "timestamp": 1795979076250
       }
+    ],
+    "2.7 Use the internal-error prefix in yamlDocument catch blocks": [
+      {
+        "executionId": "1916b7af-a970-41d5-9c7e-17463baf18b1",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795979587603
+      },
+      {
+        "executionId": "1916b7af-a970-41d5-9c7e-17463baf18b1",
+        "chatSessionId": "sess_81cc4473-a460-4545-8f90-2368a5e59e8f",
+        "timestamp": 1795979639829
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "2141e1b1-dffb-4e68-8ad2-9518e9d5689d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795979801001
+      },
+      {
+        "executionId": "2141e1b1-dffb-4e68-8ad2-9518e9d5689d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795979843224
+      }
     ]
   }
 }

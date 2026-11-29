@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { INTERNAL_ERROR_PREFIX } from "../../src/parse/diagnostics";
 import { loadYaml } from "../../src/parse/yamlDocument";
 
 function bomb(): string {
@@ -49,6 +50,12 @@ describe("loadYaml alias limit (Req 2.4, 5.3)", () => {
     expect(errors).toHaveLength(1);
     expect(errors[0].message).toMatch(/alias expansion/i);
     expect(result!.value).toBeUndefined();
+  });
+
+  it("does not use the internal-error prefix for the alias-limit Diagnostic", () => {
+    const errors = loadYaml(bomb()).diagnostics.filter((d) => d.severity === "error");
+    expect(errors).toHaveLength(1);
+    expect(errors[0].message).not.toContain(INTERNAL_ERROR_PREFIX);
   });
 
   it("accepts a few aliases without error", () => {

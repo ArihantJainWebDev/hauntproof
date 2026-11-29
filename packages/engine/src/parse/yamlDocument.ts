@@ -1,7 +1,7 @@
 import { LineCounter, isScalar, parseDocument, visit } from "yaml";
 import type { Document, ScalarTag, YAMLError } from "yaml";
 import type { Diagnostic, SourceRange, Stub } from "../types";
-import { err, warn } from "./diagnostics";
+import { INTERNAL_ERROR_PREFIX, err, warn } from "./diagnostics";
 import { toSourceRange } from "./range";
 
 /** Explicit alias limit, passed on every parse (Req 2.4 / 5.3). */
@@ -106,7 +106,8 @@ export function loadYaml(text: string): LoadedYaml {
       },
     });
   } catch (e) {
-    diagnostics.push(err(`YAML tag processing failed: ${e instanceof Error ? e.message : String(e)}`));
+    diagnostics.push(err(`${INTERNAL_ERROR_PREFIX}: YAML tag processing failed: ${e instanceof Error ? e.message : String(e)}`),
+    );
   }
 
   function reportCollectionTag(tag: string | undefined, nodeRange: readonly number[] | null | undefined) {
@@ -132,7 +133,7 @@ export function loadYaml(text: string): LoadedYaml {
         err(
           /alias/i.test(msg)
             ? `YAML alias expansion limit exceeded (more than ${MAX_ALIAS_COUNT} alias expansions): ${msg}`
-            : `YAML could not be converted to data: ${msg}`,
+            : `${INTERNAL_ERROR_PREFIX}: YAML could not be converted to data: ${msg}`,
         ),
       );
     }
