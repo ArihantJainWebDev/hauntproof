@@ -309,6 +309,140 @@
         "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
         "timestamp": 1795980669614
       }
+    ],
+    "6.2 Amend catch rule, fix rangeAtPath catch, handle entity_id all/none": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795980837142
+      },
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981234241
+      }
+    ],
+    "7.1 Implement the trigger mapper": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981237665
+      },
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981372497
+      }
+    ],
+    "7.2 Implement the condition mapper": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981238594
+      },
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981372602
+      }
+    ],
+    "7.4 Implement the action mapper": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981238702
+      },
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981372695
+      }
+    ],
+    "7.3 Write property test for list-form entity_id expansion": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981379459
+      },
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981514913
+      }
+    ],
+    "7.5 Write unit tests for the trigger, condition and action mappers": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981379534
+      },
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981516286
+      }
+    ],
+    "8.1 Implement automation id handling": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981379773
+      },
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981516871
+      }
+    ],
+    "8.2 Implement coverage computation": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981379838
+      },
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981517304
+      }
+    ],
+    "7. Implement trigger, condition and action mappers": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981516460
+      }
+    ],
+    "8.3 Write unit tests for ids and coverage": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981521489
+      },
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981596847
+      }
+    ],
+    "8. Implement automation ids and coverage computation": [
+      {
+        "executionId": "2c6fa5e0-1c3f-4856-85f6-122cb4d7a013",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981596918
+      }
+    ],
+    "8.4 Apply review decisions to conditions, actions, coverage and ids": [
+      {
+        "executionId": "9ef9b0d6-a757-4867-881f-5c854203d03a",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795981727087
+      },
+      {
+        "executionId": "9ef9b0d6-a757-4867-881f-5c854203d03a",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982219140
+      }
     ]
   }
 }

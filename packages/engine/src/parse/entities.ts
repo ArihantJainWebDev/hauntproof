@@ -21,6 +21,21 @@ export function splitEntityIdString(value: string): string[] {
   return parts.every((s) => s !== "") ? parts : [value];
 }
 
+/**
+ * HA `comp_entity_ids` (helpers/config_validation.py) is
+ * `Any(entity_ids, All(Lower, Any(ENTITY_MATCH_ALL, ENTITY_MATCH_NONE)))`. A scalar string
+ * that is not a valid entity ID list matches `all` or `none` after lower-casing only
+ * (no strip: " all" is rejected). Lists never match.
+ */
+export function entityMatchKeyword(value: unknown): "all" | "none" | undefined {
+  if (typeof value !== "string") return undefined;
+  const lower = value.toLowerCase();
+  return lower === "all" || lower === "none" ? lower : undefined;
+}
+
+export const REASON_ENTITY_ALL = "entity_id: all, not expanded";
+export const REASON_NO_ENTITY_TARGET = "no entity target";
+
 function readIds(value: unknown): { ids: string[]; nonString: boolean } {
   if (typeof value === "string") {
     return { ids: splitEntityIdString(value), nonString: false };
@@ -49,11 +64,16 @@ export function resolveEntityIds(actionNode: unknown): EntityResolution {
     return { opaqueReason: `unsupported target type (${found.join(", ")})` };
   }
 
+  const sources = [target["entity_id"], action["entity_id"], data["entity_id"]];
+  // `entity_id: all` addresses every entity and is not expanded; `none` addresses nothing.
+  if (sources.some((s) => entityMatchKeyword(s) === "all")) return { opaqueReason: REASON_ENTITY_ALL };
+
   // Req 13.2: first-seen order, first occurrence kept.
   const seen = new Set<string>();
   const entityIds: string[] = [];
   let nonString = false;
-  for (const source of [target["entity_id"], action["entity_id"], data["entity_id"]]) {
+  for (const source of sources) {
+    if (entityMatchKeyword(source) === "none") continue;
     const read = readIds(source);
     if (read.nonString) nonString = true;
     for (const id of read.ids) {
@@ -66,6 +86,6 @@ export function resolveEntityIds(actionNode: unknown): EntityResolution {
 
   // A non-string element makes the action opaque (same reason as triggers and conditions).
   if (nonString) return { opaqueReason: "invalid entity_id: non-string element" };
-  if (entityIds.length === 0) return { opaqueReason: "no entity target" };
+  if (entityIds.length === 0) return { opaqueReason: REASON_NO_ENTITY_TARGET };
   return { entityIds };
 }

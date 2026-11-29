@@ -3,7 +3,7 @@ import type { Document, LineCounter } from "yaml";
 import type { Diagnostic, Opaque, SourceRange, Stub } from "../types";
 import { err } from "./diagnostics";
 import { isStub } from "./stubs";
-import { splitEntityIdString } from "./entities";
+import { REASON_ENTITY_ALL, REASON_NO_ENTITY_TARGET, entityMatchKeyword, splitEntityIdString } from "./entities";
 import { toSourceRange } from "./range";
 
 /** Path into the YAML document / Diagnostic path. */
@@ -18,12 +18,11 @@ export interface RangeSource {
 /** Resolves the SourceRange of the YAML node at `path`, if it exists. Never throws. */
 export function rangeAtPath(src: RangeSource, path: Path): SourceRange | undefined {
   if (!src.doc || !src.lineCounter) return undefined;
-  try {
-    const node = src.doc.getIn(path, true) as { range?: readonly number[] | null } | undefined;
-    return toSourceRange(node?.range, src.lineCounter);
-  } catch {
-    return undefined;
-  }
+  // yaml 2.9.1 Document.getIn / Collection.getIn / YAMLMap.get / YAMLSeq.get only walk
+  // items and return undefined for missing keys or non-collections. They do not throw,
+  // so there is no catch here.
+  const node = src.doc.getIn(path, true) as { range?: readonly number[] | null } | undefined;
+  return toSourceRange(node?.range, src.lineCounter);
 }
 
 function pathDiag(message: string, src: RangeSource, path: Path): Diagnostic {
@@ -94,6 +93,11 @@ const stringList = z.array(z.string());
  * Opaque node (and records the CoverageItem). `path` is the path of the `entity_id`
  * value; the offending index is appended for non-string elements.
  *
+ * `all` / `none` (HA comp_entity_ids, lower-cased): Opaque `entity_id: all, not expanded` /
+ * `no entity target`. Actions get no Diagnostic (HA accepts them in action targets). Triggers
+ * and conditions get an error Diagnostic like an empty list, because HA validates their
+ * entity_id with entity_ids_or_uuids, which rejects both words.
+ *
  * Empty list: conditions/triggers give `invalid entity_id: empty list` (with an error
  * Diagnostic); actions give `no entity target` (Req 13.4, no schema error).
  */
@@ -111,6 +115,13 @@ export function validateEntityId(
   });
 
   if (isStub(value)) return { kind: "stub", stub: value };
+  // HA comp_entity_ids: "all"/"none" (lower-cased, not stripped) are special scalar strings.
+  const keyword = entityMatchKeyword(value);
+  if (keyword) {
+    const reason = keyword === "all" ? REASON_ENTITY_ALL : REASON_NO_ENTITY_TARGET;
+    if (construct === "action") return opaque(reason, []);
+    return opaque(reason, [pathDiag(`entity_id: ${keyword} is not valid here`, src, path)]);
+  }
   // HA cv.entity_ids splits a string on commas and trims (see entities.ts).
   if (typeof value === "string") return { kind: "ok", entityIds: splitEntityIdString(value) };
 

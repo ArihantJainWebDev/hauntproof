@@ -81,6 +81,39 @@ describe("validateEntityId (Req 10.4, 13.4)", () => {
     expect(r.diagnostics).toEqual([]);
   });
 
+  it.each(["all", "ALL"])("entity_id %s in an action is Opaque 'entity_id: all, not expanded', no Diagnostic", (v) => {
+    const r = validateEntityId(v, "action", p, undefined);
+    expect(r.kind).toBe("opaque");
+    if (r.kind !== "opaque") return;
+    expect(r.opaque.reason).toBe("entity_id: all, not expanded");
+    expect(r.diagnostics).toEqual([]);
+  });
+
+  it("entity_id none in an action is Opaque 'no entity target', no Diagnostic", () => {
+    const r = validateEntityId("None", "action", p, undefined);
+    expect(r.kind).toBe("opaque");
+    if (r.kind !== "opaque") return;
+    expect(r.opaque.reason).toBe("no entity target");
+    expect(r.diagnostics).toEqual([]);
+  });
+
+  it.each(["trigger", "condition"] as const)("entity_id all/none in a %s is Opaque with an error", (c) => {
+    const all = validateEntityId("all", c, p, undefined);
+    const none = validateEntityId("NONE", c, p, undefined);
+    if (all.kind !== "opaque" || none.kind !== "opaque") throw new Error("expected opaque");
+    expect(all.opaque.reason).toBe("entity_id: all, not expanded");
+    expect(none.opaque.reason).toBe("no entity target");
+    for (const r of [all, none]) {
+      expect(r.diagnostics).toHaveLength(1);
+      expect(r.diagnostics[0]!.severity).toBe("error");
+      expect(r.diagnostics[0]!.path).toEqual(p);
+    }
+  });
+
+  it("' all' (with whitespace) is an ordinary entity string, not the keyword", () => {
+    expect(validateEntityId(" all", "condition", p, undefined)).toEqual({ kind: "ok", entityIds: ["all"] });
+  });
+
   it("non-string element is Opaque with the offending index in the Diagnostic path", () => {
     const r = validateEntityId(["light.a", 5, "light.b"], "condition", p, undefined);
     expect(r.kind).toBe("opaque");

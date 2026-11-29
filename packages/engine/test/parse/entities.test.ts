@@ -51,6 +51,40 @@ describe("resolveEntityIds", () => {
     expect(resolveEntityIds({ target: {}, data: {} })).toEqual({ opaqueReason: "no entity target" });
   });
 
+  // HA comp_entity_ids: Lower, then match "all"/"none". No strip.
+  it.each(["all", "ALL", "All"])("entity_id %s is Opaque 'entity_id: all, not expanded'", (v) => {
+    expect(resolveEntityIds({ service: "light.turn_off", entity_id: v })).toEqual({
+      opaqueReason: "entity_id: all, not expanded",
+    });
+    expect(resolveEntityIds({ service: "light.turn_off", target: { entity_id: v } })).toEqual({
+      opaqueReason: "entity_id: all, not expanded",
+    });
+    expect(resolveEntityIds({ service: "light.turn_off", data: { entity_id: v } })).toEqual({
+      opaqueReason: "entity_id: all, not expanded",
+    });
+  });
+
+  it("entity_id all wins over other listed entities", () => {
+    expect(resolveEntityIds({ target: { entity_id: "light.a" }, data: { entity_id: "all" } })).toEqual({
+      opaqueReason: "entity_id: all, not expanded",
+    });
+  });
+
+  it.each(["none", "NONE"])("entity_id %s is Opaque 'no entity target'", (v) => {
+    expect(resolveEntityIds({ entity_id: v })).toEqual({ opaqueReason: "no entity target" });
+  });
+
+  it("entity_id none contributes no entities but other sources still count", () => {
+    expect(resolveEntityIds({ target: { entity_id: "none" }, data: { entity_id: "light.a" } })).toEqual({
+      entityIds: ["light.a"],
+    });
+  });
+
+  it("does not strip: ' all' and a list ['all'] are not the keyword", () => {
+    expect(resolveEntityIds({ entity_id: " all" })).toEqual({ entityIds: ["all"] });
+    expect(resolveEntityIds({ entity_id: ["all"] })).toEqual({ entityIds: ["all"] });
+  });
+
   // HA cv.entity_ids / comp_entity_ids: a string is split on commas and each part stripped.
   it("splits a comma-separated string and trims each part", () => {
     expect(resolveEntityIds({ target: { entity_id: "light.a, light.b ,light.c" } })).toEqual({

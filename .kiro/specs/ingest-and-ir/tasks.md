@@ -149,52 +149,66 @@ Implement the Home Assistant YAML parser in `packages/engine/src/parse/` in Type
     - Update `requirements.md` for any rule that changes
     - Add unit tests for each change, then run `pnpm typecheck` and `pnpm test`
     - _Requirements: 6.3, 6.4, 13.1, 13.4, 14.1, 14.2, 14.3, 14.6_
-- [ ] 7. Implement trigger, condition and action mappers
-  - [ ] 7.1 Implement the trigger mapper
+  - [x] 6.2 Amend catch rule, fix rangeAtPath catch, handle entity_id all/none
+    - Amend the steering rule in `.kiro/steering/testing-and-security.md`: catching is also allowed directly around a third-party library call that throws for an expected reason (for example the yaml library's `toJS` alias limit). Such a catch must report unexpected errors with `INTERNAL_ERROR_PREFIX`. The `yamlDocument.ts` catches then comply
+    - `src/parse/schema.ts` `rangeAtPath`: if the lookup cannot throw, remove the catch. If a yaml library call inside it can throw, keep it under the library exception and add a comment naming the call
+    - `entity_id: all` makes the construct Opaque with reason `entity_id: all, not expanded`; `entity_id: none` makes it Opaque with reason `no entity target`. Apply this to actions, triggers and conditions, update `requirements.md` and `design.md`, and add unit tests
+    - Run `pnpm typecheck` and `pnpm test`
+    - _Requirements: 6.3, 6.4, 9.3, 13.4_
+- [x] 7. Implement trigger, condition and action mappers
+  - [x] 7.1 Implement the trigger mapper
     - `src/parse/triggers.ts`: map `state` (entityIds as string or list, `from`, `to`, `for`) and `numeric_state` (`above`, `below`, `for`) to the frozen IR nodes, converting `for` through `convertDuration`
     - `template` and any other type become Opaque with a reason naming the type; every Opaque adds a `CoverageItem`, and a Stub in a mapped field makes the whole trigger Opaque with `value stubbed (<tag>)`
     - Emit unknown-domain warnings via `checkEntityDomain`; continue after unsupported constructs
     - Treat all values as data; never evaluate templates
     - _Requirements: 4.7, 4.8, 8.1, 8.2, 8.3, 8.13, 9.1, 9.2, 9.3, 9.4, 9.8, 10.3, 10.5, 10.7, 14.8_
 
-  - [ ] 7.2 Implement the condition mapper
+  - [x] 7.2 Implement the condition mapper
     - `src/parse/conditions.ts`: map `state`, `numeric_state`, `and`, `or`, `not` recursively
     - For a list-form `entity_id` with more than one entity, produce an `and` of single-entity conditions with the same `state` or `above`/`below` values; for exactly one entity produce a plain condition with no `and` node
     - `choose`, `if`, `time`, `template` and unknown types become Opaque with a reason and a `CoverageItem`; a Stub in a mapped field makes the whole condition Opaque
     - Count constructs as written: a list-form `entity_id` condition is one Construct, the generated `and` and its children are not counted, each nested child of a written `and`/`or`/`not` is counted, each Opaque is counted once
     - _Requirements: 4.7, 8.4, 8.13, 8.14, 9.1, 9.3, 9.4, 9.8, 9.9, 10.3, 11.7, 11.8_
 
-  - [ ] 7.3 Write property test for list-form entity_id expansion
+  - [x] 7.3 Write property test for list-form entity_id expansion
     - **Property 6: List-form entity_id expansion preserves coverage and semantics**
     - For N >= 1 generated entity IDs and both `state` and `numeric_state`: N = 1 gives a plain condition, N > 1 gives an `and` of N single-entity conditions with identical `state` or `above`/`below`, and in both cases the condition contributes exactly one Construct to `Coverage.total`
     - **Validates: Requirements 8.14, 9.10, 11.7**
 
-  - [ ] 7.4 Implement the action mapper
+  - [x] 7.4 Implement the action mapper
     - `src/parse/actions.ts`: map `light.*`, `switch.*`, `input_boolean.*`, `lock.lock`, `lock.unlock` to `ServiceAction` with `entityIds` from `resolveEntityIds`, and `delay` to `DelayAction` through `convertDuration`
     - Unsupported services, unsupported targets, no entity target, bad service names, template/negative/unrecognised delays, and Stubs in mapped fields become Opaque with a `CoverageItem` and a warning Diagnostic that the action is treated as a no-op
     - Continue with the remaining actions after any unsupported one
     - _Requirements: 4.7, 8.5, 8.6, 8.13, 9.1, 9.3, 9.5, 9.6, 9.7, 9.8, 10.3, 13.1, 13.3, 13.4, 13.5, 14.8_
 
-  - [ ] 7.5 Write unit tests for the trigger, condition and action mappers
+  - [x] 7.5 Write unit tests for the trigger, condition and action mappers
     - Each supported type, `for` forms, `template` trigger Opaque reason, `choose`/`if`/`time` condition Opaque, nested `and`/`or`/`not`, Stub in a mapped field (`!secret` entity ID) yields `value stubbed (!secret)`, negative and template durations, unsupported service, `climate.*` without the unknown-domain warning, no-op warning on Opaque actions, `CoverageItem` for each Opaque
     - _Requirements: 4.7, 8.1, 8.2, 8.4, 8.5, 8.6, 9.1, 9.2, 9.3, 9.5, 9.6, 9.9, 10.5_
 
-- [ ] 8. Implement automation ids and coverage computation
-  - [ ] 8.1 Implement automation id handling
+- [x] 8. Implement automation ids and coverage computation
+  - [x] 8.1 Implement automation id handling
     - `src/parse/automationId.ts`: use `String(id)` when an `id` is present (a Stub `id` counts as missing), otherwise `automation-<n>` with the 1-based list position
     - Post-pass over all automations in list order: keep the first plain id, suffix later duplicates with `-2`, `-3`, ..., and add a warning Diagnostic with the SourceRange for each renamed automation
     - _Requirements: 4.9, 8.11, 8.12, 8.15_
 
-  - [ ] 8.2 Implement coverage computation
+  - [x] 8.2 Implement coverage computation
     - `src/parse/coverage.ts`: `computeCoverage(...)` producing `total` from Constructs as written (triggers, conditions including nested children, actions, plus one mode Construct per automation), `unsupported` as the list of Opaque items and approximated modes, and `supported = total - unsupported.length`
     - Mode counts as supported for `single`, `restart`, absent or stubbed-defaulted-to-`single`, and unsupported for `queued` and `parallel`
     - Zero automations give `total` 0
     - _Requirements: 8.8, 9.10, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6, 11.7, 11.8, 11.9_
 
-  - [ ] 8.3 Write unit tests for ids and coverage
+  - [x] 8.3 Write unit tests for ids and coverage
     - Numeric `id`, missing `id`, Stub `id`, duplicate ids (`-2`, `-3` order and warnings), coverage counts with a mix of supported and Opaque constructs, `queued`/`parallel` mode counted as unsupported, an all-supported input with an empty `unsupported` list, zero-automation input
     - _Requirements: 4.9, 8.11, 8.12, 8.15, 9.10, 11.2, 11.3, 11.5, 11.6, 11.9_
 
+  - [x] 8.4 Apply review decisions to conditions, actions, coverage and ids
+    - Move the generated-`and` marker from the module-level `WeakSet` in `conditions.ts` onto `ParseCtx` so no module-level state remains (Req 6.4); update `countConditionConstructs`, `coverage.ts` and their tests accordingly
+    - Accept the `computeCoverage(automations, CoverageItem[])` signature and update `design.md`
+    - Accept the extra Opaque cases in `mapTrigger`/`mapCondition` (invalid `from`/`to` or `above`/`below`, missing `entity_id`, `attribute`/`for` on `state` conditions, `attribute`/`value_template` on `numeric_state` conditions, `numeric_state` with neither `above` nor `below`) and list them in `requirements.md`
+    - `choose` and `if` are Home Assistant actions, not conditions: fix Req 9.9 in `requirements.md`. In `actions.ts` an action whose type key is not supported (`choose`, `if`, `repeat`, `wait_for_trigger`, `wait_template`, `event`, `scene`, `stop`, `variables`, `parallel`, `sequence`, or any other) becomes Opaque with reason `unsupported action type: <key>`. A condition item with no `condition` key keeps `condition without a type`
+    - Duplicate ids: ids written in the YAML are always kept. A renamed duplicate takes the next free suffix that no other automation uses. Example: `a, a, a-2` becomes `a, a-3, a-2`. Update the unit test
+    - Run `pnpm typecheck` and `pnpm test`
+    - _Requirements: 6.4, 8.15, 9.3, 9.9, 11.2, 11.7_
 - [ ] 9. Assemble automations and wire the parser
   - [ ] 9.1 Implement automation assembly
     - `src/parse/automation.ts`: build one `Automation` from a `RawAutomation`: `id`, `alias` (omit when a Stub), `mode` (`single` or `restart` as given; `queued`/`parallel` set `modeApproximated` with an "approximated as single" Diagnostic and a `CoverageItem` using the mode value's range; absent gives `single`; a Stub mode gives `single` with a warning), and the mapped triggers, conditions and actions
