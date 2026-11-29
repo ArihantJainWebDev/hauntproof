@@ -1,0 +1,63 @@
+---
+inclusion: auto
+name: limitations
+description: "Use when writing README, UI copy, reports or claims about accuracy, coverage or compatibility"
+---
+
+# Limitations and claims
+
+Source: docs/planning/02 §7–8, 03, 07, 01, 09.
+
+## Never claim
+
+- "Proves your home is safe", "safe", "guaranteed", "AI-powered".
+- "Fully compatible with Home Assistant".
+- "First tool to …". The technique exists in published research (SHACR, 2026).
+- Any number not reproducible from the repo (agreement, benchmark, performance).
+- Benchmark results before the benchmark has been run. Validation and benchmark tables are templates until filled with real outputs.
+- Features not built (for example Kiro Crew, Powers, live HA import, history import).
+- A fix as "verified" or "fixed" beyond the stated bound. Phrase results as "No violation found in N sequences of ≤K events under these assumptions".
+
+## May claim (when true)
+
+- "Searches N event sequences of up to K events".
+- "Agrees with real Home Assistant on the M scenarios we tested (results in repo)", only after the harness has run.
+- "A minimal counterexample: removing any step makes the violation disappear", only when the local-minimality check passed.
+- "In our pre-registered benchmark, X vs Y", only if run.
+
+## Supported subset
+
+- Triggers: `state` (with `for`), `numeric_state` (with `for`).
+- Conditions: `state`, `numeric_state`, `and`, `or`, `not`.
+- Actions: `light.*`, `switch.*`, `input_boolean.*`, `lock.lock/unlock`, fixed `delay`.
+- Modes: `single`, `restart`. `queued`/`parallel` are approximated as single.
+- Environment channel: lux only in P0 (temperature is P1).
+- House spec: three EARS patterns (ubiquitous flip-count, state-driven WHILE, event-driven WHEN). `IF … THEN` and `WHERE` are out of scope.
+
+## Not supported
+
+- Templates and Jinja evaluation, `choose`/`if` and `time` conditions (P1), sun and time triggers (P1/P2), blueprints' `!input` resolution, `!include` and `!secret` contents.
+- Unsupported constructs become opaque nodes: unsupported triggers/conditions are modelled as non-deterministic choice (over-approximation), unsupported actions as no-ops, all listed in the coverage panel.
+- Writing to a live HA instance, accounts, backend, stored user data, an LLM in parsing, simulation, checking or fixing.
+
+## Assumptions to disclose
+
+- **A-ORD:** cascade ordering is FIFO at the current instant. HA does not document an ordering. Tested only on the HA scenarios actually run.
+- Environment parameters are modelled assumptions, not measurements: light contribution (default 350 lx), report interval (default 2 s), deadband (default 5 lx), ambient levels. They are shown in the Assumptions drawer and exported reports.
+- **Brightness:** in P0 every light that is on counts at full brightness (brightnessFraction = 1). Dimmed lights are not modelled.
+- HA agreement validates automation semantics and coupling, not real-world lux physics (the harness's template formula encodes the same model).
+- Exploration is bounded (defaults: 300 runs, ≤20 commands, 8 s timeout, 24 simulated hours per run). A result of "no violation" is a bound, not a proof.
+- A single-state `for:` leave-and-return timer restart is inferred, not documented, until validated.
+- Hysteresis fix depends on the modelled light contribution. Real sensors and other lights may differ. `for:` often only slows a loop. Restart mode may cut short a sequence that should finish.
+- Unvalidated product assumptions: users will write EARS specs; misconfigurations are common; installers would use the tool.
+
+## Evidence caveats
+
+- SHACR (arXiv 2606.22312) is a preprint with internal inconsistencies (63 scenarios vs 88 class instances; physical 19 vs 26 implied; micro-F1 0.78 vs 0.71; identical Gemini rows for Exp 1 and Exp 2). Cite with caveats.
+- Correct SHACR claim: "Even a purpose-built LLM + knowledge-graph system recalled 52% of environment-mediated conflicts. A YAML-only LLM scored F1 0.59–0.72 overall." Do not say LLM reviewers have 0.52 recall.
+- The community threads on lux feedback were seen via search summaries only. Open and read each before linking.
+- Do not cite ha-automation-backtest unless re-verified.
+- The "2 million+ installations" figure is from an Open Home Foundation report seen via search (lower reliability).
+- Kiro's PBT library for TypeScript is undocumented. Verify in the IDE before claiming fast-check integration with Kiro Correctness. The product itself uses fast-check regardless.
+- The `tasks.md` on-disk format and some hook trigger identifiers are undocumented. Do not claim them.
+- No validation, benchmark or performance result exists until it has actually been run.

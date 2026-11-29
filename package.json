@@ -1,0 +1,13 @@
+{
+    "name": "hauntproof",
+    "private": true,
+    "description": "Find the ghosts that live between your automations.",
+    "license": "MIT",
+    "scripts": {
+        "test": "pnpm -r --if-present test",
+        "typecheck": "tsc --noEmit --strict"
+    },
+    "devDependencies": {
+        "typescript": "7.0.2"
+    }
+}

@@ -1,0 +1,16 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Secrets (the HA validation harness reads its token from an untracked .env)
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# NOTE: .kiro/ must NOT be ignored (hackathon rule: /.kiro must be committed).
