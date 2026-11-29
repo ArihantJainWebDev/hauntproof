@@ -209,60 +209,60 @@ Implement the Home Assistant YAML parser in `packages/engine/src/parse/` in Type
     - Duplicate ids: ids written in the YAML are always kept. A renamed duplicate takes the next free suffix that no other automation uses. Example: `a, a, a-2` becomes `a, a-3, a-2`. Update the unit test
     - Run `pnpm typecheck` and `pnpm test`
     - _Requirements: 6.4, 8.15, 9.3, 9.9, 11.2, 11.7_
-- [ ] 9. Assemble automations and wire the parser
-  - [ ] 9.1 Implement automation assembly
+- [x] 9. Assemble automations and wire the parser
+  - [x] 9.1 Implement automation assembly
     - `src/parse/automation.ts`: build one `Automation` from a `RawAutomation`: `id`, `alias` (omit when a Stub), `mode` (`single` or `restart` as given; `queued`/`parallel` set `modeApproximated` with an "approximated as single" Diagnostic and a `CoverageItem` using the mode value's range; absent gives `single`; a Stub mode gives `single` with a warning), and the mapped triggers, conditions and actions
     - A Stub list item becomes one Automation with a single Opaque `value stubbed (<tag>)` in each of `triggers`, `conditions` and `actions`, `mode: "single"`, and an id derived from its position
     - A Stub as a whole `triggers`, `conditions` or `actions` value becomes a one-element list holding one Opaque `value stubbed (<tag>)`
     - A `use_blueprint` automation becomes Opaque with reason `blueprint automation, not expanded` (Req 8.16), with a `CoverageItem`; the blueprint is never expanded
     - _Requirements: 4.7, 4.8, 4.10, 4.11, 8.7, 8.8, 8.9, 8.10, 8.11, 8.12, 9.3_
 
-  - [ ] 9.2 Implement the `parseAutomations` orchestrator and export
+  - [x] 9.2 Implement the `parseAutomations` orchestrator and export
     - Replace the placeholder in `src/parse/index.ts`: size cap, YAML load, shape detection, per-automation normalise, Zod, assemble, id de-duplication pass, coverage, in a single top-level `try/catch` that converts any internal error into an error Diagnostic starting with `internal parser error` and returns an IR
     - Share no module-level state between calls; use no `Date.now()`, no `Math.random()`, no filesystem, environment or network access
     - Add `packages/engine/src/index.ts` re-exporting `parseAutomations`
     - Run `pnpm typecheck` to confirm the new files type-check under the root `tsconfig.json`
     - _Requirements: 1.1, 1.2, 1.3, 2.1, 2.5, 6.1, 6.2, 6.3, 6.4, 8.13, 10.4, 12.1_
 
-  - [ ] 9.3 Write property test for never throwing and unit test for internal errors
+  - [x] 9.3 Write property test for never throwing and unit test for internal errors
     - **Property 2: Parser never throws, never hits an internal error, and every diagnostic has a message**
     - For arbitrary strings (including non-YAML text and YAML-ish fragments): no throw, every Diagnostic has a non-empty `message`, and no Diagnostic message starts with `internal parser error`
     - Separate unit test for Req 6.2: use `vi.mock` to make an internal module (for example `shape.ts`) throw, then assert the IR is returned and contains an error Diagnostic whose message starts with `internal parser error`
     - **Validates: Requirements 6.1, 6.2, 6.3**
 
-  - [ ] 9.4 Write property test for determinism
+  - [x] 9.4 Write property test for determinism
     - **Property 3: Parsing is deterministic**
     - For arbitrary strings, two calls return deeply equal IR values
     - **Validates: Requirements 6.4**
 
-  - [ ] 9.5 Write property test for the coverage invariant
+  - [x] 9.5 Write property test for the coverage invariant
     - **Property 4: Coverage invariant**
     - For arbitrary strings and for generated automation YAML: `total - supported === unsupported.length`, `supported <= total`, and `unsupported.length` equals the number of Opaque nodes across all automations plus the number of automations with `modeApproximated === true`
     - **Validates: Requirements 11.1, 11.2, 11.3, 11.4, 11.8, 11.9**
 
-  - [ ] 9.6 Write property test for the size cap boundary
+  - [x] 9.6 Write property test for the size cap boundary
     - **Property 5: Size cap boundary**
     - For strings at or below the cap, no size-cap Diagnostic appears and the YAML layer is called; for strings above the cap, the IR has zero automations and an error Diagnostic stating the cap and actual size in bytes, and the YAML layer is not called (use `vi.mock` of `yamlDocument.ts` as a spy)
     - Include boundary cases at exactly the cap and cap plus one byte, with multi-byte characters
     - **Validates: Requirements 2.1, 2.2, 2.5**
 
-  - [ ] 9.7 Write property test for legacy and modern syntax equivalence
+  - [x] 9.7 Write property test for legacy and modern syntax equivalence
     - **Property 1: Legacy and modern syntax parse identically**
     - Generator covers the Supported_Subset (state and numeric_state triggers, state/numeric_state/and/or/not conditions including list-form `entity_id`, light/switch/input_boolean/lock service actions, delay actions, `single`/`restart` modes) and renders each automation in both Legacy_Syntax and Modern_Syntax with the same entity lists
     - Parse both, strip all `range` fields, assert deep equality; at least 100 runs; seed printed on failure
     - **Validates: Requirements 7.6, 7.7, 7.8, 7.10**
 
-  - [ ] 9.8 Write integration unit tests for end-to-end parsing
+  - [x] 9.8 Write integration unit tests for end-to-end parsing
     - Empty and comments-only input, single mapping, `automation:` key, Stub list item, Stub whole `actions` list, `queued` mode coverage item, one invalid automation alongside a valid one, mixed legacy and modern syntax, Stub `!include` as `automation:` value
     - _Requirements: 1.5, 1.6, 1.7, 1.9, 1.10, 4.10, 4.11, 4.12, 8.8, 10.4_
 
-  - [ ] 9.9 Add the Hollow House acceptance test as pending
+  - [x] 9.9 Add the Hollow House acceptance test as pending
     - Add `packages/engine/test/parse/hollowHouse.test.ts` with the Req 3.1 and 3.2 checks (12 to 25 automations, zero error Diagnostics) declared with `it.skip` or `it.todo`
     - Add a clear comment that the fixture is authored in milestone P0-11 and the test must be enabled then; do not create or fabricate the fixture
     - Do not record a parse-time target; parse time is measured after implementation
     - _Requirements: 3.1, 3.2, 3.3_
 
-- [ ] 10. Final checkpoint - Ensure all tests pass
+- [x] 10. Final checkpoint - Ensure all tests pass
   - Run `pnpm typecheck` and `pnpm test` from the repo root. Both must pass, with only the Hollow House test reported as skipped or todo. Ask the user if questions arise.
 
 ## Notes

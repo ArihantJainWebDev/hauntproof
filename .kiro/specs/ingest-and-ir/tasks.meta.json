@@ -443,6 +443,133 @@
         "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
         "timestamp": 1795982219140
       }
+    ],
+    "9.1 Implement automation assembly": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982314382
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982449521
+      }
+    ],
+    "9.2 Implement the `parseAutomations` orchestrator and export": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982455934
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982544248
+      }
+    ],
+    "9.3 Write property test for never throwing and unit test for internal errors": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982549296
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982712853
+      }
+    ],
+    "9.4 Write property test for determinism": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982549363
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982712975
+      }
+    ],
+    "9.5 Write property test for the coverage invariant": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982549471
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982713073
+      }
+    ],
+    "9.6 Write property test for the size cap boundary": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982549989
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982713486
+      }
+    ],
+    "9.7 Write property test for legacy and modern syntax equivalence": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982551512
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982713974
+      }
+    ],
+    "9.8 Write integration unit tests for end-to-end parsing": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982715476
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982793840
+      }
+    ],
+    "9.9 Add the Hollow House acceptance test as pending": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982715680
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982794428
+      }
+    ],
+    "9. Assemble automations and wire the parser": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982794473
+      }
+    ],
+    "10. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982797662
+      },
+      {
+        "executionId": "fc432478-610f-4202-a42e-41f537af201d",
+        "chatSessionId": "sess_c7675771-16aa-4c27-8e86-9dbce3011a1f",
+        "timestamp": 1795982834109
+      }
     ]
   }
 }
