@@ -195,96 +195,96 @@ Rules that apply to every task:
 - [x] 9. Checkpoint: parser, validation and printer
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 10. Implement runner primitives
-  - [~] 10.1 Implement `spec/number.ts`
+- [x] 10. Implement runner primitives
+  - [x] 10.1 Implement `spec/number.ts`
     - `parseFiniteNumberState(state)`: the anchored regex `^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$`, then `Number(state)` must satisfy `Number.isFinite`, else `undefined`; no import of the simulator's numeric code
     - _Requirements: 12.5, 12.6, 12.7, 12.8, 12.10_
 
-  - [~] 10.2 Implement `spec/timeline.ts`
+  - [x] 10.2 Implement `spec/timeline.ts`
     - `applyEffect(states, step)` returns the next state record without mutating the input; `flipOf(step, entityId)`, `isAutomationFlip(step)` (Flip with `cause` present) and `isStimulusStep(step)` (channel `env`, `EnvCommand.kind !== "Advance"`)
     - _Requirements: 12.2, 13.1, 16.1, 16.2_
 
-  - [~] 10.3 Implement `spec/evalCondition.ts`
+  - [x] 10.3 Implement `spec/evalCondition.ts`
     - `evalCondition(cond, states)`: conjunction of Atoms; absent entity gives `IS` false, `IS NOT` true, numeric false; `ABOVE` strictly greater and `BELOW` strictly less on a Finite_Number_State, false otherwise
     - _Requirements: 12.4, 12.5, 12.6, 12.7, 12.9_
 
-  - [~] 10.4 Write property test for the finite-number rule in `test/spec/number.property.test.ts`
+  - [x] 10.4 Write property test for the finite-number rule in `test/spec/number.property.test.ts`
     - **Property 7: Finite-number rule is strict**
     - For generated strings (including `unknown`, `unavailable`, `nan`, `inf`, `infinity`, `1e999`, padded and underscored numbers) `parseFiniteNumberState` returns a number exactly when the regex matches and `Number` is finite; an `ABOVE`/`BELOW` Atom over a rejected state evaluates to false; the generator always includes `5`, `-2.5`, `.5`, `1e3`, `" 5 "`, `1_000`, `0x10`, `nan`
     - **Validates: Requirements 12.5, 12.6, 12.7, 12.8, 12.10**
 
-  - [~] 10.5 Write unit tests for finite numbers in `test/spec/number.test.ts`
+  - [x] 10.5 Write unit tests for finite numbers in `test/spec/number.test.ts`
     - `5`, `-2.5`, `.5`, `1e3`, `+7`, `5.` accepted with the right values; `" 5 "`, `1_000`, `0x10`, `nan`, `inf`, `Infinity`, `1e999`, `""` rejected
     - _Requirements: 12.10_
 
-  - [~] 10.6 Write unit tests for the timeline in `test/spec/timeline.test.ts`
+  - [x] 10.6 Write unit tests for the timeline in `test/spec/timeline.test.ts`
     - `applyEffect` leaves the input object unchanged; a step with `effect.old === null` is not a Flip; an unchanged value is not a Flip; a Flip with `cause` is an Automation_Flip and one without is not; `env` steps with `Advance` are not Stimulus_Steps and other `env` commands are
     - _Requirements: 12.2, 13.1, 16.1, 16.2_
 
-  - [~] 10.7 Write unit tests for condition evaluation in `test/spec/evalCondition.test.ts`
+  - [x] 10.7 Write unit tests for condition evaluation in `test/spec/evalCondition.test.ts`
     - Absent entity under `IS`, `IS NOT` and `ABOVE`; threshold-equal value is false for `ABOVE` and `BELOW`; `unknown`, `unavailable` and `nan` give false for numeric atoms; a conjunction is false when one Atom is false
     - _Requirements: 12.4, 12.5, 12.6, 12.7, 12.9_
 
-- [ ] 11. Implement the monitor evaluators
-  - [~] 11.1 Implement `spec/monitors/evaluator.ts`
+- [x] 11. Implement the monitor evaluators
+  - [x] 11.1 Implement `spec/monitors/evaluator.ts`
     - The internal `Evaluator` interface (`onStep`, `onObservation`, `violation`) and a shared helper that tracks the index of the last TraceStep with `time <= t` (or −1) for Deadline violations
     - _Requirements: 14.4, 15.5_
 
-  - [~] 11.2 Implement `spec/monitors/stability.ts`
+  - [x] 11.2 Implement `spec/monitors/stability.ts`
     - Count only Automation_Flips of `entityId` in the half-open window `(t − windowMs, t]`; report the first time the count exceeds `maxFlips` with that step's index and time; keep only the first
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 18.1_
 
-  - [~] 11.3 Implement `spec/monitors/invariant.ts`
+  - [x] 11.3 Implement `spec/monitors/invariant.ts`
     - Bad when `guard` holds and `forbidden.entityId` is in `forbidden.state`; open at 0 when the Initial_States are bad; open and close at step times; report at `s + toleranceMs` when a later step time or Observation_Time exceeds it while still bad, with `stepIndex` the last step at or before the Deadline or −1; nothing when it closes in time or the Deadline is not yet passed; keep the earliest
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 18.1_
 
-  - [~] 11.4 Implement `spec/monitors/response.ts`
+  - [x] 11.4 Implement `spec/monitors/response.ts`
     - Open a window on a false→true `trigger` change after a step (none for initial truth); satisfy when `required` holds at the opening step or a later step with time at or before the Deadline; keep the window open when `trigger` turns false; report at the Deadline when a later step time or Observation_Time exceeds it, with the last step at or before the Deadline; keep the earliest Deadline
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7, 18.1_
 
-  - [~] 11.5 Implement `spec/monitors/oscillation.ts`
+  - [x] 11.5 Implement `spec/monitors/oscillation.ts`
     - Export `OSCILLATION_MAX_FLIPS = 4` and `OSCILLATION_WINDOW_MS = 60_000`
     - Take `skip: ReadonlySet<string>` at construction and keep no accumulator for skipped entities; per other entity, report when more than 4 Automation_Flips lie in `(t − 60_000, t]` with no Stimulus_Step between the first and last of them; `monitor: "oscillation"`, `stepIndex` and `time` of the exceeding flip, `sentence` built from the entity ID and both constants; one per entity, smallest step index
     - _Requirements: 16.1, 16.2, 16.3, 16.5, 16.6, 16.7_
 
-  - [~] 11.6 Write unit tests for the Stability evaluator in `test/spec/stability.test.ts`
+  - [x] 11.6 Write unit tests for the Stability evaluator in `test/spec/stability.test.ts`
     - Count exceeds `maxFlips` at the right step; a flip exactly `windowMs` after the first is outside the window; manual and environment flips are ignored; only the first violation is kept; `maxFlips` 0 fires on the first Automation_Flip
     - _Requirements: 13.1, 13.2, 13.3, 13.4_
 
-  - [~] 11.7 Write unit tests for the Invariant evaluator in `test/spec/invariant.test.ts`
+  - [x] 11.7 Write unit tests for the Invariant evaluator in `test/spec/invariant.test.ts`
     - Bad from time 0 through Initial_States; closing exactly at the Deadline gives no violation; an Observation_Time past the Deadline with no new step gives a violation at `s + toleranceMs`; `stepIndex` −1 when no step lies at or before the Deadline; same-instant intermediate bad states open an interval; only the earliest Deadline is kept
     - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 12.3_
 
-  - [~] 11.8 Write unit tests for the Response evaluator in `test/spec/response.test.ts`
+  - [x] 11.8 Write unit tests for the Response evaluator in `test/spec/response.test.ts`
     - Initial truth opens no window; `required` already holding at the opening step satisfies; satisfaction exactly at the Deadline counts; trigger turning false keeps the window open; an Observation_Time past the Deadline alone reports the violation; Deadline equal to the Observation_Time reports nothing; only the earliest Deadline is kept
     - _Requirements: 15.1, 15.2, 15.3, 15.4, 15.5, 15.6, 15.7_
 
-  - [~] 11.9 Write unit tests for the Oscillation evaluator in `test/spec/oscillation.test.ts`
+  - [x] 11.9 Write unit tests for the Oscillation evaluator in `test/spec/oscillation.test.ts`
     - The constants are exported with values 4 and 60,000; 5 Automation_Flips in 60 s fire at the fifth; a Stimulus_Step between the first and last flip prevents the violation; 4 flips do not fire; the `sentence` contains the entity ID, `4` and `60`; an entity in `skip` never reports; one violation per entity
     - _Requirements: 16.2, 16.3, 16.5, 16.6, 16.7_
 
-- [ ] 12. Implement the runner and ghost classes
-  - [~] 12.1 Implement `spec/runner.ts`
+- [x] 12. Implement the runner and ghost classes
+  - [x] 12.1 Implement `spec/runner.ts`
     - `MonitorOptions`, `MonitorResult`, `FeedResult`, `MonitorRunner`; `createMonitorRunner(monitors, initialStates, options)` builds a working copy of the states, one evaluator per spec Monitor in list order, `stabilityEntities` from every `Stability` Monitor, and the Oscillation evaluator with that set as `skip` unless `options.oscillation === false`
     - `feed(steps, now)` validates index contiguity, non-decreasing step time, step time not below the current Observation_Time, and `now` not below the previous Observation_Time or the last step time, before any mutation; on failure returns `{ kind: "error", message, result }` with state unchanged
     - Calls `onStep` for every step after applying its effect, then `onObservation(now)`; `current()` sorts by `time`, `stepIndex`, then monitor order (spec Monitors in list order, oscillation by entity ID) and sets `first`
     - `runMonitors(monitors, trace, initialStates, options?, observationTime?)` feeds the whole Trace once with the given Observation_Time, or the last step's time, or 0
     - _Requirements: 12.1, 12.2, 12.3, 16.4, 16.7, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6, 17.7, 17.9, 18.1_
 
-  - [~] 12.2 Implement `spec/ghost.ts`
+  - [x] 12.2 Implement `spec/ghost.ts`
     - `ghostClassOf(v)`: `Stability` and `"oscillation"` → `poltergeist`, `Invariant` → `phantom`, `Response` → `unmet_response`, `"runaway_loop"` → `runaway`
     - _Requirements: 18.2_
 
-  - [~] 12.3 Write unit tests for the runner in `test/spec/runner.test.ts`
+  - [x] 12.3 Write unit tests for the runner in `test/spec/runner.test.ts`
     - Each ordering error (index gap, first index not 0, time going back, step time below the Observation_Time, Observation_Time going back or below the last step time) returns an error value naming the problem and keeps earlier violations; the caller's `initialStates` object is not mutated
     - Violations are sorted by time, step index and monitor order, and `first` is the head or `undefined`; `runMonitors` without an Observation_Time uses the last step time, or 0 for an empty Trace; `oscillation: false` disables the built-in monitor; `Violation.monitor` and `sentence` come from the violated Monitor
     - _Requirements: 16.4, 17.4, 17.5, 17.6, 17.7, 18.1_
 
-  - [~] 12.4 Write unit tests for ghost classes in `test/spec/ghost.test.ts`
+  - [x] 12.4 Write unit tests for ghost classes in `test/spec/ghost.test.ts`
     - One case per mapping, including `"oscillation"` and `"runaway_loop"`
     - _Requirements: 18.2_
 
-- [~] 13. Checkpoint: runner and evaluators
+- [x] 13. Checkpoint: runner and evaluators
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 14. Reference monitor and runner properties
