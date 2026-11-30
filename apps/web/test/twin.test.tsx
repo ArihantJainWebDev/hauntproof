@@ -7,7 +7,7 @@ import { Timeline } from "../src/features/replay/Timeline";
 import { nextChangeOf, Twin } from "../src/features/replay/Twin";
 import { projectTrace } from "../src/features/replay/traceProjection";
 import { auraOpacity, cycleEvidence } from "../src/features/replay/twinModel";
-import { GLYPH_RADIUS, twinGeometry, TWIN_WIDTH } from "../src/features/replay/twinGeometry";
+import { GLYPH_RADIUS, glyphLabel, twinGeometry, TWIN_NARROW_WIDTH, TWIN_WIDTH } from "../src/features/replay/twinGeometry";
 import { TimelinePane } from "../src/features/workspace/TimelinePane";
 import { fixStub } from "../src/services/fixStub";
 import { mockAssumptions, mockLayout, mockLuxLoopFinding, mockPhantomFinding } from "../src/services/mock/fixtures";
@@ -29,17 +29,22 @@ const layoutArb: fc.Arbitrary<Layout> = fc.array(
 
 describe("twin geometry", () => {
   it("is deterministic, inside the viewBox, one glyph per entity, glyphs inside their room and never overlapping", () => {
-    assertProperty(fc.property(layoutArb, (layout) => {
-      const geometry = twinGeometry(layout);
-      expect(twinGeometry(structuredClone(layout))).toEqual(geometry);
-      expect(geometry.width).toBe(TWIN_WIDTH);
+    assertProperty(fc.property(layoutArb, fc.constantFrom<1 | 2>(1, 2), (layout, columns) => {
+      const geometry = twinGeometry(layout, columns);
+      expect(twinGeometry(structuredClone(layout), columns)).toEqual(geometry);
+      expect(geometry.width).toBe(columns === 1 ? TWIN_NARROW_WIDTH : TWIN_WIDTH);
+      const { house } = geometry;
+      expect(house.x).toBeGreaterThanOrEqual(0);
+      expect(house.x + house.width).toBeLessThanOrEqual(geometry.width);
+      expect(house.y + house.height).toBeLessThanOrEqual(geometry.height);
       expect(geometry.rooms).toHaveLength(layout.areas.length);
       geometry.rooms.forEach((room, index) => {
         const area = layout.areas[index];
         expect(room.areaId).toBe(area.id);
-        expect(room.x).toBeGreaterThanOrEqual(0);
-        expect(room.x + room.width).toBeLessThanOrEqual(geometry.width);
-        expect(room.y + room.height).toBeLessThanOrEqual(geometry.height);
+        // Rooms tile the inside of the house outline.
+        expect(room.x).toBeGreaterThanOrEqual(house.x);
+        expect(room.x + room.width).toBeLessThanOrEqual(house.x + house.width + 1e-9);
+        expect(room.y + room.height).toBeLessThanOrEqual(house.y + house.height);
         expect(room.glyphs.map((g) => g.entityId)).toEqual([...area.lights.map((l) => l.entityId), ...area.luxSensors, ...area.motionSensors, ...area.doors]);
         for (const glyph of room.glyphs) {
           expect(glyph.cx - GLYPH_RADIUS).toBeGreaterThanOrEqual(room.x);
@@ -50,6 +55,18 @@ describe("twin geometry", () => {
         const centres = new Set(room.glyphs.map((g) => `${g.cx},${g.cy}`));
         expect(centres.size).toBe(room.glyphs.length);
       });
+    }));
+  });
+
+  it("glyph labels drop the domain and the room prefix, and stay short", () => {
+    expect(glyphLabel("sensor.living_room_lux", "living_room", "lux_sensor")).toBe("lux");
+    expect(glyphLabel("light.living_room", "living_room", "light")).toBe("light");
+    expect(glyphLabel("binary_sensor.front_door", "front_porch", "door")).toBe("front_door");
+    expect(glyphLabel("light.a_very_long_entity_name", "x", "light")).toBe("a_very_lon…");
+    assertProperty(fc.property(idArb, fc.stringMatching(/^[a-z_]{1,10}$/), (entityId, areaId) => {
+      const label = glyphLabel(entityId, areaId, "light");
+      expect(label.length).toBeGreaterThan(0);
+      expect(label.length).toBeLessThanOrEqual(11);
     }));
   });
 

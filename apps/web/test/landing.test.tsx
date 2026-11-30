@@ -29,4 +29,10 @@ describe("landing actions (Req 1.2–1.5)", () => {
     expect(document.body.textContent).toContain("Runs entirely in your browser.");
     expect(document.body.textContent).not.toMatch(/Agrees with real Home Assistant/);
   });
+
+  it("labels the hero lux-loop diagram as an explanation, not a live result (Req 1.9)", () => {
+    renderLanding(TEST_SAMPLES);
+    expect(screen.getByText("An explanation built from the sample's automations, not a live result.")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/live replay|recorded replay/i);
+  });
 });

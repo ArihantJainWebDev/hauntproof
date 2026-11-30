@@ -65,4 +65,12 @@ export function auraOpacity(lux: number | null, assumptions: Assumptions | null)
   return Math.round(Math.min(0.4, 0.04 + ratio * 0.36) * 1000) / 1000;
 }
 
+/** Lux meter fill from 0 to 1, against the daylight ambient level. Null when lux is not reported. */
+export function luxMeter(lux: number | null, assumptions: Assumptions | null): number | null {
+  if (lux === null || !Number.isFinite(lux)) return null;
+  const daylight = assumptions?.ambientLux.day ?? 600;
+  if (daylight <= 0) return lux > 0 ? 1 : 0;
+  return Math.round(Math.min(1, Math.max(0, lux) / daylight) * 1000) / 1000;
+}
+
 export const formatSeconds = (ms: number) => `${(ms / 1000).toFixed(3)} s`;

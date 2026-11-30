@@ -1,6 +1,6 @@
 # UI handoff
 
-Last updated: 30 Nov 2026, end of session. Read this first when continuing the UI.
+Last updated: 30 Nov 2026, late evening (`m8-polish`). Read this first when continuing the UI.
 
 - **Branch:** `ui-m8a` on `upstream` (Dhruv-Mishra-dm/hauntproof), created from `upstream/main`. Arnav is a collaborator on that repo; the fork `origin` (arnavsx3/hauntproof) is no longer used.
 - **Git workflow:** `git fetch upstream && git switch -c <branch> upstream/main`. Commit often, push with `git push -u upstream <branch>`, open a PR into `main` in the same repo, and merge with "Create a merge commit" once CI is green.
@@ -47,10 +47,15 @@ Last updated: 30 Nov 2026, end of session. Read this first when continuing the U
 ## Done on `m8-worker-fixes`
 - Fix Apply with Undo, patched-YAML download, replay of a returned counterexample or new ghost, more e2e and axe states.
 
+## Done on `m8-polish`
+- **Workspace fits the window at 900 px and wider.** Panes scroll on their own (and are focusable, for axe `scrollable-region-focusable`), pane headers stay put, and the timeline stays docked. The house title is one compact row.
+- **Twin as a floorplan.** Rooms share walls inside one house outline; glyph labels drop the domain and room prefix (`sensor.living_room_lux` reads "lux"); lux halo, lux meter, curved automation edge with an arrowhead, one-shot report pulse, and Séance dims untouched rooms. Rooms stack below 480 px so the text stays readable on a phone.
+- **Twin pane** shows the ghost, its class and the violation step above the plan, and a "Replay Ghost 01" button below it. **Timeline pane** has one lane per channel, a time axis and a violation line.
+- **Req 1.9 and Req 9.4 revised** to match the shipped landing explanation and the connected Replay button (UI owner's decision).
+- The axe e2e test gets a 90 s timeout: it took 35.7 s on upstream main as well, over the 30 s default.
+
 ## Still open
-1. **Req 1.9 (landing hero).** The hero is an interactive lux-loop explanation, not a static placeholder. Either update the requirement or tone the diagram down. Needs Dhruv's call.
-2. **Hollow House `house.ears` fails the real EARS grammar** (commas in lines 2 and 3). The real check now shows these errors in the workspace. The sample-houses spec replaces this placeholder.
-3. **Fix Apply assumes a unified diff.** Apply and the patched-YAML download patch the editor text with `FixResult.diff` (`features/fixes/applyDiff.ts`). If M7 emits a different diff format, only that file changes.
+1. **Fix Apply assumes a unified diff.** Apply and the patched-YAML download patch the editor text with `FixResult.diff` (`features/fixes/applyDiff.ts`). If M7 emits a different diff format, only that file changes.
 
 ## Blocked on the engine
 
@@ -63,7 +68,5 @@ Last updated: 30 Nov 2026, end of session. Read this first when continuing the U
 
 ## Known issues
 
-- **Hollow House fixture is not the real P0-11 fixture.** It has 3 automations. `packages/engine/test/parse/hollowHouse.test.ts` expects 12–25, so do not un-skip it against this file.
-- **`house.ears` grammar is a guess.** The EARS parser (M5) isn't built. The mock spec check only looks at the first words of each line.
-- **Bundle size.** The production JS chunk is 551.41 kB (166.40 kB gzip) in the last build; Vite warns above 500 kB minified. The parser (yaml, zod) is most of it.
+- **Bundle size.** The production JS chunk is 600.36 kB (179.49 kB gzip) in the `m8-polish` build; Vite warns above 500 kB minified. The parser (yaml, zod) is most of it.
 - **Lockfile and CI pnpm versions differ.** The lockfile was regenerated with pnpm 12 locally and CI pins pnpm 10. CI has passed on every push to `ui-m8a` so far.
