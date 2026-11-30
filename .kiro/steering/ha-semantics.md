@@ -14,11 +14,13 @@ Source: docs/planning/03 §3.2, 01 §3–4, SOURCES.md §3, 07 §3. Items marked
 | Trigger | Semantics |
 |---|---|
 | `state` with `to`/`from` | Fires on a matching transition. Attribute-only changes are ignored when `from`/`to` is set. |
-| `state` + `for` | A pending wait starts on a matching transition and is cancelled by any non-matching change before expiry. With a `to` list, moving to another listed state restarts the timer. Timers reset on restart or reload. |
-| `numeric_state` | Fires only on crossing from not-matching to matching. It does not keep firing while the value stays on the same side. With `for`, the value must stay in range for the duration. |
+| `state` + `for` | A wait starts on each matching transition. With `to` set (or neither `from` nor `to`), the wait is cancelled by any change away from the state that started it. With only `from` set, the wait continues until the entity returns to the state it left. Moving to another listed `to` state restarts the timer only if that transition also matches `from` (or `from` is unset); with `from: x, to: [a, b]`, a → b cancels the wait and starts none. Timers reset on restart or reload. Source: [state.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/components/homeassistant/triggers/state.py) and [event.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/helpers/event.py) at commit e8ded26 (`dev`). |
+| `numeric_state` | Crossing uses an armed flag per trigger and entity. The old value is never read. A value that is out of range, `unknown` or `unavailable` arms the trigger. An in-range value fires only when the trigger is armed, and firing disarms it. A non-numeric value such as `"abc"` (anything else Python `float()` rejects) logs a warning and changes nothing: the armed flag stays as it was and nothing fires. At setup an entity is armed only if its value is out of range, `unknown` or `unavailable`. Thresholds are strict: a value equal to `above` or `below` does not match (HA rejects `v >= below` and `v <= above`, so `"nan"` matches). With `for`, the wait starts when an armed trigger sees an in-range value. In-range changes do not restart it. Leaving the range, `unknown`, `unavailable` or a non-numeric value cancels it. Waits never overlap. Conditions are evaluated when the wait expires. Source: [numeric_state.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/components/homeassistant/triggers/numeric_state.py) and [conditions.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/helpers/condition/conditions.py) at commit e8ded26 (`dev`). |
 | Setting a state to its current value | Produces no state-change event. Triggers react to changes, not states. |
 
-[inferred] For a single-state `for:` trigger, leaving and returning restarts the timer. Verified for `to` lists only. To be validated by HA scenario S3.
+**Never implement crossing by comparing old and new values.**
+
+For a single-state `for:` trigger, leaving and returning restarts the timer. This is settled by HA source at commit e8ded26 (state.py, event.py). S3 still checks it against real HA; a source reading is not a test result.
 
 ## Conditions
 
@@ -26,8 +28,10 @@ Evaluated once, at trigger time.
 
 ## Modes
 
-- `single`: a new trigger while running is ignored (logged "Already running").
-- `restart`: stops the current run, including a running `delay` or wait, then starts a new run only if the conditions pass.
+- `single`: a new trigger while running is ignored (logged "Already running"). Conditions are checked first, so a failing condition is "failed conditions", not "Already running".
+- `restart`: conditions are checked first. If they fail, nothing happens and the current run continues. If they pass, the current run is stopped (including a running `delay` or wait) and a new run starts.
+
+Source: `AutomationEntity.async_trigger` in [entity.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/components/automation/entity.py) checks conditions before `Script.async_run` in [script.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/helpers/script.py) applies the mode, at commit e8ded26 (`dev`). S2 and S5 check this against real HA.
 - `queued` / `parallel`: not simulated in P0. Parsed and flagged "approximated as single".
 
 ## Delay and wait
@@ -36,7 +40,7 @@ Evaluated once, at trigger time.
 
 ## Cascade ordering
 
-HA documents no ordering guarantee. The simulator uses assumption **A-ORD** (see `architecture-and-tech.md`: FIFO at the current instant). A-ORD is tested against real HA in S1–S3. Do not describe it as an HA fact.
+HA documents no ordering guarantee. The simulator uses assumption **A-ORD** (see `architecture-and-tech.md`: FIFO at the current instant) and two separate assumptions: **A-ORD-2** (a run executes inline up to its first `delay`) and **A-ORD-3** (when one event matches several triggers, runs start in IR order). S1–S3 test end-to-end timing that depends on A-ORD, not A-ORD itself: same-instant order is not observable at the ±1 s real-HA tolerance. Do not describe any of them as an HA fact.
 
 ## Syntax
 
@@ -49,7 +53,7 @@ State-based template entities update as soon as referenced data updates (zero de
 
 ## Termination
 
-Cascade bound 1,000 same-instant events (RunawayLoop). Horizon 24 simulated hours per run.
+Cascade bound: 1,000 events per virtual instant, counted across commands and reset only when the clock advances (RunawayLoop). Horizon 24 simulated hours per run.
 
 ## Semantics scenarios (HA agreement)
 
