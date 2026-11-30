@@ -1,0 +1,280 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Write `fixtures/samples/hollow-house/layout.json`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054476419
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054489521
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054653311
+      }
+    ],
+    "1.2 Write `fixtures/samples/hollow-house/house.ears`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054476562
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054489939
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054653786
+      }
+    ],
+    "1.3 Write `fixtures/samples/hollow-house/automations.yaml`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054476884
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054490528
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054654260
+      }
+    ],
+    "2.1 Create the shared fixture loader `packages/engine/test/fixtures/helpers/samples.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054477004
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054491348
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054655254
+      }
+    ],
+    "2.2 Enable the skipped checks in `packages/engine/test/parse/hollowHouse.test.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054477304
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054662745
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054827943
+      }
+    ],
+    "2.3 Write `packages/engine/test/fixtures/sampleHouses.parse.test.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054477415
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054663320
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054829113
+      }
+    ],
+    "2.4 Write `packages/engine/test/fixtures/sampleHouses.spec.test.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054477576
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054664761
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054830357
+      }
+    ],
+    "2.5 Write `packages/engine/test/fixtures/sampleHouses.layout.test.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054477722
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054665758
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054831402
+      }
+    ],
+    "2.6 Write `packages/engine/test/fixtures/isolation.test.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054477845
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054666669
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054832095
+      }
+    ],
+    "3. Checkpoint: Hollow House files and tests": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054477973
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054839666
+      },
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796055036055
+      }
+    ],
+    "4.1 Write `fixtures/samples/quiet-house/layout.json`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054478073
+      }
+    ],
+    "4.2 Write `fixtures/samples/quiet-house/house.ears`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054478203
+      }
+    ],
+    "4.3 Write `fixtures/samples/quiet-house/automations.yaml`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054478359
+      }
+    ],
+    "5.1 Add `quiet-house` to `HOUSES` in `packages/engine/test/fixtures/helpers/samples.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054478481
+      }
+    ],
+    "5.2 Add the house-spec equality check to `packages/engine/test/fixtures/sampleHouses.spec.test.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054478571
+      }
+    ],
+    "5.3 Add the layout equality check to `packages/engine/test/fixtures/sampleHouses.layout.test.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054478658
+      }
+    ],
+    "5.4 Write `packages/engine/test/fixtures/livingRoomThreshold.test.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054478782
+      }
+    ],
+    "6.1 Open each candidate Home Assistant community thread and record what it says": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054478883
+      }
+    ],
+    "6.2 Write `fixtures/samples/SOURCES.md`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054478970
+      }
+    ],
+    "6.3 Write `fixtures/samples/README.md`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054479051
+      }
+    ],
+    "7.1 Write `fixtures/samples/expected.json`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054479139
+      }
+    ],
+    "7.2 Write `packages/engine/test/fixtures/expectedGhosts.test.ts`": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054479225
+      }
+    ],
+    "8. Final checkpoint": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054479307
+      }
+    ],
+    "1. Author the Hollow House fixtures": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054654536
+      }
+    ],
+    "2. Write the Hollow House fixture tests": [
+      {
+        "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796054832219
+      }
+    ]
+  }
+}

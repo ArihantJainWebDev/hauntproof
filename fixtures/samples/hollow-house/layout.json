@@ -9,11 +9,35 @@
       "doors": []
     },
     {
-      "id": "entry",
-      "name": "Entry",
-      "lights": [{ "entityId": "light.entry", "contributionLux": 180 }],
+      "id": "hallway",
+      "name": "Hallway",
+      "lights": [{ "entityId": "light.hallway", "contributionLux": 300 }],
       "luxSensors": [],
-      "motionSensors": ["binary_sensor.entry_motion"],
+      "motionSensors": ["binary_sensor.hallway_motion"],
+      "doors": []
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "lights": [{ "entityId": "light.bedroom", "contributionLux": 200 }],
+      "luxSensors": [],
+      "motionSensors": ["binary_sensor.bedroom_motion"],
+      "doors": []
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "lights": [{ "entityId": "light.kitchen", "contributionLux": 300 }],
+      "luxSensors": [],
+      "motionSensors": ["binary_sensor.kitchen_motion"],
+      "doors": []
+    },
+    {
+      "id": "front_porch",
+      "name": "Front porch",
+      "lights": [{ "entityId": "light.porch", "contributionLux": 150 }],
+      "luxSensors": [],
+      "motionSensors": [],
       "doors": ["binary_sensor.front_door"]
     }
   ]

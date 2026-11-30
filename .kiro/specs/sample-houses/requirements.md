@@ -7,7 +7,7 @@ The sample-houses feature is P0-11 in `docs/planning/04_FINAL_MVP_SCOPE_AND_TIME
 - **Hollow House** (`fixtures/samples/hollow-house/`): a haunted house with 12 to 25 automations (MWP-1a). It contains the two P0 ghosts of MWP-6, the lux feedback loop and the motion-light premature-off ghost (`single` mode with a `delay`), plus realistic distractor automations that cause no ghost.
 - **Quiet House** (`fixtures/samples/quiet-house/`): the control. It has the same rooms, with correct hysteresis and a correct motion-light pattern, and must produce 0 ghosts (MWP-6).
 
-Each house has `automations.yaml`, `house.ears` and `layout.json`. The feature also adds `fixtures/samples/expected.json` (the expected ghosts, marked "expected, not yet verified" until the explorer M4 exists), `fixtures/samples/SOURCES.md` (forum provenance for each ghost pattern), enables the two skipped checks in `packages/engine/test/parse/hollowHouse.test.ts`, and adds fixture checks under `packages/engine/test/`.
+Each house has `automations.yaml`, `house.ears` and `layout.json`. The feature also adds `fixtures/samples/expected.json` (the expected ghosts, marked "expected, not yet verified" until the explorer M4 exists), `fixtures/samples/SOURCES.md` (forum provenance for each ghost pattern), `fixtures/samples/README.md` (every chosen number listed as an assumption), enables the two skipped checks in `packages/engine/test/parse/hollowHouse.test.ts`, and adds fixture checks under `packages/engine/test/`.
 
 The current placeholder in `fixtures/samples/hollow-house/` (3 automations) is replaced. Its `house.ears` does not parse with the M5 grammar (for example `WHILE binary_sensor.living_room_motion IS on, light.living_room SHALL be on.`).
 
@@ -16,6 +16,7 @@ Sources: `02` §4 (MWP-1, MWP-5, MWP-6, MWP-7, MWP-9, MWP-10), §6 (EARS pattern
 Constraints:
 - Files are created or changed only under `fixtures/samples/**`, `.kiro/specs/sample-houses/**`, `packages/engine/test/parse/hollowHouse.test.ts`, and new test files under `packages/engine/test/`. This feature does not edit `packages/engine/src/sim/`, `packages/engine/src/parse/`, `packages/engine/src/spec/`, `packages/engine/src/types.ts` or `apps/web/`.
 - Claims policy (`02` §8, `limitations.md`): no fixture, provenance note or expected-ghost entry uses the word "safe" or states a number that is not reproducible from the repo. MWP-6 timing (≤10 s) is not claimed.
+- **Presence_Constraint (no group semantics).** The temporal simulator has no group semantics: its `Presence(person)` command writes `person.<name>`, and nothing updates a `group.*` entity (`.kiro/specs/temporal-simulator/design.md` R-27, D-2). Both Sample_Houses therefore express presence only with `person.*` entities. No Automations_File trigger, condition or action target and no House_Spec_File sentence in either house references a `group.*` entity. Requirement 2 criterion 12, Requirement 10 criterion 7 and Requirement 13 criterion 14 apply this constraint.
 - No ghost-finding test is part of this feature, because the explorer (M4) and the environment model (M3) do not exist yet. Whether the expected ghosts are found is checked later by P0-13 (golden regression).
 
 Dependencies and assumptions:
@@ -25,6 +26,7 @@ Dependencies and assumptions:
 - **D-4 (web app reads the fixtures, not editable here).** `apps/web/src/samples.ts` discovers every folder under `fixtures/samples/` that has all three files and turns the folder id into the display name (`hollow-house` → "Hollow House"). `Landing.tsx` splits the Hollow House YAML on lines starting with `- id:` and shows the first two blocks as "Rule A: turns the light on" and "Rule B: turns the light off", shows every non-blank line of `house.ears` as a sentence, and highlights `light.living_room` and `sensor.living_room_lux`. The e2e tests load `?sample=hollow-house` and expect the YAML to contain `dark-motion-light`.
 - **D-5 (updated Invariant rule, owned by house-spec-and-monitors).** The Invariant (WHILE) monitor of M5 is being changed in the `house-spec-and-monitors` spec, not in this spec: a violation counts only if the forbidden state was entered by an automation-caused write (a simulator step that has a cause), the same rule as for Automation_Flips in Stability sentences. A forbidden state entered by `ManualToggle` or present as an initial state does not count. The Quiet_House expectation of 0 ghosts on the Invariant sentence relies on this change: under the old state-only rule, `Motion(hallway, on)`, `ManualToggle(light.hallway)`, `Advance(30 s)` violates the Invariant in both houses. The matching line in `.kiro/steering/limitations.md` is added with that M5 change, not by this spec.
 - **D-6 (initial ambient and lux decided by M3).** The initial ambient level and the starting value of `sensor.living_room_lux` are decided by the M3 owner. The fixtures do not encode them. Expectations that depend on them (Requirement 5 criterion 7) are stated for both a dark start and a non-dark start, and P0-13 checks them.
+- **D-7 (no Response window at t=0, owned by house-spec-and-monitors).** The M5 Response monitor opens no window for a trigger that is already true at the Initial_States (house-spec-and-monitors Requirement 15 criterion 2). With the R-26 defaults of D-3 (`person.*` = `not_home`, `lock.front_door` = `unlocked`), the Response trigger `person.alex IS not_home AND person.sam IS not_home` is already true at t=0, so no Response window opens at t=0 and no `unmet_response` ghost arises from the start states, although the lock starts unlocked. A window opens only on a later false→true transition of the trigger. No `initial-states.json` or other initial-state file is needed, consistent with D-6 (M3 decides start states).
 
 ## Glossary
 
@@ -37,6 +39,9 @@ Dependencies and assumptions:
 - **Layout_File**: The `layout.json` of a Sample_House.
 - **Expected_Ghosts_File**: `fixtures/samples/expected.json`.
 - **Provenance_File**: `fixtures/samples/SOURCES.md`.
+- **Assumptions_File**: `fixtures/samples/README.md`, the list of every chosen number in the Fixture_Set and the rules the expectations depend on (Requirement 14).
+- **Initial_States**: Each entity's state at virtual time 0, before the first trace step, as defined in house-spec-and-monitors; here they come from the R-26 domain defaults (D-3).
+- **Counted_Bad_Interval**: As defined in house-spec-and-monitors: an Invariant bad interval whose entry step into the forbidden state has a `cause` (an Automation_Caused_Write). Only a Counted_Bad_Interval can produce an Invariant violation (D-5).
 - **Fixture_Tests**: `packages/engine/test/parse/hollowHouse.test.ts` and the new fixture test files under `packages/engine/test/`.
 - **Parser**: `parseAutomations` from `@hauntproof/engine` (M1). It returns an `IR` with `automations`, `coverage` and `diagnostics`.
 - **Spec_Parser**: `parseHouseSpec(text, known)` from `@hauntproof/engine` (M5).
@@ -61,6 +66,8 @@ Dependencies and assumptions:
 - **Automation_Flip**: A state change of an entity written by an automation run (house-spec-and-monitors glossary). Stability rules and the Oscillation_Monitor count only Automation_Flips.
 - **Oscillation_Monitor**: The built-in monitor of house-spec-and-monitors Requirement 16: more than 4 Automation_Flips of one entity within 60 s with no stimulus command in between. It skips every entity that has a Stability sentence.
 - **Expected_Status**: The exact string `expected, not yet verified`.
+- **Group_Reference**: An occurrence of an entity ID that starts with `group.` (for example `group.family`) in an Automations_File or a House_Spec_File.
+- **Presence_Constraint**: The Introduction constraint that both Sample_Houses express presence only with `person.*` entities and contain no Group_Reference, because no simulator command or automation updates a `group.*` entity (temporal-simulator R-27).
 
 ## Requirements
 
@@ -77,6 +84,7 @@ Dependencies and assumptions:
 5. THE Sample_House Automations_Files SHALL contain no comment lines before the first automation and no comment lines between `- id:` blocks that would split a block (D-4).
 6. THE House_Spec_Files SHALL contain no comment lines, because the landing page shows every non-blank line of the Hollow_House House_Spec_File as a sentence (D-4).
 7. THE Fixture_Set SHALL be plain UTF-8 text files with LF line endings and a final newline.
+8. THE Fixture_Set SHALL contain the Assumptions_File directly in `fixtures/samples/`, outside any house folder (Requirement 14).
 
 ### Requirement 2: Supported subset and parse cleanliness
 
@@ -95,6 +103,7 @@ Dependencies and assumptions:
 9. THE Sample_House Automations_Files SHALL each contain exactly one Opaque_Distractor, with one `template` trigger, no condition, and only actions on the Isolated_Entity.
 10. THE Opaque_Distractor SHALL write an Isolated_Entity of domain `input_boolean` that is outside the Lux_Loop_Room and the Motion_Light_Room and is not `lock.front_door`, so that a `FireOpaque` command at any time cannot affect any House_Spec_File sentence (D-2).
 11. THE Opaque_Distractor SHALL set the Isolated_Entity to one fixed state (for example `input_boolean.turn_on`), so that repeated `FireOpaque` commands produce at most one Automation_Flip of the Isolated_Entity per run.
+12. THE Sample_House Automations_Files SHALL use `person.*` entities for every presence trigger, presence condition and presence-related action target, and SHALL contain no Group_Reference in any trigger, condition or action target, in both the Hollow_House and the Quiet_House (Presence_Constraint).
 
 ### Requirement 3: Automation count and syntax mix
 
@@ -178,6 +187,8 @@ Dependencies and assumptions:
 4. THE Provenance_File and the design SHALL state that the margin of 50 lx is a chosen number, not a measurement, and that under Env_Defaults the Quiet_House `bright-light-off` cannot fire while the ambient level is at most 600 lx.
 5. THE Quiet_House SHALL contain no automation other than those of criteria 1 to 3 that writes `light.living_room`.
 6. THE design SHALL state the accepted trade-off of criterion 2: when `binary_sensor.living_room_motion` is already `on` as the ambient level falls from dusk to dark, the Quiet_House `dark-motion-light` turns `light.living_room` on only at the next motion `on` transition.
+7. THE Layout_Files of both Sample_Houses SHALL give the area `living_room` exactly one light, `light.living_room`, with `contributionLux` 350, because the Hysteresis_Threshold of criterion 1 (1000 lx) holds only for that single contribution (600 + 350 = 950 < 1000); a second living-room light would need a higher threshold.
+8. THE Quiet_House `bright-light-off` off threshold SHALL be greater than day ambient (600 lx) plus the sum of the `contributionLux` values of all lights in the `living_room` area of the Quiet_House Layout_File.
 
 ### Requirement 9: Quiet House hallway (vacancy pattern)
 
@@ -203,7 +214,7 @@ Dependencies and assumptions:
 4. THE House_Spec_Files SHALL contain the Response sentence `WHEN person.alex IS not_home AND person.sam IS not_home THE HOUSE SHALL lock.front_door IS locked WITHIN 2 minutes`.
 5. THE Hollow_House House_Spec_File and the Quiet_House House_Spec_File SHALL be identical, so that the Quiet_House shows 0 ghosts against the same rules.
 6. THE House_Spec_Files SHALL name only entities in the Known_Entities of the matching house, only Valid_States of each Fixed_State_Domain (`light`/`binary_sensor`: `on`, `off`; `lock`: `locked`, `unlocked`; `person`: `home`, `not_home`), and only entities that an explorer command or an automation can change (D-2).
-7. THE House_Spec_Files SHALL use `person.*` entities for presence and no `group.*` entity, because no explorer command changes a group (D-2).
+7. THE House_Spec_Files of both Sample_Houses SHALL use `person.*` entities for presence and SHALL contain no Group_Reference, as required by the Presence_Constraint (the `Presence` command writes `person.<name>` and nothing updates `group.*`, temporal-simulator R-27, D-2).
 8. THE House_Spec_Files SHALL contain no Invariant or Response sentence on `light.living_room`, because ambient light alone can keep `light.living_room` off while motion is on, by design, in both houses.
 9. WHEN a Sample_House House_Spec_File is parsed by the Spec_Parser with the Known_Entities of the same house, THE Spec_Parser SHALL return zero Diagnostics with severity `error` and one Monitor per sentence.
 10. THE design SHALL include a written bound argument showing that, in the Quiet_House under the Default_Budget and Env_Defaults, `light.living_room` cannot reach more than 10 Automation_Flips within any 60-second window, including sequences that use `ManualToggle`, `SetAmbient`, `FireOpaque` and repeated `Motion` commands.
@@ -255,6 +266,22 @@ Dependencies and assumptions:
 11. WHEN the Fixture_Tests run, THE Fixture_Tests SHALL assert that every `warning` or `info` Diagnostic of each Sample_House Automations_File belongs to the Opaque_Distractor's `template` trigger.
 12. WHEN the Fixture_Tests run, THE Fixture_Tests SHALL assert that the Isolated_Entity of each Sample_House is not named in the House_Spec_File, is not referenced by a trigger or condition of any other automation, and is written by no other automation.
 13. WHEN the Fixture_Tests run, THE Fixture_Tests SHALL assert that the Premature_Off_Ghost entry of the Expected_Ghosts_File has the `expectedFixOutcomes` and `notes` of Requirement 12 criteria 7 and 8, and that `quiet-house` has the `assumptions` entry of Requirement 12 criterion 4.
+14. WHEN the Fixture_Tests run, THE Fixture_Tests SHALL scan the Hollow_House and Quiet_House Automations_Files and the Hollow_House and Quiet_House House_Spec_Files for Group_References and SHALL fail, naming the file and line, if any Group_Reference is found (Presence_Constraint).
+15. WHEN the Fixture_Tests run, THE Fixture_Tests SHALL assert that the `living_room` area of each Layout_File has exactly one light, `light.living_room` with `contributionLux` 350, and that the `above` value of the Quiet_House `bright-light-off` `numeric_state` trigger on `sensor.living_room_lux` is greater than 600 plus the sum of the `contributionLux` values of the `living_room` lights (Requirement 8 criteria 7 and 8).
+
+### Requirement 14: Assumptions file
+
+**User Story:** As a judge or reviewer, I want every number chosen for the sample houses listed in one place with where it comes from, so that I can tell chosen values from verified results.
+
+#### Acceptance Criteria
+
+1. THE Assumptions_File SHALL list, each marked as a chosen assumption, the `contributionLux` of every light in the Layout_Files: `light.living_room` 350, `light.hallway` 300, `light.bedroom` 200, `light.kitchen` 300 and `light.porch` 150, and SHALL state that only the `living_room` value enters an expectation.
+2. THE Assumptions_File SHALL list the 50 lx margin as a chosen number, not a measurement, and SHALL give the Quiet_House 1000 lx off threshold as the derivation 600 lx day ambient + 350 lx own light contribution + 50 lx margin, valid only while the `living_room` area has exactly one light with `contributionLux` 350 (Requirement 8 criteria 7 and 8).
+3. THE Assumptions_File SHALL list the Hollow_House 300 lx off threshold and the 50 lx on threshold as chosen numbers, with the reasoning of Requirement 5 criteria 3 and 4 (5 < 300 < 5 + 350 = 355; 50 > 5 + 5).
+4. THE Assumptions_File SHALL list as chosen numbers the Hollow_House hallway `delay` of 1 minute and the Quiet_House hallway clear time (`for`) of 1 minute.
+5. THE Assumptions_File SHALL list as chosen numbers the House_Spec_File values: 10 flips in 1 minute (Stability), 5 seconds (Invariant tolerance) and 2 minutes (Response deadline).
+6. THE Assumptions_File SHALL state that the Quiet_House 0-ghost expectation on the Invariant sentence depends on the Counted_Bad_Interval rule of D-5, and that no Response window opens at t=0 under the R-26 defaults (D-7).
+7. THE Assumptions_File SHALL state that every expectation is hand-derived under D-1 with the Expected_Status, SHALL state no timing, run count or seed result as an outcome, SHALL make no claim that a ghost is found or absent, and SHALL contain no use of the word "safe".
 
 ## Open Questions
 
@@ -273,6 +300,8 @@ The decisions below record the team's answers to Q-1 to Q-9 and are reflected in
 - **Q-7 (scope).** The benchmark bug set (P1-1 input, `07` §4) and the validation set (P0-12) are out of scope for this spec.
 - **Q-8 (scripted check without M4).** Not answered; kept as proposed: this spec has no ghost-finding test, scripted or explored (Requirement 13 criterion 9).
 - **Q-9 (web mocks).** Informational: the web owner was told that `apps/web/src/services/mock/fixtures.ts` uses the old placeholder sentences. This spec does not edit `apps/web`.
+- **Q-11 (WHEN already true at t=0).** Settled by M5: no Response window opens for a trigger already true at the Initial_States. Recorded as D-7; no initial-state file is added.
+- **Q-12 (assumptions file and the one-light threshold).** All chosen numbers are listed in the Assumptions_File (Requirement 14). The 1000 lx Quiet threshold is tied to exactly one 350 lx living-room light (Requirement 8 criteria 7 and 8) and checked by a fixture test (Requirement 13 criterion 15).
 
 ### Pre-check of candidate threads (2026-11-30, informational)
 
