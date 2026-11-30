@@ -1,6 +1,8 @@
 import { Moon, Sun } from "lucide-react";
 
-export type Theme = "seance" | "daylight";
+import type { Theme } from "../store/workspaceStore";
+
+export type { Theme };
 
 const OPTIONS: Array<{ value: Theme; label: string; Icon: typeof Sun }> = [
   { value: "daylight", label: "Daylight", Icon: Sun },
@@ -14,12 +16,12 @@ export function ThemeToggle({ theme, setTheme }: { theme: Theme; setTheme: (them
         <button
           aria-label={`${label} theme`}
           aria-pressed={theme === value}
-          className={`flex h-7 items-center gap-1.5 rounded-[4px] px-2.5 text-[12px] font-medium transition-colors duration-[120ms] ${theme === value ? "bg-surface-2 text-text" : "text-text-3 hover:text-text"}`}
+          className={`flex h-7 items-center gap-1.5 rounded-[4px] px-2.5 text-[12px] font-medium transition-colors duration-[120ms] ${theme === value ? "bg-surface-2 text-text" : "text-text-2 hover:text-text"}`}
           key={value}
           onClick={() => setTheme(value)}
           type="button"
         >
-          <Icon aria-hidden="true" size={14} strokeWidth={1.5} />
+          <Icon aria-hidden="true" size={16} strokeWidth={1.5} />
           <span className="hidden sm:inline">{label}</span>
         </button>
       ))}

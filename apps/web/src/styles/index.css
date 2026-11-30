@@ -19,6 +19,9 @@
   --color-env-lux: var(--env-lux);
   --color-auto: var(--auto);
   --color-time: var(--time);
+  /* Workspace layout breakpoints from docs/planning/05 §6: tabs below 900 px, Sources drawer to 1279 px. */
+  --breakpoint-twopane: 56.25rem;
+  --breakpoint-threepane: 80rem;
   --radius-control: 6px;
   --radius-panel: 10px;
   --shadow-popover: var(--popover-shadow);
