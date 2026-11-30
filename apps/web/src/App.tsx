@@ -22,7 +22,9 @@ import { DiagnosticsList } from "./components/DiagnosticsList";
 import { FileImporter } from "./components/FileImporter";
 import { AssumptionsPanel } from "./components/AssumptionsPanel";
 import { Drawer } from "./components/Drawer";
+import { SampleSelector } from "./components/SampleSelector";
 import { FILE_SIZE_CAP, readFileAsText } from "./import/fileGate";
+import { sampleById, samples } from "./samples";
 import { parserService } from "./services/parser";
 
 type Theme = "seance" | "daylight";
@@ -36,7 +38,12 @@ const traceRows = [
 ];
 
 function readRoute(): Route {
-  return window.location.hash === "#/investigate" ? "investigate" : "landing";
+  return window.location.hash.startsWith("#/investigate") ? "investigate" : "landing";
+}
+
+function readSampleId() {
+  const query = window.location.hash.split("?")[1] ?? "";
+  return new URLSearchParams(query).get("sample");
 }
 
 function useHashRoute() {
@@ -192,10 +199,10 @@ function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) =
               Hauntproof explores the moments your Home Assistant rules create together, then hands you the shortest replayable story of what went wrong.
             </p>
             <div className="mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
-              <button className="button-secondary cursor-not-allowed opacity-55" disabled title="The Hollow House sample is not in this build yet" type="button"><Play size={16} strokeWidth={1.5} /> Investigate the Hollow House</button>
-              <a className="button-primary" href="#/investigate"><Upload size={16} strokeWidth={1.5} /> Bring your own automations <ArrowRight size={15} /></a>
+              {samples.length > 0 ? <a className="button-primary" href={`#/investigate?sample=${samples[0].id}`}><Play size={16} fill="currentColor" strokeWidth={1.5} /> Investigate the {samples[0].name} <ArrowRight size={15} /></a> : <button className="button-secondary cursor-not-allowed opacity-55" disabled title="The Hollow House sample is not in this build yet" type="button"><Play size={16} strokeWidth={1.5} /> Investigate the Hollow House</button>}
+              <a className={samples.length > 0 ? "button-secondary" : "button-primary"} href="#/investigate"><Upload size={16} strokeWidth={1.5} /> Bring your own automations <ArrowRight size={15} /></a>
             </div>
-            <p className="mt-3 text-[11px] text-text-3">The Hollow House sample is not in this build yet. Bring your own automations to start.</p>
+            {samples.length === 0 && <p className="mt-3 text-[11px] text-text-3">The Hollow House sample is not in this build yet. Bring your own automations to start.</p>}
             <div className="mt-12 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-border pt-5 text-[11px] text-text-2">
               <span className="flex items-center gap-2"><LockKeyhole className="text-accent" size={14} strokeWidth={1.5} /> Runs entirely in your browser.</span>
               <span className="flex items-center gap-2"><ShieldCheck className="text-accent" size={14} strokeWidth={1.5} /> Nothing is uploaded.</span>
@@ -255,8 +262,10 @@ function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) =
 }
 
 function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => void }) {
-  const [yaml, setYaml] = useState("");
-  const [spec, setSpec] = useState("");
+  const initialSample = sampleById(readSampleId());
+  const [yaml, setYaml] = useState(initialSample?.yaml ?? "");
+  const [spec, setSpec] = useState(initialSample?.spec ?? "");
+  const [selectedSample, setSelectedSample] = useState<string | null>(initialSample?.id ?? null);
   const [importAlert, setImportAlert] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<"twin" | "findings" | "sources">("twin");
   const [drawer, setDrawer] = useState<"coverage" | "assumptions" | null>(null);
@@ -272,13 +281,21 @@ function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme)
   const hasAutomations = yamlIr.automations.length > 0;
   const canRun = yaml.trim().length > 0 && hasAutomations;
   const selectDiagnostic = (line: number, column: number) => yamlEditorRef.current?.focusRange(line, column);
+  const loadSample = (id: string) => {
+    const sample = sampleById(id);
+    if (!sample) return;
+    setSelectedSample(sample.id);
+    setYaml(sample.yaml);
+    setSpec(sample.spec);
+    setImportAlert(null);
+  };
   const importDroppedFile = (file: File) => {
     const result = readFileAsText(file, (text) => { setYaml(text); setImportAlert(null); }, (message) => setImportAlert(message));
     if (!result.ok) setImportAlert(result.reason === "extension" ? `${file.name} is not supported. Choose .yaml, .yml or .txt.` : `${file.name} is ${file.size.toLocaleString()} bytes. The limit is ${FILE_SIZE_CAP.toLocaleString()} bytes.`);
   };
 
   return <div className="min-h-screen bg-bg text-text">
-    <header className="flex items-center justify-between border-b border-border px-5 py-3 sm:px-8"><div className="flex items-center gap-6"><Brand /><span className="hidden h-5 w-px bg-border sm:block" /><span className="font-mono text-[11px] text-text-2">NEW INVESTIGATION</span></div><div className="flex items-center gap-3"><button aria-label={coverage.total > 0 ? `Coverage ${coverage.supported} of ${coverage.total}` : "Coverage unavailable"} className="hidden items-center gap-2 border border-border bg-surface px-3 py-2 font-mono text-[10px] text-text-2 transition-colors hover:border-text-3 sm:flex" onClick={() => setDrawer("coverage")} type="button"><span className={`h-1.5 w-1.5 rounded-full ${coverage.unsupported.length ? "bg-warn" : "bg-text-3"}`} /> Coverage {coverage.total > 0 ? `${coverage.supported}/${coverage.total}` : "—"}</button><button aria-label="Open assumptions" className="button-quiet" onClick={() => setDrawer("assumptions")} type="button"><CircleHelp size={16} /></button><ThemeToggle setTheme={setTheme} theme={theme} /><a aria-label="Return home" className="button-quiet" href="#/"><X size={16} /> Exit</a></div></header>
+    <header className="flex items-center justify-between border-b border-border px-5 py-3 sm:px-8"><div className="flex items-center gap-4"><Brand /><span className="hidden h-5 w-px bg-border sm:block" /><SampleSelector samples={samples} value={selectedSample} onChange={loadSample} /><span className="hidden font-mono text-[11px] text-text-2 sm:block">INVESTIGATION</span></div><div className="flex items-center gap-3"><button aria-label={coverage.total > 0 ? `Coverage ${coverage.supported} of ${coverage.total}` : "Coverage unavailable"} className="hidden items-center gap-2 border border-border bg-surface px-3 py-2 font-mono text-[10px] text-text-2 transition-colors hover:border-text-3 sm:flex" onClick={() => setDrawer("coverage")} type="button"><span className={`h-1.5 w-1.5 rounded-full ${coverage.unsupported.length ? "bg-warn" : "bg-text-3"}`} /> Coverage {coverage.total > 0 ? `${coverage.supported}/${coverage.total}` : "—"}</button><button aria-label="Open assumptions" className="button-quiet" onClick={() => setDrawer("assumptions")} type="button"><CircleHelp size={16} /></button><ThemeToggle setTheme={setTheme} theme={theme} /><a aria-label="Return home" className="button-quiet" href="#/"><X size={16} /> Exit</a></div></header>
     <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
       <div className="mb-5 flex items-center justify-between"><div><p className="eyebrow">Workspace / unfiled house</p><h1 className="mt-2 font-display text-4xl">Prepare the séance.</h1></div><div className="flex items-center gap-2 lg:hidden"><button className="button-secondary" onClick={() => setMobileTab("twin")} type="button">Twin</button><button className="button-secondary" onClick={() => setMobileTab("findings")} type="button">Findings</button><button className="button-secondary" onClick={() => setMobileTab("sources")} type="button"><Terminal size={15} /> Sources</button></div></div>
       <div className="grid gap-3 lg:grid-cols-[minmax(280px,0.8fr)_minmax(400px,1.2fr)_minmax(280px,0.8fr)]">
