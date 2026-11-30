@@ -391,8 +391,8 @@ Rules that apply to every task:
 - [x] 14. Checkpoint: simulator semantics and properties
   - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 15. Semantics fixtures S2 and S3 (Hauntproof results only)
-  - [ ] 15.1 Write the S2 `single` fixture test in `test/sim/fixtures.s2.single.test.ts`
+- [x] 15. Semantics fixtures S2 and S3 (Hauntproof results only)
+  - [x] 15.1 Write the S2 `single` fixture test in `test/sim/fixtures.s2.single.test.ts`
     - **Property 8: premature off (S2, `single`)**
     - Add the fixture YAML `test/sim/fixtures/s2-single.yaml`: trigger motion `to: "on"`; actions light on, `delay` 10 s, light off; `mode: single`; run it through `parseAutomations`, then `createSimulator` with a layout mapping the hall motion sensor
     - Commands: `Motion on`, `Advance 3 s`, `Motion off`, `Advance 4 s`, `Motion on`, `Advance 20 s`. Expect the light `off` step at `time === 10_000` with motion `on` at that time, and the t7 automation step with `runOutcome: "ignored_already_running"`
@@ -400,7 +400,7 @@ Rules that apply to every task:
     - **Validates: Requirements 17.1**
     - _Requirements: 9.2_
 
-  - [ ] 15.2 Write the S2 `restart` fixture test in `test/sim/fixtures.s2.restart.test.ts`
+  - [x] 15.2 Write the S2 `restart` fixture test in `test/sim/fixtures.s2.restart.test.ts`
     - **Property 9: delayed off (S2, `restart`)**
     - Add the fixture YAML `test/sim/fixtures/s2-restart.yaml`, identical to S2 `single` except `mode: restart`; run it through `parseAutomations`, then the simulator, with the same commands
     - Expect the t7 automation step with `runOutcome: "restarted"`, no light `off` step at t10, and the light `off` step at `time === 17_000`
@@ -408,14 +408,14 @@ Rules that apply to every task:
     - **Validates: Requirements 17.2**
     - _Requirements: 9.3, 9.4_
 
-  - [ ] 15.3 Write the S3 fixture test in `test/sim/fixtures.s3.test.ts`
+  - [x] 15.3 Write the S3 fixture test in `test/sim/fixtures.s3.test.ts`
     - **Property 10: S3, `for` reset**
     - Add the fixture YAML `test/sim/fixtures/s3.yaml`: trigger door `to: "on"`, `for: 5 s`; action turns an alarm `input_boolean` on; run it through `parseAutomations`, then the simulator
     - Commands: `Door open`, `Advance 3 s`, `Door closed`, `Advance 1 s`, `Door open`, `Advance 10 s`. Expect exactly one automation step, at `time === 9_000`, and none at `5_000`
     - These are Hauntproof simulator results only. No real-HA result exists; the real-HA columns of `fixtures/semantics/README.md` stay empty until M9
     - **Validates: Requirements 17.3, 5.5**
 
-- [ ] 16. Write the 1,000-run determinism gate in `test/sim/determinism.property.test.ts`
+- [x] 16. Write the 1,000-run determinism gate in `test/sim/determinism.property.test.ts`
   - **Property 1: determinism (PB-3, REQ-S1, MWP-4(b))**
   - Using the generators from task 8.1, run `simulate(ir, cs, o)` twice and assert `JSON.stringify`-equal traces, warnings and final states; also with the deterministic stub port attached, and with options rebuilt from the same seed
   - Spread `fcConfig` and override `numRuns: 1000` in this file only
@@ -423,22 +423,22 @@ Rules that apply to every task:
   - **Validates: Requirements 12.1, 12.2, 12.3, 12.4**
   - _Requirements: 17.6_
 
-- [ ] 17. Integration
-  - [ ] 17.1 Write parse-to-simulate integration tests in `test/sim/integration.test.ts`
+- [x] 17. Integration
+  - [x] 17.1 Write parse-to-simulate integration tests in `test/sim/integration.test.ts`
     - Run legacy (`trigger`/`platform`, `service`, singular keys) and modern renderings of the S2 and S3 automations through `parseAutomations` and `simulate`; assert identical traces (a PB-1 consequence at the simulator level)
     - _Requirements: 12.1, 15.4_
 
-  - [ ] 17.2 Add golden traces for S2 and S3 in `fixtures/semantics/`
+  - [x] 17.2 Add golden traces for S2 and S3 in `fixtures/semantics/`
     - Write `S2-single.trace.json`, `S2-restart.trace.json` and `S3.trace.json` only from real simulator output, through an explicit update flag in a golden test (`test/sim/golden.test.ts`); never hand-edit them; the test compares the current output with the stored files
     - Label each golden trace file exactly "Hauntproof output, not an HA result"
     - Update `fixtures/semantics/README.md` to list these files, each entry labelled exactly "Hauntproof output, not an HA result"; the README's real-HA columns stay empty until M9
     - _Requirements: 12.1, 17.1, 17.2, 17.3_
 
-  - [ ] 17.3 Add the skipped Hollow House smoke test in `test/sim/hollowHouse.test.ts`
+  - [x] 17.3 Add the skipped Hollow House smoke test in `test/sim/hollowHouse.test.ts`
     - Mirror the existing skipped `test/parse/hollowHouse.test.ts`: the test stays skipped with a reason pointing at the P0-11 fixture; add no fabricated fixture
     - _Requirements: 15.4_
 
-- [ ] 18. Final checkpoint
+- [x] 18. Final checkpoint
   - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

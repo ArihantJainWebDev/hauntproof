@@ -1,0 +1,289 @@
+{
+  "label": "Hauntproof output, not an HA result",
+  "fixture": "packages/engine/test/sim/fixtures/s2-single.yaml",
+  "seed": 42,
+  "layout": {
+    "areas": [
+      {
+        "id": "hall",
+        "name": "Hall",
+        "lights": [
+          {
+            "entityId": "light.hall",
+            "contributionLux": 350
+          }
+        ],
+        "luxSensors": [],
+        "motionSensors": [
+          "binary_sensor.hall_motion"
+        ],
+        "doors": []
+      }
+    ]
+  },
+  "commands": [
+    {
+      "kind": "Motion",
+      "area": "hall",
+      "on": true
+    },
+    {
+      "kind": "Advance",
+      "deltaMs": 3000
+    },
+    {
+      "kind": "Motion",
+      "area": "hall",
+      "on": false
+    },
+    {
+      "kind": "Advance",
+      "deltaMs": 4000
+    },
+    {
+      "kind": "Motion",
+      "area": "hall",
+      "on": true
+    },
+    {
+      "kind": "Advance",
+      "deltaMs": 20000
+    }
+  ],
+  "trace": [
+    {
+      "index": 0,
+      "time": 0,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Motion",
+          "area": "hall",
+          "on": true
+        }
+      }
+    },
+    {
+      "index": 1,
+      "time": 0,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.hall_motion",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "binary_sensor.hall_motion",
+        "old": "off",
+        "new": "on"
+      }
+    },
+    {
+      "index": 2,
+      "time": 0,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.hall_motion",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "s2_motion_light",
+        "triggerIndex": 0,
+        "triggerDescription": "state binary_sensor.hall_motion off -> on",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 1
+      }
+    },
+    {
+      "index": 3,
+      "time": 0,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.hall",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "light.hall",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "s2_motion_light",
+        "triggerIndex": 0,
+        "triggerDescription": "state binary_sensor.hall_motion off -> on",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 2
+      }
+    },
+    {
+      "index": 4,
+      "time": 0,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Advance",
+          "deltaMs": 3000
+        }
+      }
+    },
+    {
+      "index": 5,
+      "time": 3000,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Motion",
+          "area": "hall",
+          "on": false
+        }
+      }
+    },
+    {
+      "index": 6,
+      "time": 3000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.hall_motion",
+        "old": "on",
+        "new": "off"
+      },
+      "effect": {
+        "entityId": "binary_sensor.hall_motion",
+        "old": "on",
+        "new": "off"
+      }
+    },
+    {
+      "index": 7,
+      "time": 3000,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Advance",
+          "deltaMs": 4000
+        }
+      }
+    },
+    {
+      "index": 8,
+      "time": 7000,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Motion",
+          "area": "hall",
+          "on": true
+        }
+      }
+    },
+    {
+      "index": 9,
+      "time": 7000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.hall_motion",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "binary_sensor.hall_motion",
+        "old": "off",
+        "new": "on"
+      }
+    },
+    {
+      "index": 10,
+      "time": 7000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.hall_motion",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "s2_motion_light",
+        "triggerIndex": 0,
+        "triggerDescription": "state binary_sensor.hall_motion off -> on",
+        "conditions": [],
+        "runOutcome": "ignored_already_running",
+        "causedByStep": 9
+      }
+    },
+    {
+      "index": 11,
+      "time": 7000,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Advance",
+          "deltaMs": 20000
+        }
+      }
+    },
+    {
+      "index": 12,
+      "time": 10000,
+      "channel": "timer",
+      "event": {
+        "kind": "TimerFired",
+        "id": "t1"
+      }
+    },
+    {
+      "index": 13,
+      "time": 10000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.hall",
+        "old": "on",
+        "new": "off"
+      },
+      "effect": {
+        "entityId": "light.hall",
+        "old": "on",
+        "new": "off"
+      },
+      "cause": {
+        "automationId": "s2_motion_light",
+        "triggerIndex": 0,
+        "triggerDescription": "state binary_sensor.hall_motion off -> on",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 2
+      }
+    }
+  ],
+  "warnings": [],
+  "last": {
+    "ok": true,
+    "outcome": {
+      "kind": "quiescent",
+      "firstStep": 11,
+      "endStep": 14,
+      "eventsProcessed": 2,
+      "maxSameInstantEvents": 2,
+      "horizonReached": false
+    }
+  },
+  "finalState": {
+    "binary_sensor.hall_motion": "on",
+    "light.hall": "off"
+  }
+}

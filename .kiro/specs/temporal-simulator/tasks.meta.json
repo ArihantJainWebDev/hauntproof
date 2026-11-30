@@ -63,6 +63,18 @@
     "11.5 Add property test for condition-before-mode to `test/sim/modes.property.test.ts`": {
       "status": "passed",
       "lastRunTimestamp": 1796045038699
+    },
+    "15.1 Write the S2 `single` fixture test in `test/sim/fixtures.s2.single.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045895412
+    },
+    "15.3 Write the S3 fixture test in `test/sim/fixtures.s3.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045911159
+    },
+    "16. Write the 1,000-run determinism gate in `test/sim/determinism.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045921272
     }
   },
   "executionHistory": {
@@ -936,6 +948,116 @@
         "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
         "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
         "timestamp": 1796045100453
+      }
+    ],
+    "15.1 Write the S2 `single` fixture test in `test/sim/fixtures.s2.single.test.ts`": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796045728407
+      },
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046000992
+      }
+    ],
+    "15.2 Write the S2 `restart` fixture test in `test/sim/fixtures.s2.restart.test.ts`": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796045730690
+      },
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046001108
+      }
+    ],
+    "15.3 Write the S3 fixture test in `test/sim/fixtures.s3.test.ts`": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796045730963
+      },
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046001215
+      }
+    ],
+    "16. Write the 1,000-run determinism gate in `test/sim/determinism.property.test.ts`": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796045731617
+      },
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046001385
+      }
+    ],
+    "15. Semantics fixtures S2 and S3 (Hauntproof results only)": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046001293
+      }
+    ],
+    "17.1 Write parse-to-simulate integration tests in `test/sim/integration.test.ts`": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046011548
+      },
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046268080
+      }
+    ],
+    "17.2 Add golden traces for S2 and S3 in `fixtures/semantics/`": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046011798
+      },
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046268162
+      }
+    ],
+    "17.3 Add the skipped Hollow House smoke test in `test/sim/hollowHouse.test.ts`": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046011881
+      },
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046268364
+      }
+    ],
+    "17. Integration": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046268429
+      }
+    ],
+    "18. Final checkpoint": [
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046273910
+      },
+      {
+        "executionId": "a16f7bb2-c1da-4f01-90e3-cec22f162284",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796046560156
       }
     ]
   }

@@ -1,0 +1,14 @@
+# S3 state trigger with `for:` reset (fixtures/semantics S3, task 15.3).
+# Modern Home Assistant syntax (2024.10+: triggers/trigger, actions/action).
+- id: s3_door_alarm
+  alias: S3 door open for 5 s turns the alarm on
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.front_door
+      to: "on"
+      for: "00:00:05"
+  actions:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.alarm

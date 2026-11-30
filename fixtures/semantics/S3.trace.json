@@ -1,0 +1,226 @@
+{
+  "label": "Hauntproof output, not an HA result",
+  "fixture": "packages/engine/test/sim/fixtures/s3.yaml",
+  "seed": 42,
+  "layout": null,
+  "commands": [
+    {
+      "kind": "Door",
+      "entityId": "binary_sensor.front_door",
+      "open": true
+    },
+    {
+      "kind": "Advance",
+      "deltaMs": 3000
+    },
+    {
+      "kind": "Door",
+      "entityId": "binary_sensor.front_door",
+      "open": false
+    },
+    {
+      "kind": "Advance",
+      "deltaMs": 1000
+    },
+    {
+      "kind": "Door",
+      "entityId": "binary_sensor.front_door",
+      "open": true
+    },
+    {
+      "kind": "Advance",
+      "deltaMs": 10000
+    }
+  ],
+  "trace": [
+    {
+      "index": 0,
+      "time": 0,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Door",
+          "entityId": "binary_sensor.front_door",
+          "open": true
+        }
+      }
+    },
+    {
+      "index": 1,
+      "time": 0,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.front_door",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "binary_sensor.front_door",
+        "old": "off",
+        "new": "on"
+      }
+    },
+    {
+      "index": 2,
+      "time": 0,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Advance",
+          "deltaMs": 3000
+        }
+      }
+    },
+    {
+      "index": 3,
+      "time": 3000,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Door",
+          "entityId": "binary_sensor.front_door",
+          "open": false
+        }
+      }
+    },
+    {
+      "index": 4,
+      "time": 3000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.front_door",
+        "old": "on",
+        "new": "off"
+      },
+      "effect": {
+        "entityId": "binary_sensor.front_door",
+        "old": "on",
+        "new": "off"
+      }
+    },
+    {
+      "index": 5,
+      "time": 3000,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Advance",
+          "deltaMs": 1000
+        }
+      }
+    },
+    {
+      "index": 6,
+      "time": 4000,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Door",
+          "entityId": "binary_sensor.front_door",
+          "open": true
+        }
+      }
+    },
+    {
+      "index": 7,
+      "time": 4000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.front_door",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "binary_sensor.front_door",
+        "old": "off",
+        "new": "on"
+      }
+    },
+    {
+      "index": 8,
+      "time": 4000,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Advance",
+          "deltaMs": 10000
+        }
+      }
+    },
+    {
+      "index": 9,
+      "time": 9000,
+      "channel": "timer",
+      "event": {
+        "kind": "TimerFired",
+        "id": "t2"
+      }
+    },
+    {
+      "index": 10,
+      "time": 9000,
+      "channel": "automation",
+      "event": {
+        "kind": "TimerFired",
+        "id": "t2"
+      },
+      "cause": {
+        "automationId": "s3_door_alarm",
+        "triggerIndex": 0,
+        "triggerDescription": "state binary_sensor.front_door held for 5000 ms (for: wait expired)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 9
+      }
+    },
+    {
+      "index": 11,
+      "time": 9000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "input_boolean.alarm",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "input_boolean.alarm",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "s3_door_alarm",
+        "triggerIndex": 0,
+        "triggerDescription": "state binary_sensor.front_door held for 5000 ms (for: wait expired)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 10
+      }
+    }
+  ],
+  "warnings": [],
+  "last": {
+    "ok": true,
+    "outcome": {
+      "kind": "quiescent",
+      "firstStep": 8,
+      "endStep": 12,
+      "eventsProcessed": 2,
+      "maxSameInstantEvents": 2,
+      "horizonReached": false
+    }
+  },
+  "finalState": {
+    "binary_sensor.front_door": "on",
+    "input_boolean.alarm": "on"
+  }
+}
