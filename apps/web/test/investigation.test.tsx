@@ -192,7 +192,7 @@ describe("Property 6", () => {
       (automationIds, entityNames, specWord, messageParts) => {
         const allEntities = entityNames.map((name) => `light.${name}`);
         const yaml = automationIds.map((id, i) => `- id: ${id}\n  triggers:\n    - platform: state\n      entity_id: ${allEntities[i % allEntities.length]}\n  actions:\n    - service: light.turn_on\n      target:\n        entity_id: ${allEntities[(i + 1) % allEntities.length]}\n`).join("");
-        const entities = allEntities.filter((entity) => yaml.includes(entity));
+        const entities = [...new Set(automationIds.flatMap((_, i) => [allEntities[i % allEntities.length], allEntities[(i + 1) % allEntities.length]]))];
         const specEntity = `switch.${specWord}`;
         const spec = `WHILE ${entities[0]} IS on, ${specEntity} SHALL be on.`;
         const ir = parseAutomations(yaml);

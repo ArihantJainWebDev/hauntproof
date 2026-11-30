@@ -18,6 +18,7 @@
   --color-ok: var(--ok);
   --color-env-lux: var(--env-lux);
   --color-auto: var(--auto);
+  --color-env-temp: var(--env-temp);
   --color-time: var(--time);
   /* Workspace layout breakpoints from docs/planning/05 §6: tabs below 900 px, Sources drawer to 1279 px. */
   --breakpoint-twopane: 56.25rem;
@@ -27,7 +28,8 @@
   --shadow-popover: var(--popover-shadow);
 }
 
-/* Tokens from docs/planning/05 §2.1. --on-accent and the single popover shadow are the only additions. */
+/* Tokens from docs/planning/05 §2.1, mirrored in src/theme/tokens.ts (test/tokens.test.ts keeps them equal).
+   --on-accent and the single popover shadow are the only additions. */
 :root[data-theme="seance"] {
   color-scheme: dark;
   --bg: #0b0d10;
@@ -43,6 +45,7 @@
   --warn: #fbbf24;
   --ok: #4ade80;
   --env-lux: #fde68a;
+  --env-temp: #fb923c;
   --auto: #a78bfa;
   --time: #60a5fa;
   --popover-shadow: 0 24px 64px -32px rgb(0 0 0 / 0.75);
@@ -63,6 +66,7 @@
   --warn: #b45309;
   --ok: #15803d;
   --env-lux: #a16207;
+  --env-temp: #c2410c;
   --auto: #6d28d9;
   --time: #1d4ed8;
   --popover-shadow: 0 24px 64px -32px rgb(23 25 28 / 0.3);
@@ -115,7 +119,7 @@
 @layer components {
   /* Small caps-style label. Used sparingly for section and field labels. */
   .eyebrow {
-    color: var(--text-3);
+    color: var(--text-2);
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.06em;

@@ -18,9 +18,9 @@ function YamlLine({ line, shared, index }: { line: string; shared: string[]; ind
   return (
     <>
       <span>{indent}</span>
-      {dash && <span className="text-text-3">{dash}</span>}
-      <span className="text-text-3">{key}</span>
-      <span className="text-text-3">{colon}</span>
+      {dash && <span className="text-text-2">{dash}</span>}
+      <span className="text-text-2">{key}</span>
+      <span className="text-text-2">{colon}</span>
       <span className={key === "id" ? "font-medium text-text" : "text-text"}>{markShared(rest, shared, `v${index}`)}</span>
     </>
   );
@@ -32,11 +32,11 @@ export function YamlSnippet({ title, caption, yaml, shared }: { title: string; c
     <figure className="panel flex min-w-0 flex-col overflow-hidden">
       <figcaption className="flex h-11 items-center justify-between gap-3 border-b border-border px-4">
         <span className="text-[13px] font-semibold text-text">{title}</span>
-        <span className="truncate text-[12px] text-text-3">{caption}</span>
+        <span className="truncate text-[12px] text-text-2">{caption}</span>
       </figcaption>
       <pre className="flex-1 overflow-x-auto bg-bg py-3 font-mono text-[12px] leading-5"><code>{lines.map((line, index) => (
         <div className="flex" key={index}>
-          <span aria-hidden="true" className="w-10 shrink-0 select-none pr-3 text-right text-text-3">{index + 1}</span>
+          <span aria-hidden="true" className="w-10 shrink-0 select-none pr-3 text-right text-text-2">{index + 1}</span>
           <span className="whitespace-pre pr-4"><YamlLine index={index} line={line} shared={shared} /></span>
         </div>
       ))}</code></pre>

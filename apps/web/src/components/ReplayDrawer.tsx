@@ -91,15 +91,15 @@ export function ReplayDrawer({ finding, onClose }: { finding: Finding; onClose: 
 
         <div className="grid grid-cols-3 gap-px overflow-hidden rounded-[8px] border border-border bg-border">
           <div className="bg-bg p-3">
-            <p className="text-[11px] text-text-3">Light</p>
+            <p className="text-[11px] text-text-2">Light</p>
             <p className={`mt-1 flex items-center gap-1.5 font-mono text-[14px] ${lit ? "text-env-lux" : "text-text"}`}><span aria-hidden="true" className={`h-2 w-2 rounded-full ${lit ? "bg-env-lux" : "border border-text-3"}`} />{room.light ?? "–"}</p>
           </div>
           <div className="bg-bg p-3">
-            <p className="text-[11px] text-text-3">Room lux</p>
-            <p className="mt-1 font-mono text-[14px] tabular-nums text-text">{room.lux ?? "–"}{room.lux !== null && <span className="text-text-3"> lx</span>}</p>
+            <p className="text-[11px] text-text-2">Room lux</p>
+            <p className="mt-1 font-mono text-[14px] tabular-nums text-text">{room.lux ?? "–"}{room.lux !== null && <span className="text-text-2"> lx</span>}</p>
           </div>
           <div className="bg-bg p-3">
-            <p className="text-[11px] text-text-3">Motion</p>
+            <p className="text-[11px] text-text-2">Motion</p>
             <p className="mt-1 font-mono text-[14px] text-text">{room.motion ?? "–"}</p>
           </div>
         </div>
@@ -114,7 +114,7 @@ export function ReplayDrawer({ finding, onClose }: { finding: Finding; onClose: 
             <button aria-label="Next step" className="btn btn-ghost btn-sm btn-icon" disabled={index >= trace.length - 1} onClick={() => go(index + 1)} type="button"><ChevronRight aria-hidden="true" size={16} strokeWidth={1.5} /></button>
           </div>
           <input aria-label="Trace step" aria-valuetext={selected ? `${formatTime(selected.time)}, ${eventText(selected)}` : "No step"} className="mt-3 w-full accent-[var(--accent)]" max={Math.max(0, trace.length - 1)} min="0" onChange={(event) => go(Number(event.target.value))} type="range" value={index} />
-          <p className="mt-1 text-right font-mono text-[11px] tabular-nums text-text-3">step {index + 1} of {trace.length}</p>
+          <p className="mt-1 text-right font-mono text-[11px] tabular-nums text-text-2">step {index + 1} of {trace.length}</p>
         </div>
 
         <ol aria-label="Causal chain" className="relative">
@@ -129,7 +129,7 @@ export function ReplayDrawer({ finding, onClose }: { finding: Finding; onClose: 
                   <span aria-hidden="true" className={`relative z-10 mt-1 h-[15px] w-[15px] shrink-0 rounded-full border-[3px] border-surface ${violates ? "bg-ghost" : channel.dot}`} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2 text-[11px]">
-                      <span className="font-mono tabular-nums text-text-3">{formatTime(step.time)}</span>
+                      <span className="font-mono tabular-nums text-text-2">{formatTime(step.time)}</span>
                       <span className={channel.text}>{channel.label}</span>
                       {violates && <span className="text-ghost">· rule broken here</span>}
                     </span>
@@ -137,9 +137,9 @@ export function ReplayDrawer({ finding, onClose }: { finding: Finding; onClose: 
                     {step.lux && <span className="mt-0.5 block font-mono text-[11px] text-env-lux">{step.lux.area} lux {step.lux.old} → {step.lux.new}</span>}
                     {step.cause && (
                       <span className="mt-1.5 block rounded-[4px] border border-border bg-bg px-2.5 py-1.5 text-[12px] leading-[18px] text-text-2">
-                        <span className="text-text-3">why </span>
+                        <span className="text-text-2">why </span>
                         <span className="font-mono text-auto">{step.cause.automationId}</span>
-                        <span className="text-text-3"> · </span>{step.cause.triggerDescription}
+                        <span className="text-text-2"> · </span>{step.cause.triggerDescription}
                         {step.cause.conditions.map((condition) => (
                           <span className="block" key={condition.description}><span className={condition.passed ? "text-ok" : "text-ghost"}>{condition.passed ? "✓" : "✗"}</span> {condition.description}</span>
                         ))}
