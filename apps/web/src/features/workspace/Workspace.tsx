@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
-import type { Budget, Diagnostic, Finding, IR } from "@hauntproof/engine";
+import type { Budget, Diagnostic, Finding, FixResult, FixTemplateId, IR } from "@hauntproof/engine";
 import { AssumptionsPanel } from "../../components/AssumptionsPanel";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { CoverageChip } from "../../components/CoverageChip";
@@ -19,6 +19,7 @@ import { DEFAULT_BUDGET, raiseBudget } from "../../state/investigationReducer";
 import { browserStore, type WorkspaceStore } from "../../store/workspaceStore";
 import { diagnosticsBlob } from "../investigation/diagnosticsBlob";
 import { ExportPanel } from "../export/ExportPanel";
+import { TEMPLATE_NAME } from "../fixes/fixCopy";
 import { decodeShare, type SharedWorkspace } from "../export/sharePayload";
 import { caseNumber } from "../investigation/FindingCard";
 import { FindingsList } from "../investigation/FindingsList";
@@ -95,6 +96,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const replaySteps = useRef(new WeakMap<Finding, number>());
   const [shareDecoded] = useState(() => (route.share !== null ? decodeShare(route.share) : null));
   const [confirm, setConfirm] = useState<Confirm | null>(() => (shareDecoded?.ok ? { kind: "share", workspace: shareDecoded.workspace, bytes: shareDecoded.bytes } : null));
+  const [applied, setApplied] = useState<{ template: FixTemplateId; previous: string } | null>(null);
   const [shareError] = useState(() => (shareDecoded && !shareDecoded.ok ? (shareDecoded.reason === "too_large" ? SHARE_TOO_LARGE : SHARE_INVALID) : null));
   const [budget, setBudget] = useState<Budget>(DEFAULT_BUDGET);
   const [pendingJump, setPendingJump] = useState<{ target: "yaml" | "spec"; line: number; col: number } | null>(null);
@@ -186,6 +188,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     setBaseline({ yaml: next.yaml, spec: next.spec });
     setImportAlert(null);
     setDetail(null);
+    setApplied(null);
     run.reset();
   };
 
@@ -208,6 +211,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     setSpec(shared.spec);
     setBaseline({ yaml: shared.yaml, spec: shared.spec });
     setDetail(null);
+    setApplied(null);
     run.reset();
   };
 
@@ -220,6 +224,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     setBaseline({ yaml: "", spec: "" });
     setSaveNotice("");
     setDetail(null);
+    setApplied(null);
     run.reset();
   };
 
@@ -245,6 +250,20 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     ? `Search complete within ${result.bound.sequences} sequences of ≤${result.bound.maxCommands} events.`
     : investigationService.isMock ? "Development build: results use labelled mock data." : "";
 
+  // Exorcise: the patched text replaces the editor content. The previous text is kept for Undo.
+  const applyFix = (patched: string, fix: FixResult) => {
+    editedSinceSave.current = true;
+    setApplied({ template: fix.template, previous: yaml });
+    setYaml(patched);
+    setDetail(null);
+  };
+  const undoFix = () => {
+    if (!applied) return;
+    editedSinceSave.current = true;
+    setYaml(applied.previous);
+    setApplied(null);
+  };
+
   const diagnostics = run.state.status === "failed"
     ? diagnosticsBlob({ engineVersion: investigationService.engineVersion, budget: run.lastBudget() ?? budget, message: run.state.message, buildMode: BUILD_MODE, ir: yamlIr, yaml, spec })
     : null;
@@ -252,6 +271,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const startRun = (nextBudget = budget) => {
     if (disabledReason !== null) return;
     setDetail(null);
+    setApplied(null);
     run.start(yamlIr, spec, nextBudget);
   };
 
@@ -350,6 +370,15 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         <span className="sm:hidden"><CoverageChip coverage={yamlIr.coverage} onOpen={() => setDrawer("coverage")} /></span>
         {layoutMode === "tabs" && <Tabs onChange={setTab} value={tab} />}
       </div>
+      {applied && (
+        <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-control border border-accent/50 bg-surface px-3 py-2 threepane:mx-6" role="status">
+          <p className="text-[13px] text-text">Applied the {TEMPLATE_NAME[applied.template]} fix to automations.yaml. The findings below are from before the change; hold a new séance to check it.</p>
+          <span className="flex gap-2">
+            <button className="btn btn-ghost btn-sm" onClick={undoFix} type="button">Undo</button>
+            <button aria-label="Dismiss the applied-fix notice" className="btn btn-ghost btn-sm" onClick={() => setApplied(null)} type="button">Dismiss</button>
+          </span>
+        </div>
+      )}
       {shareError && <p className="mx-4 mt-3 rounded-control border border-warn/50 bg-surface px-3 py-2 text-[13px] text-text threepane:mx-6" role="alert">{shareError}</p>}
 
       <main
@@ -385,7 +414,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         <ReplayDrawer
           caseLabel={caseNumber(Math.max(0, result?.findings.indexOf(detail.finding) ?? 0))}
           finding={detail.finding}
-          fix={{ service: fixService, ir: yamlIr, spec, budget }}
+          fix={{ service: fixService, ir: yamlIr, spec, budget, yaml, onApply: applyFix }}
           initialIndex={detail.index ?? replaySteps.current.get(detail.finding) ?? 0}
           initialTab={detail.tab}
           isMock={investigationService.isMock}

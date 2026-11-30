@@ -6,8 +6,8 @@ import { mockAssumptions, mockBound, mockSlowLuxLoop } from "./fixtures";
 const HYSTERESIS_DIFF = [
   "--- automations.yaml",
   "+++ automations.yaml",
-  "@@ -23,3 +23,3 @@",
-  "     - platform: numeric_state",
+  "@@ -26,3 +26,3 @@",
+  "     - trigger: numeric_state",
   "       entity_id: sensor.living_room_lux",
   "-      above: 300",
   "+      above: 1000",
@@ -16,8 +16,8 @@ const HYSTERESIS_DIFF = [
 const FOR_DIFF = [
   "--- automations.yaml",
   "+++ automations.yaml",
-  "@@ -23,3 +23,4 @@",
-  "     - platform: numeric_state",
+  "@@ -26,3 +26,4 @@",
+  "     - trigger: numeric_state",
   "       entity_id: sensor.living_room_lux",
   "       above: 300",
   "+      for: \"00:00:30\"",

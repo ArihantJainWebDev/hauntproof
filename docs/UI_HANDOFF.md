@@ -44,10 +44,13 @@ Last updated: 30 Nov 2026, end of session. Read this first when continuing the U
 - **M8a leftovers:** OFL licences in `dist/licenses/`, Landing takes an injected samples list (tests in `test/landing.test.tsx`), icons are 16 px, and CI has an `e2e` job.
 - **Editor rows are 24 px** (were 20 px). With real EARS diagnostics, adjacent gutter buttons failed axe `target-size`.
 
+## Done on `m8-worker-fixes`
+- Fix Apply with Undo, patched-YAML download, replay of a returned counterexample or new ghost, more e2e and axe states.
+
 ## Still open
 1. **Req 1.9 (landing hero).** The hero is an interactive lux-loop explanation, not a static placeholder. Either update the requirement or tone the diagram down. Needs Dhruv's call.
 2. **Hollow House `house.ears` fails the real EARS grammar** (commas in lines 2 and 3). The real check now shows these errors in the workspace. The sample-houses spec replaces this placeholder.
-3. **Apply in the fix drawer (7.2) and patched-YAML export (8.1).** Both need patched YAML text; `FixResult` only has a diff and `patchedIr`.
+3. **Fix Apply assumes a unified diff.** Apply and the patched-YAML download patch the editor text with `FixResult.diff` (`features/fixes/applyDiff.ts`). If M7 emits a different diff format, only that file changes.
 
 ## Blocked on the engine
 

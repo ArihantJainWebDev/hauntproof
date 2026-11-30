@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
-import type { Budget, Finding, IR, Layout } from "@hauntproof/engine";
-import { Info } from "lucide-react";
+import type { Budget, Finding, FixResult, IR, Layout } from "@hauntproof/engine";
+import { ArrowLeft, Info } from "lucide-react";
 import { Drawer } from "../../components/Drawer";
 import { GHOST_LABEL, GhostGlyph } from "../../components/GhostGlyph";
 import type { FixService } from "../../services/types";
@@ -24,7 +24,15 @@ interface ReplayDrawerProps {
   /** Step to select on open, e.g. the one selected before the drawer last closed. */
   initialIndex?: number;
   onIndexChange?: (index: number) => void;
-  fix: { service: FixService; ir: IR; spec: string; budget: Budget };
+  fix: {
+    service: FixService;
+    ir: IR;
+    spec: string;
+    budget: Budget;
+    /** automations.yaml text the IR came from. */
+    yaml: string;
+    onApply?: (patchedYaml: string, fix: FixResult) => void;
+  };
   onClose: () => void;
 }
 
@@ -38,6 +46,9 @@ function monitorSource(finding: Finding): string {
 /** Finding detail: the causal replay and the fix check, as two tabs of one drawer. */
 export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, initialIndex = 0, onIndexChange, fix, onClose }: ReplayDrawerProps) {
   const [tab, setTab] = useState<DetailTab>(initialTab);
+  // A counterexample returned by re-verification can be replayed in place of the original.
+  const [evidence, setEvidence] = useState<Finding | null>(null);
+  const shown = evidence ?? finding;
   const baseId = useId();
   const tabs: Array<{ id: DetailTab; label: string }> = [{ id: "replay", label: "Replay" }, { id: "fix", label: "Fix" }];
   const onTabKey = (event: ReactKeyboardEvent) => {
@@ -84,8 +95,41 @@ export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, i
 
         <div aria-labelledby={`${baseId}-tab-${tab}`} id={`${baseId}-panel-${tab}`} role="tabpanel">
           {tab === "replay"
-            ? <ReplayPanel finding={finding} initialIndex={initialIndex} layout={layout} onIndexChange={onIndexChange} />
-            : <FixPanel budget={fix.budget} finding={finding} ir={fix.ir} service={fix.service} spec={fix.spec} />}
+            ? (
+              <>
+                {evidence && (
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-ghost/50 bg-bg p-3" role="status">
+                    <p className="text-[12px] leading-5 text-text">
+                      Replaying evidence from the fix check: <span className="font-medium">{evidence.title}</span>. It breaks “{evidence.violation.sentence}” at step {evidence.violation.stepIndex + 1}.
+                    </p>
+                    <button className="btn btn-ghost btn-sm" onClick={() => setEvidence(null)} type="button"><ArrowLeft aria-hidden="true" size={16} strokeWidth={1.5} /> Back to the original ghost</button>
+                  </div>
+                )}
+                <ReplayPanel
+                  finding={shown}
+                  initialIndex={evidence ? 0 : initialIndex}
+                  key={shown.id}
+                  layout={layout}
+                  onIndexChange={evidence ? undefined : onIndexChange}
+                />
+              </>
+            )
+            : (
+              <FixPanel
+                budget={fix.budget}
+                finding={finding}
+                ir={fix.ir}
+                onApply={fix.onApply}
+                onReplay={(next) => {
+                  setEvidence(next);
+                  setTab("replay");
+                  document.getElementById(`${baseId}-tab-replay`)?.focus();
+                }}
+                service={fix.service}
+                spec={fix.spec}
+                yaml={fix.yaml}
+              />
+            )}
         </div>
       </div>
     </Drawer>
