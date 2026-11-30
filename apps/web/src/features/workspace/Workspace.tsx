@@ -18,6 +18,8 @@ import { useServices } from "../../services/ServicesContext";
 import { DEFAULT_BUDGET, raiseBudget } from "../../state/investigationReducer";
 import { browserStore, type WorkspaceStore } from "../../store/workspaceStore";
 import { diagnosticsBlob } from "../investigation/diagnosticsBlob";
+import { ExportPanel } from "../export/ExportPanel";
+import { decodeShare, type SharedWorkspace } from "../export/sharePayload";
 import { caseNumber } from "../investigation/FindingCard";
 import { FindingsList } from "../investigation/FindingsList";
 import { ReplayDrawer } from "../replay/ReplayDrawer";
@@ -42,7 +44,11 @@ export const RESTORED_NOTICE = "Restored your last workspace from this browser."
 
 type Confirm =
   | { kind: "sample"; sample: SampleFixture }
+  | { kind: "share"; workspace: SharedWorkspace; bytes: number }
   | { kind: "clear" };
+
+export const SHARE_INVALID = "This share link could not be opened. It is damaged or not a Hauntproof link. Your workspace was not changed.";
+export const SHARE_TOO_LARGE = "This share link is larger than the limit, so it was not opened. Your workspace was not changed.";
 
 interface WorkspaceProps {
   theme: Theme;
@@ -85,7 +91,9 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [drawer, setDrawer] = useState<"coverage" | "assumptions" | null>(null);
   const [detail, setDetail] = useState<{ finding: Finding; tab: "replay" | "fix" } | null>(null);
-  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [shareDecoded] = useState(() => (route.share !== null ? decodeShare(route.share) : null));
+  const [confirm, setConfirm] = useState<Confirm | null>(() => (shareDecoded?.ok ? { kind: "share", workspace: shareDecoded.workspace, bytes: shareDecoded.bytes } : null));
+  const [shareError] = useState(() => (shareDecoded && !shareDecoded.ok ? (shareDecoded.reason === "too_large" ? SHARE_TOO_LARGE : SHARE_INVALID) : null));
   const [budget, setBudget] = useState<Budget>(DEFAULT_BUDGET);
   const [pendingJump, setPendingJump] = useState<{ target: "yaml" | "spec"; line: number; col: number } | null>(null);
   const editedSinceSave = useRef(false);
@@ -135,6 +143,11 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     if (layoutMode !== "two") setSourcesOpen(false);
   }, [layoutMode]);
 
+  // The payload is read once; drop it from the address bar so a reload does not ask again.
+  useEffect(() => {
+    if (route.share !== null) window.history.replaceState(null, "", "#/investigate");
+  }, [route.share]);
+
   // "Bring your own automations" opens with focus in the YAML editor (Req 1.3).
   useEffect(() => {
     if (!route.sample && !route.share) yamlEditorRef.current?.focusRange(1);
@@ -183,6 +196,17 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     }
     if (dirty) setConfirm({ kind: "sample", sample: next });
     else applySample(next);
+  };
+
+  const applyShare = (shared: SharedWorkspace) => {
+    editedSinceSave.current = true;
+    const known = samples.some((s) => s.id === shared.sample);
+    setSelectedSample(known ? shared.sample : null);
+    setYaml(shared.yaml);
+    setSpec(shared.spec);
+    setBaseline({ yaml: shared.yaml, spec: shared.spec });
+    setDetail(null);
+    run.reset();
   };
 
   const clearLocalData = () => {
@@ -288,6 +312,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         onSeeAssumptions={() => setDrawer("assumptions")}
         result={result}
       />
+      <ExportPanel isMock={investigationService.isMock} result={result} workspace={{ yaml, spec, sample: selectedSample }} />
     </>
   );
 
@@ -323,6 +348,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         <span className="sm:hidden"><CoverageChip coverage={yamlIr.coverage} onOpen={() => setDrawer("coverage")} /></span>
         {layoutMode === "tabs" && <Tabs onChange={setTab} value={tab} />}
       </div>
+      {shareError && <p className="mx-4 mt-3 rounded-control border border-warn/50 bg-surface px-3 py-2 text-[13px] text-text threepane:mx-6" role="alert">{shareError}</p>}
 
       <main
         className={`grid flex-1 gap-4 p-4 threepane:p-6 ${layoutMode === "three" ? "grid-cols-[minmax(340px,420px)_minmax(0,1fr)_minmax(300px,360px)]" : layoutMode === "two" ? "grid-cols-[minmax(0,1fr)_minmax(300px,360px)]" : "grid-cols-1"}`}
@@ -376,6 +402,19 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
           title="Replace your edited text?"
         >
           Loading the {confirm.sample.name} replaces the automations and house spec you have edited. This cannot be undone.
+        </ConfirmDialog>
+      )}
+      {confirm?.kind === "share" && (
+        <ConfirmDialog
+          confirmLabel="Open shared workspace"
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => {
+            applyShare(confirm.workspace);
+            setConfirm(null);
+          }}
+          title="Open the shared workspace?"
+        >
+          This local link carries {confirm.bytes.toLocaleString("en")} bytes of automations and house rules. Opening it replaces the text in both editors. Nothing is downloaded or uploaded.
         </ConfirmDialog>
       )}
       {confirm?.kind === "clear" && (

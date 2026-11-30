@@ -60,6 +60,29 @@ test.describe("test-mode build (labelled mocks)", () => {
     await expect(page.getByTestId("finding-card").first().getByRole("button", { name: "Replay" })).toBeFocused();
   });
 
+  test("export downloads and a share link reopen locally without network", async ({ page, baseURL }) => {
+    const requests = recordRequests(page);
+    await page.goto("/#/investigate?sample=hollow-house");
+    await requests.markLoaded();
+    await page.getByRole("button", { name: "Hold a séance" }).click();
+    await expect(page.getByTestId("finding-card")).toHaveCount(2);
+    const [markdown] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Markdown" }).click()]);
+    expect(markdown.suggestedFilename()).toBe("hauntproof-report.md");
+    const [json] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "JSON" }).click()]);
+    expect(json.suggestedFilename()).toBe("hauntproof-report.json");
+    await page.getByRole("button", { name: "Share link" }).click();
+    const url = await page.getByLabel("Share link").inputValue();
+    expect(new URL(url).hash).toMatch(/^#\/investigate\?share=/);
+    await page.goto("/#/");
+    await page.goto(url);
+    await page.getByRole("alertdialog", { name: "Open the shared workspace?" }).getByRole("button", { name: "Open shared workspace" }).click();
+    await expect(page.getByLabel("automations.yaml")).toHaveValue(/dark-motion-light/);
+    const origin = new URL(baseURL!).origin;
+    const network = requests.afterLoad.filter((r) => !r.url().startsWith("blob:"));
+    console.log(`after-load requests (export/share): ${network.map((r) => new URL(r.url()).pathname).join(", ") || "none"}`);
+    expect(unexpectedAfterLoad(network, origin)).toEqual([]);
+  });
+
   for (const theme of ["seance", "daylight"] as const) {
     test(`axe: no critical or serious violations in ${theme}`, async ({ page }) => {
       await page.goto("/");
