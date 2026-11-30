@@ -17,7 +17,7 @@ Constraints:
 
 Process constraints (recorded for the tasks phase, not product behaviour):
 - After each task or chunk of related changes, commit and push to the `origin` remote. Never push to `upstream`.
-- Add dependencies with pinned exact versions at install time (`pnpm add --save-exact`) and commit the lockfile. Keep the dependency set minimal (React and React DOM, a bundler, test tooling; CodeMirror only if Open Question 1 resolves that way; `comlink` arrives in M8b).
+- Add dependencies with pinned exact versions at install time (`pnpm add --save-exact`) and commit the lockfile. Keep the dependency set minimal (React and React DOM, a bundler, test tooling; no CodeMirror in M8a per Decision 1; `comlink` arrives in M8b).
 - Tests: Vitest unit tests for components and logic; fast-check property tests where a universal property exists, printing the seed on failure; Playwright (Chromium) e2e for the shell flow and the network assertion; an axe scan; a keyboard-only run; a reduced-motion snapshot; a viewport sweep at 375, 900, 1280 and 1920 px.
 - At the end of the session, add an entry to `docs/KIRO_JOURNAL.md` written only from real outputs.
 
@@ -32,7 +32,7 @@ Process constraints (recorded for the tasks phase, not product behaviour):
 - **Twin_Placeholder**: The static placeholder occupying the haunted-twin pane until M8b.
 - **Investigation_Pane**: The Workspace_Screen pane that holds the Run_Controls and the Findings_List.
 - **Timeline_Placeholder**: The static placeholder occupying the bottom timeline area until M8b.
-- **YAML_Editor**: The editor for automation YAML. A textarea with a line-number gutter (P0-Lite) unless Open Question 1 selects CodeMirror 6.
+- **YAML_Editor**: The editor for automation YAML: a textarea with a line-number gutter (P0-Lite, Decision 1).
 - **Spec_Editor**: The editor for the EARS house spec, with the same gutter behaviour as the YAML_Editor.
 - **Gutter_Marker**: An icon in an editor gutter at a source line, with a text label available on hover, on focus and to screen readers.
 - **Diagnostics_List**: The list in the Sources_Pane of every Diagnostic for the YAML_Editor and the Spec_Editor.
@@ -236,7 +236,7 @@ Process constraints (recorded for the tasks phase, not product behaviour):
 4. WHEN a Theme is selected and the Workspace_Store is writable, THE Web_App SHALL save the Theme in the Workspace_Store.
 5. WHEN the Web_App loads and the Workspace_Store holds a valid Theme, THE Web_App SHALL apply that Theme before first paint of the screen content.
 6. FOR ALL Theme values, saving the Theme to the Workspace_Store and then loading it SHALL yield the same Theme (round-trip property).
-7. FOR ALL text and background token pairs used for text in either Theme, THE contrast ratio SHALL meet WCAG 2.2 AA (4.5:1 for body text, 3:1 for large or bold text), checked by a unit test over the token table; `--text-3` on `--bg` or `--surface` in `seance` SHALL be used only for large or bold text.
+7. FOR ALL text and background token pairs used for text in either Theme, THE contrast ratio SHALL meet WCAG 2.2 AA (4.5:1 for body text, 3:1 for large or bold text), checked by a unit test over the token table; `--text-3` on `--bg`, `--surface` or `--surface-2` SHALL be used only for large or bold text in either Theme.
 
 ### Requirement 13: Distinctive investigation look
 
@@ -245,7 +245,7 @@ Process constraints (recorded for the tasks phase, not product behaviour):
 #### Acceptance Criteria
 
 1. THE Web_App SHALL load Instrument Serif, Inter and JetBrains Mono as font files served from the Web_App's own origin.
-2. THE Web_App SHALL use Instrument Serif for at most 3 text elements per screen.
+2. THE Web_App SHALL use Instrument Serif for at most 3 kinds of text element per screen, where all Finding_Card titles in the Findings_List count as one kind.
 3. THE Finding_Card SHALL present each ghost as an evidence tag: the Case_Number in JetBrains Mono, a hairline border in the `--ghost` token, the Ghost_Glyph and the ghost-class name.
 4. THE Run_Controls SHALL present live counters as an instrument readout: labelled values in JetBrains Mono with tabular numerals and no decorative animation.
 5. THE Web_App SHALL use the custom Ghost_Glyphs for ghost classes and Lucide icons at 16 or 20 px with a 1.5 stroke for all other icons.
@@ -307,11 +307,18 @@ Process constraints (recorded for the tasks phase, not product behaviour):
 5. FOR ALL workspaces (YAML text up to the Size_Cap, spec text, sample name), saving to the Workspace_Store and then loading SHALL yield an equal workspace (round-trip property, with an in-memory storage double).
 6. IF the workspace exceeds the storage quota when saved, THEN THE Web_App SHALL keep the workspace in memory and show an inline notice that the workspace was not saved locally.
 
-## Open Questions and Assumptions
+## Decisions
 
-1. **Editor: textarea or CodeMirror 6.** Doc 05 allows a textarea with a gutter in P0-Lite and lazy-loaded CodeMirror 6 in the full scope. A lazy-loaded chunk is a same-origin request after load. Requirement 16.3 allows it as a static asset of the build, but release blocker 5 says "any network request after load". Assumption: use a textarea with a line-number gutter in M8a (fewer dependencies, no lazy chunk). Confirm, or choose CodeMirror and confirm that same-origin build-asset requests are acceptable under blocker 5.
-2. **Where the Parser runs in M8a.** The engine must run in a Web Worker (architecture rules), but worker wiring is M8b. Assumption: in M8a the Parser runs on the main thread behind a `ParserService` interface with the Parse_Debounce, and M8b moves it into the worker. Confirm, or move the Parser into a worker now.
-3. **Production behaviour before M8b.** Assumption: the Production_Build ships with "Hold a séance" disabled and an honest reason (Requirement 7.11), rather than with mock results. Confirm that no M8a build will be deployed with mock data visible.
-4. **Routing on a static host.** Assumption: routes `/` and `/investigate` use a scheme that works on static hosting without server rewrites (for example hash routing). The choice is left to design.
-5. **Layout source.** The Sources_Pane lists a layout entry (doc 05). Assumption: in M8a it shows the Sample_Fixture's `layout.json` read-only, or "No layout loaded" when none exists; editing layouts is out of scope.
-6. **Font licences.** Instrument Serif, Inter and JetBrains Mono are distributed under the SIL Open Font License; the font files and licence texts are committed with the Web_App. To be confirmed when the files are added.
+The open questions from the first draft are resolved as follows.
+
+1. **Editor.** The YAML_Editor and the Spec_Editor are textareas with a line-number gutter and Gutter_Markers. CodeMirror 6 is not used in M8a, so no lazy editor chunk is fetched after load.
+2. **Where the Parser runs in M8a.** The Parser runs on the main thread behind a `ParserService` interface with the Parse_Debounce. M8b moves it into the Web Worker without changes to editor components.
+3. **Production behaviour before M8b.** No M8a build is deployed with mock data visible. Mocks exist only in development and test builds. The Production_Build ships with "Hold a séance" disabled and the reason of Requirement 7.11.
+4. **Routing.** Hash routing (`#/` and `#/investigate`) so that the static host needs no rewrites. No router dependency.
+5. **Layout source.** The layout entry is read-only in M8a. It shows the loaded Sample_Fixture's `layout.json` as text, or "No layout loaded" when none exists.
+6. **Fonts.** Instrument Serif, Inter and JetBrains Mono are licensed under the SIL Open Font License 1.1. The woff2 files are self-hosted from the Web_App's build. They come from pinned npm packages (`@fontsource/*`), not hand downloads, and the package versions are recorded in `apps/web/package.json` and the lockfile. Each package ships its OFL licence file, which the build copies next to the font files.
+
+## Clarifications made during design
+
+- **Requirement 12.7 (contrast).** The token table shows that `--text-3` also falls below 4.5:1 in `daylight` (`#7A808A` on `#F7F7F5` is about 3.7:1). `--text-3` is therefore used only for large or bold text in both Themes.
+- **Requirement 13.2 (Instrument Serif budget).** Finding_Card titles are set in Instrument Serif (Requirement 9.3). The Findings_List counts as one display element however many cards it holds, so a screen still uses at most 3 kinds of Instrument Serif element.
