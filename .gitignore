@@ -6,6 +6,7 @@ test-results/
 playwright-report/
 coverage/
 *.tsbuildinfo
+.vitest/
 
 # Secrets (the HA validation harness reads its token from an untracked .env)
 .env
