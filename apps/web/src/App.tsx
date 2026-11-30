@@ -15,7 +15,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { IR } from "@hauntproof/engine";
+import type { Budget, IR, InvestigationResult } from "@hauntproof/engine";
 import { CodeEditor, type CodeEditorHandle } from "./components/CodeEditor";
 import { CoveragePanel } from "./components/CoveragePanel";
 import { DiagnosticsList } from "./components/DiagnosticsList";
@@ -269,6 +269,10 @@ function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme)
   const [importAlert, setImportAlert] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<"twin" | "findings" | "sources">("twin");
   const [drawer, setDrawer] = useState<"coverage" | "assumptions" | null>(null);
+  const [runState, setRunState] = useState<"idle" | "running" | "done">("idle");
+  const [progress, setProgress] = useState({ sequences: 0, elapsedMs: 0 });
+  const [investigation, setInvestigation] = useState<InvestigationResult | null>(null);
+  const cancelRun = useRef<(() => void) | null>(null);
   const [yamlIr, setYamlIr] = useState<IR>(() => parserService.parse(""));
   const yamlEditorRef = useRef<CodeEditorHandle>(null);
 
@@ -280,6 +284,19 @@ function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme)
   const coverage = yamlIr.coverage;
   const hasAutomations = yamlIr.automations.length > 0;
   const canRun = yaml.trim().length > 0 && hasAutomations;
+  const budget: Budget = { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 };
+  const startInvestigation = async () => {
+    if (!canRun || runState === "running" || import.meta.env.MODE === "production") return;
+    setRunState("running");
+    setInvestigation(null);
+    setProgress({ sequences: 0, elapsedMs: 0 });
+    const mock = await import("./services/mockInvestigation");
+    cancelRun.current = mock.startMockInvestigation(yamlIr, budget, (event) => {
+      if (event.kind === "progress") setProgress({ sequences: event.sequences, elapsedMs: event.elapsedMs });
+      if (event.kind === "done") { setInvestigation(event.result); setRunState("done"); cancelRun.current = null; }
+    }).cancel;
+  };
+  const cancelInvestigation = () => { cancelRun.current?.(); cancelRun.current = null; setRunState("idle"); setProgress({ sequences: 0, elapsedMs: 0 }); };
   const selectDiagnostic = (line: number, column: number) => yamlEditorRef.current?.focusRange(line, column);
   const loadSample = (id: string) => {
     const sample = sampleById(id);
@@ -301,7 +318,7 @@ function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme)
       <div className="grid gap-3 lg:grid-cols-[minmax(280px,0.8fr)_minmax(400px,1.2fr)_minmax(280px,0.8fr)]">
         <section className={`${mobileTab === "sources" ? "block" : "hidden"} border border-border bg-surface p-4 lg:block`}><div className="mb-4 flex items-center justify-between"><p className="eyebrow">Sources</p><span className="font-mono text-[10px] text-text-3">01</span></div><CodeEditor id="automations-yaml" label="Automations YAML" onChange={setYaml} onFileDrop={importDroppedFile} placeholder="Paste your automations.yaml here…" ref={yamlEditorRef} value={yaml} /><div className="mt-2"><FileImporter onText={(text) => { setYaml(text); setImportAlert(null); }} /></div>{importAlert && <p aria-live="polite" className="mt-2 text-[11px] text-ghost" role="alert">{importAlert}</p>}<div className="mt-5"><CodeEditor id="house-spec" label="House spec (EARS)" onChange={setSpec} placeholder="WHEN motion.living_room IS on…" value={spec} /></div><div className="mt-5"><DiagnosticsList diagnostics={yamlIr.diagnostics} onSelect={selectDiagnostic} source={yaml} /></div></section>
         <section className={`${mobileTab === "twin" ? "block" : "hidden"} relative min-h-[450px] border border-border bg-surface p-5 lg:block`}><div className="flex items-center justify-between"><p className="eyebrow">Haunted twin</p><span className="flex items-center gap-2 font-mono text-[10px] text-text-3"><span className="h-1.5 w-1.5 bg-text-3" /> waiting for a séance</span></div><div className="mt-6 flex min-h-[345px] items-center justify-center border border-dashed border-border bg-bg"><div className="max-w-[280px] text-center"><div className="mx-auto flex h-16 w-16 items-center justify-center border border-border text-text-3"><Sparkles size={24} strokeWidth={1.2} /></div><h2 className="mt-5 font-display text-2xl">The house is quiet.</h2><p className="mt-2 text-[12px] leading-5 text-text-2">The haunted twin appears here once a séance has a ghost to replay.</p></div></div></section>
-        <section className={`${mobileTab === "findings" ? "block" : "hidden"} border border-border bg-surface p-5 lg:block`}><div className="flex items-center justify-between"><p className="eyebrow">Investigation</p><span className={`font-mono text-[10px] ${coverage.unsupported.length > 0 ? "text-warn" : "text-text-3"}`}>{coverage.total > 0 ? `COVERAGE ${coverage.supported}/${coverage.total}` : "COVERAGE —"}</span></div><div className="mt-7 border border-border bg-bg p-4"><div className="flex items-center justify-between"><span className="text-[12px] text-text-2">Bound</span><span className="font-mono text-[12px] text-text">300 sequences · seed 42</span></div><button className="button-primary mt-4 w-full justify-center opacity-50" disabled type="button"><Play size={15} fill="currentColor" /> Hold a séance</button><p className="mt-3 text-center text-[11px] text-text-3">{!yaml.trim() ? "Paste YAML to begin." : !hasAutomations ? "No automations parsed." : canRun ? "Investigation engine connects next." : "The investigation engine is not connected in this build yet."}</p></div><div className="mt-5 border-t border-border pt-5"><p className="eyebrow">Findings</p><p className="mt-3 text-[12px] leading-5 text-text-2">No ghosts yet. Run a séance to inspect the house.</p></div></section>
+        <section className={`${mobileTab === "findings" ? "block" : "hidden"} border border-border bg-surface p-5 lg:block`}><div className="flex items-center justify-between"><p className="eyebrow">Investigation</p><span className={`font-mono text-[10px] ${coverage.unsupported.length > 0 ? "text-warn" : "text-text-3"}`}>{coverage.total > 0 ? `COVERAGE ${coverage.supported}/${coverage.total}` : "COVERAGE —"}</span></div><div className="mt-7 border border-border bg-bg p-4"><div className="flex items-center justify-between"><span className="text-[12px] text-text-2">Bound</span><span className="font-mono text-[12px] text-text">300 sequences · seed 42</span></div>{runState === "running" && <div className="mt-4 grid grid-cols-2 gap-2 border-y border-border py-3"><div><p className="eyebrow">Sequences</p><p className="mt-1 font-mono text-[14px] text-accent">{progress.sequences}</p></div><div><p className="eyebrow">Elapsed</p><p className="mt-1 font-mono text-[14px] text-accent">{progress.elapsedMs} ms</p></div></div>}<button className={`mt-4 w-full justify-center ${runState === "running" ? "button-secondary" : "button-primary"}`} disabled={runState !== "running" && (!canRun || import.meta.env.MODE === "production")} onClick={runState === "running" ? cancelInvestigation : startInvestigation} type="button">{runState === "running" ? <><X size={15} /> Cancel</> : <><Play size={15} fill="currentColor" /> Hold a séance</>}</button><p className="mt-3 text-center text-[11px] text-text-3">{import.meta.env.MODE === "production" ? "The investigation engine is not connected in this build yet." : !yaml.trim() ? "Paste YAML to begin." : !hasAutomations ? "No automations parsed." : runState === "running" ? "The engine is exploring bounded futures." : runState === "done" ? "Investigation complete. Select a ghost to replay." : "Development preview uses labelled mock data."}</p></div><div className="mt-5 border-t border-border pt-5"><div className="flex items-center justify-between"><p className="eyebrow">Findings</p>{runState === "done" && <span className="font-mono text-[10px] text-ghost">{investigation?.findings.length ?? 0} GHOSTS</span>}</div>{runState === "done" && investigation?.findings.map((finding, index) => <article aria-label={`${finding.ghostClass} finding`} className="mt-3 border border-ghost/60 bg-bg p-3" key={finding.id}><div className="flex items-center justify-between"><span className="font-mono text-[10px] text-ghost">GHOST {String(index + 1).padStart(2, "0")} · {finding.ghostClass.toUpperCase()}</span><span className="font-mono text-[10px] text-text-3">MINIMAL</span></div><h2 className="mt-3 font-display text-xl text-text">{finding.title}</h2><p className="mt-2 text-[11px] leading-4 text-text-2">{finding.violation.sentence}</p><div className="mt-3 flex flex-wrap gap-1.5">{finding.involvedAutomationIds.map((id) => <code className="border border-border px-1.5 py-1 font-mono text-[10px] text-auto" key={id}>{id}</code>)}</div><button className="button-secondary mt-4 w-full text-[11px]" disabled type="button">Replay available in M8b</button></article>)}{runState !== "done" && <p className="mt-3 text-[12px] leading-5 text-text-2">No ghosts yet. Run a séance to inspect the house.</p>}{runState === "done" && investigation?.findings.length === 0 && <p className="mt-3 text-[12px] leading-5 text-text-2">No ghosts found in {investigation.bound.sequences} sequences of ≤{investigation.bound.maxCommands} events. That's a bound, not a blessing. See assumptions.</p>}</div></section>
       </div>
       <div className="mt-3 border border-border bg-surface px-5 py-4"><div className="flex items-center justify-between"><p className="eyebrow">Timeline</p><span className="font-mono text-[10px] text-text-3">static placeholder / M8b replay</span></div><div className="mt-4 h-2 border border-border bg-bg" /></div>
     </main>
