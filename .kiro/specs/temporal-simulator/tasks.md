@@ -90,37 +90,44 @@ Rules that apply to every task:
 - [x] 3. Checkpoint: pure helpers
   - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 4. Implement trigger matchers
-  - [ ] 4.1 Implement `sim/triggers/stateTrigger.ts`
+  - [x] 3.1 Make `pnpm typecheck` cover test files
+    - Add `"packages/*/test/**/*.ts"` to the `include` list of the root `tsconfig.json`
+    - Add `@types/node` as a devDependency of `packages/engine` with an exact version (no `^` or `~`), and update the lockfile
+    - Fix any type errors this reveals in existing tests without changing test behaviour (types and annotations only; no change to assertions, inputs or test names)
+    - Run `pnpm verify` and ensure it passes
+    - _Requirements: 12.1_
+
+- [x] 4. Implement trigger matchers
+  - [x] 4.1 Implement `sim/triggers/stateTrigger.ts`
     - `matchStateTrigger(t, c)` and `holdForStateTrigger(t, c)` as in the design: `from` given and `old === null` never matches (R-33); match without `for` returns `fire` with a description; match with `for` returns `start_wait` with the hold chosen by `holdForStateTrigger`; a non-match returns `none` and never asks for a cancel
     - `holdForStateTrigger`: only `from` set gives `not_returned` with the old state (R-34); otherwise `stays` with the new state (R-04, R-05, R-06)
     - _Requirements: 4.1, 4.2, 5.1, 5.3, 5.4, 5.6_
 
-  - [ ] 4.2 Write unit tests for state trigger matching in `test/sim/stateTrigger.test.ts`
+  - [x] 4.2 Write unit tests for state trigger matching in `test/sim/stateTrigger.test.ts`
     - "R-01: …" `from`/`to` matching; "R-33: absent old state never matches a trigger with from"
     - "R-04: to [a, b] without from, a → b restarts the wait" and "R-04: from x, to [a, b], a → b cancels the wait and starts none", both by combining `waitHolds` on the old wait with `matchStateTrigger` on the transition
     - "R-05: …" leave and return gives a fresh `stays` wait; "R-06: …" neither `from` nor `to` matches every change
     - "R-34: from-only wait survives on → off → unavailable and fires at start + for", "R-34: from-only wait is cancelled when the entity returns to the state it left" and "R-34: overlapping waits for from [on, dim] both fire", at the pure layer with the exact strings
     - _Requirements: 4.1, 4.2, 5.1, 5.2, 5.3, 5.4, 5.5, 5.8_
 
-  - [ ] 4.3 Write unit tests for wait holds in `test/sim/waitHold.test.ts`
+  - [x] 4.3 Write unit tests for wait holds in `test/sim/waitHold.test.ts`
     - `waitHolds` for `stays`, `not_returned` and `in_range` (including `no_match` and `error` values failing `in_range`)
     - `holdForStateTrigger` for each combination of `from` set or unset and `to` set or unset
     - _Requirements: 5.2, 5.3, 5.4, 6.6_
 
-  - [ ] 4.4 Implement `sim/triggers/numericTrigger.ts`
+  - [x] 4.4 Implement `sim/triggers/numericTrigger.ts`
     - `matchNumericTrigger(t, c, armed)` exactly as in the design: reads `c.new` only; `error` leaves `armed` unchanged with no action; `no_match` returns `armed: true`; `match` on a disarmed entity does nothing; `match` on an armed entity disarms and fires, or starts an `in_range` wait when `for` is set
     - _Requirements: 4.4, 6.1, 6.2, 6.3, 6.4, 6.5_
 
-  - [ ] 4.5 Write unit tests for numeric trigger matching in `test/sim/numericTrigger.test.ts`
+  - [x] 4.5 Write unit tests for numeric trigger matching in `test/sim/numericTrigger.test.ts`
     - "R-08: …" the old value is never read (same result for any `c.old`); the `above: 300` worked cases from the design: initial `unknown` (400 fires, 350 nothing, 280 arms, 330 fires); initial `"400"` not armed
     - "R-09: abc between two in-range values does not cause a second fire"; "R-09: abc after an out-of-range value leaves the entity armed, so the next in-range value fires"
     - "R-10: a value equal to the threshold does not match" (300 arms and does not fire); "R-40: nan matches" and fires on an armed entity
     - "R-11: in-range changes during a for wait do not restart it"; "R-11: abc during a for wait cancels it, and the next in-range value starts no wait unless re-armed"; "R-11: numeric in_range wait is cancelled on leaving the range and not restarted by in-range changes"; the `unavailable` re-arm case, using `matchNumericTrigger` with `waitHolds`
     - _Requirements: 4.4, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7, 6.8_
 
-- [ ] 5. Implement conditions, actions, modes and the command resolver
-  - [ ] 5.1 Implement `sim/conditions.ts`
+- [x] 5. Implement conditions, actions, modes and the command resolver
+  - [x] 5.1 Implement `sim/conditions.ts`
     - `evaluateConditions(automation, ctx)` with `ctx` giving `getState`, `seed`, `automationId` and a `nextOccurrence(key)` callback owned by the simulator; returns `{ passed, results }`
     - Top-level list as an implicit AND, left to right with short-circuit; `and` stops at the first failure, `or` at the first pass, `not` is true when no child is true (R-38)
     - `state` leaf compares against `""` for an absent entity (R-39b); `numeric_state` leaf passes only on `inRange` (R-39a)
@@ -128,7 +135,7 @@ Rules that apply to every task:
     - Every evaluated leaf appends one `{ description, passed }`; reads state only, writes nothing
     - _Requirements: 7.1, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8_
 
-  - [ ] 5.2 Write unit tests for conditions in `test/sim/conditions.test.ts`
+  - [x] 5.2 Write unit tests for conditions in `test/sim/conditions.test.ts`
     - `state`, `numeric_state`, `and`, `or`, `not`, opaque
     - "R-38: …" left-to-right short-circuit and result recording (a later leaf after a failure is not recorded and draws no seeded choice)
     - "R-39a: …" `unknown` and `unavailable` give false, `"abc"` fails the leaf, a missing entity fails the leaf, and a failed leaf under `not` counts as not true
@@ -136,32 +143,32 @@ Rules that apply to every task:
     - "R-24: …" the same key and occurrence give the same result; the path key format is as specified
     - _Requirements: 7.3, 7.4, 7.5, 7.6, 7.7, 7.8_
 
-  - [ ] 5.3 Implement `sim/actions.ts`
+  - [x] 5.3 Implement `sim/actions.ts`
     - Service mapping (R-28): `turn_on` → `on`, `turn_off` → `off`, `toggle` → `off` if `on` else `on`, `lock.lock` → `locked`, `lock.unlock` → `unlocked`, decided by the service's domain; brightness not modelled
     - Returns write intents per entity in `entityIds` order, or an `unsupported_service` warning with no write
     - `delay` returns the target time `now + duration`, including duration 0 (R-18); opaque action returns an `opaque_action_skipped` warning (R-25)
     - _Requirements: 8.1, 8.3, 8.5, 8.6_
 
-  - [ ] 5.4 Implement `sim/modes.ts`
+  - [x] 5.4 Implement `sim/modes.ts`
     - `effectiveMode(automation)`: `queued` and `parallel` map to `single` (R-19)
     - A run table `Map<automationIndex, Run>` holding live runs only, with `live`, `start`, `remove` and `byId`, and a per-simulator run id counter
     - `decideFire(conditionsPassed, hasLiveRun, mode)` returning `skipped_conditions_failed`, `ignored_already_running`, `restarted` or `started`, with conditions checked before the mode (R-14)
     - _Requirements: 9.1, 9.2, 9.3, 9.5, 9.6, 9.7_
 
-  - [ ] 5.5 Write unit tests for the mode decision in `test/sim/modes.decision.test.ts`
+  - [x] 5.5 Write unit tests for the mode decision in `test/sim/modes.decision.test.ts`
     - "R-14: a failing condition under single is skipped_conditions_failed, never ignored_already_running"; "R-14: under restart a failing condition does not restart"; "R-15: …"; "R-16: …"; "R-19: queued and parallel are simulated as single"; the run table never holds two runs for one automation
     - _Requirements: 9.1, 9.2, 9.3, 9.5, 9.6, 9.7_
 
-  - [ ] 5.6 Implement `sim/commandResolver.ts`
+  - [x] 5.6 Implement `sim/commandResolver.ts`
     - `resolveCommand(cmd, layout, getState)` per R-27: `Motion` sets every `motionSensors` entity of the area to `on`/`off`; `Door` sets the entity to `on` (open) or `off`; `Presence` sets `person.<name>` to `home`/`not_home`; `ManualToggle` flips `on`/`off`
     - `SetAmbient`, `Advance` and `FireOpaque` yield no writes; an unknown area returns `{ ok: false, error: { code: "unknown_area", area } }`
     - _Requirements: 13.2, 15.2_
 
-  - [ ] 5.7 Write unit tests for the command resolver in `test/sim/commandResolver.test.ts`
+  - [x] 5.7 Write unit tests for the command resolver in `test/sim/commandResolver.test.ts`
     - "R-27: …" one test per command kind; writes come in layout order; `unknown_area` for `Motion` with an area missing from the layout; `SetAmbient`, `Advance` and `FireOpaque` give no writes
     - _Requirements: 13.2, 15.2_
 
-- [ ] 6. Checkpoint: matchers and semantics modules
+- [x] 6. Checkpoint: matchers and semantics modules
   - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. Implement the simulator loop in `sim/simulator.ts`
@@ -243,7 +250,10 @@ Rules that apply to every task:
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9_
 
   - [ ] 10.2 Write a static purity test in `test/sim/purity.test.ts`
-    - Read every file under `packages/engine/src/sim/` as text and assert no `Date.now`, `Math.random`, `try`, `catch`, `window`, `document`, `fetch` or `XMLHttpRequest`, and no `.sort(` outside `ordering.ts`
+    - Read every file under `packages/engine/src/sim/` as text and strip comments (`//` line comments and `/* … */` block comments) before scanning, so text such as "no try/catch" in a comment does not match
+    - Match whole words only, using patterns such as `/\bDate\.now\b/`, `/\bMath\.random\b/`, `/\btry\s*\{/`, `/\bcatch\s*\(/`, `/\bwindow\b/`, `/\bdocument\b/`, `/\bfetch\s*\(/` and `/\bXMLHttpRequest\b/`, so words such as "entry" or "retry" do not match
+    - Assert no `.sort(` outside `ordering.ts`
+    - Include a self-check: the scanner flags a sample string containing `try {` and does not flag `// no try/catch` or `const entry = 1`
     - _Requirements: 3.4, 12.3, 12.4, 13.1_
 
   - [ ] 10.3 Write property test for non-decreasing time in `test/sim/time.property.test.ts`
@@ -433,7 +443,7 @@ Rules that apply to every task:
     { "id": 1, "tasks": ["2.1", "2.3", "2.5", "2.7", "2.9"] },
     { "id": 2, "tasks": ["2.2", "2.4", "2.6", "2.8", "2.10", "2.11", "2.12"] },
     { "id": 3, "tasks": ["2.13"] },
-    { "id": 4, "tasks": ["3"] },
+    { "id": 4, "tasks": ["3.1"] },
     { "id": 5, "tasks": ["4.1", "4.4", "5.1", "5.3", "5.4", "5.6"] },
     { "id": 6, "tasks": ["4.2", "4.3", "4.5", "5.2", "5.5", "5.7"] },
     { "id": 7, "tasks": ["6"] },

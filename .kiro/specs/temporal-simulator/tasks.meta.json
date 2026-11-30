@@ -186,6 +186,193 @@
         "executionId": "70b7ce39-9485-4022-bd7d-61187fa876db",
         "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
         "timestamp": 1796035422057
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036054670
+      }
+    ],
+    "3.1 Make `pnpm typecheck` cover test files": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796035709738
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036054498
+      }
+    ],
+    "4.1 Implement `sim/triggers/stateTrigger.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036068228
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036331283
+      }
+    ],
+    "4.4 Implement `sim/triggers/numericTrigger.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036068388
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036332141
+      }
+    ],
+    "5.1 Implement `sim/conditions.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036069055
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036332991
+      }
+    ],
+    "5.3 Implement `sim/actions.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036070782
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036334342
+      }
+    ],
+    "5.4 Implement `sim/modes.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036070913
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036334411
+      }
+    ],
+    "5.6 Implement `sim/commandResolver.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036343394
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036661925
+      }
+    ],
+    "4.2 Write unit tests for state trigger matching in `test/sim/stateTrigger.test.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036669957
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036857676
+      }
+    ],
+    "4.3 Write unit tests for wait holds in `test/sim/waitHold.test.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036670164
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036858738
+      }
+    ],
+    "4.5 Write unit tests for numeric trigger matching in `test/sim/numericTrigger.test.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036671048
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036860175
+      }
+    ],
+    "5.2 Write unit tests for conditions in `test/sim/conditions.test.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036671971
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036861104
+      }
+    ],
+    "5.5 Write unit tests for the mode decision in `test/sim/modes.decision.test.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036672504
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036861958
+      }
+    ],
+    "4. Implement trigger matchers": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036860242
+      }
+    ],
+    "5.7 Write unit tests for the command resolver in `test/sim/commandResolver.test.ts`": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036865556
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036968615
+      }
+    ],
+    "5. Implement conditions, actions, modes and the command resolver": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036968695
+      }
+    ],
+    "6. Checkpoint: matchers and semantics modules": [
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796036972021
+      },
+      {
+        "executionId": "b5a17170-fa71-4438-a976-0aa9faa00cfa",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796037035773
       }
     ]
   }
