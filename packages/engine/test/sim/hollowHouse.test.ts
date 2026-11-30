@@ -1,17 +1,44 @@
-import { describe, it } from "vitest";
-
-// PENDING: the Hollow House fixture is authored in milestone P0-11.
-// This smoke test must be enabled (change `it.skip` to `it`) and given a real
-// fixture load at that point. Do not fabricate the fixture here.
+/// <reference types="node" />
+// Hollow House simulator smoke test (Requirement 15.4).
 //
-// Once the fixture exists, the test will:
-// 1. Parse the Hollow House YAML with `parseAutomations` (from `@hauntproof/engine`).
-// 2. Run `simulate` on the resulting IR with a short command list
-//    (for example Motion on, Advance, SetAmbient, Advance to next timer).
-// 3. Expect `last` not to be a SimError, and the trace's `time` values to be
-//    non-decreasing (PB-4).
-describe("Hollow House simulator smoke test (pending until milestone P0-11)", () => {
+// Hauntproof output, not an HA result. The fixture is read from the repository-root
+// `fixtures/samples/hollow-house/` and run through the public `parseAutomations`, then
+// `simulate`. No environment model is attached: this checks the M2 simulator only.
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { parseAutomations, simulate, type EnvCommand, type Layout } from "@hauntproof/engine";
+import { simSeedMessage } from "./helpers/seed";
+
+const HOUSE_DIR = new URL("../../../../fixtures/samples/hollow-house/", import.meta.url);
+const SEED = 42;
+
+function readFixture(name: string): string {
+  return fs.readFileSync(fileURLToPath(new URL(name, HOUSE_DIR)), "utf8").replace(/\r\n/g, "\n");
+}
+
+const COMMANDS: readonly EnvCommand[] = [
+  { kind: "Motion", area: "hallway", on: true },
+  { kind: "Advance", deltaMs: 5_000 },
+  { kind: "SetAmbient", area: "living_room", level: "dark" },
+  { kind: "Motion", area: "hallway", on: false },
+  { kind: "Advance", deltaMs: "to_next_timer" },
+];
+
+describe("Hollow House simulator smoke test", () => {
   // Requirement 15.4: `simulate` applies the commands in order with no SimError,
   // and virtual time in the trace is non-decreasing.
-  it.skip("simulates a short command list with no SimError and a non-decreasing trace", () => {});
+  it("simulates a short command list with no SimError and a non-decreasing trace", () => {
+    const ir = parseAutomations(readFixture("automations.yaml"));
+    const layout = JSON.parse(readFixture("layout.json")) as Layout;
+    const result = simulate(ir, COMMANDS, { seed: SEED, layout });
+    const msg = simSeedMessage(SEED, `Hollow House commands ${JSON.stringify(COMMANDS)}`);
+
+    expect(result.last, msg).toBeDefined();
+    expect(result.last, msg).toMatchObject({ ok: true });
+    expect(result.trace.length, msg).toBeGreaterThan(0);
+    for (let i = 1; i < result.trace.length; i++) {
+      expect(result.trace[i].time, `${msg} step ${i}`).toBeGreaterThanOrEqual(result.trace[i - 1].time);
+    }
+  });
 });

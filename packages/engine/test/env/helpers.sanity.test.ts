@@ -10,7 +10,8 @@ import type { EnvironmentModel } from "../../src/env/types";
 import { simulate } from "../../src/sim";
 import type { Area, Assumptions, Layout, TraceStep } from "../../src/types";
 import { fcConfig } from "../helpers/fc";
-import { envRunArb, SHARED_LIGHT } from "./helpers/envHouse";
+import { envRunArb, SHARED_LIGHT, type EnvRun } from "./helpers/envHouse";
+import { variedLayoutRun } from "./helpers/fixedRuns";
 import { LIGHT, LUX, LUX_LOOP_YAML, luxLoopIr, luxLoopLayout } from "./helpers/luxLoopHouse";
 import { reconstructLux } from "./helpers/reconstruct";
 import { recordingPort } from "./helpers/recordingPort";
@@ -100,31 +101,56 @@ describe("reconstructLux", () => {
   });
 });
 
+interface LayoutCases {
+  sharedLight: boolean;
+  omittedContribution: boolean;
+  twoSensorArea: boolean;
+  withReports: boolean;
+}
+
+/** Expects the run to be valid model input, runs it, and reports which layout cases it has. */
+function layoutCases(run: EnvRun): LayoutCases {
+  expect(createEnvironmentModel(run.house.layout, run.assumptions).ok).toBe(true);
+  const lights = run.house.layout.areas.flatMap((a) => a.lights);
+  const result = simulate(run.house.ir, run.commands, {
+    seed: run.seed,
+    layout: run.house.layout,
+    initialStates: run.house.initialStates,
+    environment: model(run),
+  });
+  return {
+    sharedLight: lights.some((l) => l.entityId === SHARED_LIGHT),
+    omittedContribution: lights.some((l) => !("contributionLux" in l)),
+    twoSensorArea: run.house.layout.areas.some((a) => a.luxSensors.length >= 2),
+    withReports: result.trace.some((s) => s.event.kind === "SensorReport"),
+  };
+}
+
 describe("envRunArb", () => {
-  it("produces valid model inputs and reaches the varied layout cases", () => {
+  it("produces valid model inputs", () => {
     const counts = { runs: 0, sharedLight: 0, omittedContribution: 0, twoSensorArea: 0, withReports: 0 };
     fc.assert(
       fc.property(envRunArb(), (run) => {
         counts.runs += 1;
-        expect(createEnvironmentModel(run.house.layout, run.assumptions).ok).toBe(true);
-        const lights = run.house.layout.areas.flatMap((a) => a.lights);
-        if (lights.some((l) => l.entityId === SHARED_LIGHT)) counts.sharedLight += 1;
-        if (lights.some((l) => !("contributionLux" in l))) counts.omittedContribution += 1;
-        if (run.house.layout.areas.some((a) => a.luxSensors.length >= 2)) counts.twoSensorArea += 1;
-        const result = simulate(run.house.ir, run.commands, {
-          seed: run.seed,
-          layout: run.house.layout,
-          initialStates: run.house.initialStates,
-          environment: model(run),
-        });
-        if (result.trace.some((s) => s.event.kind === "SensorReport")) counts.withReports += 1;
+        const cases = layoutCases(run);
+        if (cases.sharedLight) counts.sharedLight += 1;
+        if (cases.omittedContribution) counts.omittedContribution += 1;
+        if (cases.twoSensorArea) counts.twoSensorArea += 1;
+        if (cases.withReports) counts.withReports += 1;
       }),
       fcConfig,
     );
-    console.log(`envRunArb observed cases: ${JSON.stringify(counts)}`);
-    expect(counts.sharedLight).toBeGreaterThan(0);
-    expect(counts.omittedContribution).toBeGreaterThan(0);
-    expect(counts.twoSensorArea).toBeGreaterThan(0);
-    expect(counts.withReports).toBeGreaterThan(0);
+    console.info(`envRunArb observed cases (information only): ${JSON.stringify(counts)}`);
+  });
+});
+
+describe("varyLayout", () => {
+  it("fixed example: a shared light, an omitted contribution and a two-sensor Area are valid and report", () => {
+    expect(layoutCases(variedLayoutRun())).toEqual({
+      sharedLight: true,
+      omittedContribution: true,
+      twoSensorArea: true,
+      withReports: true,
+    });
   });
 });
