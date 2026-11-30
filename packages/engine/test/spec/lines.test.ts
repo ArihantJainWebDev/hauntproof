@@ -35,7 +35,7 @@ describe("splitLines (Req 1.5)", () => {
 });
 
 describe("toSentence (Req 1.5, 1.7)", () => {
-  it.each(["", "   ", "\t \t", "# only a comment", "   # indented comment", "#", ".", "  .  # dot"])(
+  it.each(["", "   ", "\t \t", "# only a comment", "   # indented comment", "#", ".", " . ", "  .  # dot"])(
     "marks %j as blank",
     (text) => {
       expect(sentenceOf(text, 7)).toEqual({ blank: true, lineNo: 7 });
@@ -61,6 +61,20 @@ describe("toSentence (Req 1.5, 1.7)", () => {
 
   it("drops the trailing `.` after trimming whitespace and removing the Comment", () => {
     expect(sentenceOf("  rule.   # note")).toMatchObject({ text: "rule", col: 3 });
+  });
+
+  it.each(["rule .", "rule .  # c", "rule\t.\t"])(
+    "trims whitespace left before the dropped `.` in %j (Req 1.7)",
+    (text) => {
+      const s = sentenceOf(text);
+      expect(s).toEqual({ blank: false, lineNo: 1, text: "rule", col: 1 });
+      // End column (exclusive) is just after the `e` of `rule`.
+      if (!s.blank) expect(s.col + s.text.length).toBe(5);
+    },
+  );
+
+  it("keeps the start column when trimming before the dropped `.`", () => {
+    expect(sentenceOf("   rule .  # c")).toEqual({ blank: false, lineNo: 1, text: "rule", col: 4 });
   });
 
   it("start column accounts for leading whitespace", () => {

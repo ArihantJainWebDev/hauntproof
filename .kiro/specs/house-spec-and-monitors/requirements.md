@@ -30,13 +30,15 @@ Dependencies and assumptions:
 - **Spec_Text**: The string passed to the Spec_Parser.
 - **Line**: One line of Spec_Text. Lines are separated by `\n`, `\r\n` or `\r`.
 - **Comment**: The text from a `#` character to the end of its Line.
-- **Sentence**: The content of one Line after removing the Comment, removing leading and trailing whitespace, and removing one optional trailing `.`. A Line whose Sentence is empty is a blank Line.
+- **Sentence**: The content of one Line after removing the Comment, removing leading and trailing whitespace, removing one optional trailing `.`, and then removing trailing whitespace again, so that a Sentence never starts or ends with whitespace (for example the Line `rule .  # c` gives the Sentence `rule`). A Line whose Sentence is empty is a blank Line.
 - **Token**: One whitespace-separated unit of a Sentence, with its SourceRange.
 - **Keyword**: One of `THE`, `HOUSE`, `SHALL`, `NOT`, `FLIP`, `MORE`, `THAN`, `TIME`, `TIMES`, `IN`, `WHILE`, `WHEN`, `IS`, `FOR`, `LONGER`, `WITHIN`, `ABOVE`, `BELOW`, `AND`, `IF`, `THEN`, `WHERE`, or a Duration_Unit, matched case-insensitively.
 - **Duration_Unit**: One of `second`, `seconds`, `minute`, `minutes`, `hour`, `hours`, matched case-insensitively.
 - **Entity_ID_Token**: A Token that matches `^[a-z0-9_]+\.[a-z0-9_]+$`.
 - **Integer_Token**: A Token that matches `^[0-9]+$`.
 - **Threshold_Token**: A Token that matches `^-?[0-9]+(\.[0-9]+)?$`.
+- **Significant_Digits**: The number of digits of a Threshold_Token counted as follows: remove the sign and the decimal point, then remove all leading zeros of the remaining digit string, and count the digits left (trailing zeros count). For example `0.000001` has 1, `-2.5` has 2, `300` has 3, `1.50` has 3, `007` has 1, and `0` and `-0.0` have 0. A decimal with at most 15 Significant_Digits converts to a JavaScript number whose shortest printed form has the same decimal value, so it prints back to an equivalent Threshold_Token.
+- **Max_Threshold_Digits**: The limit of 15 Significant_Digits for a Threshold_Token.
 - **State_Token**: A Token in a state position that is not a Keyword and consists only of the characters `A-Z`, `a-z`, `0-9`, `_`, `-`, `.` and `:`.
 - **Ubiquitous_Pattern**: `THE HOUSE SHALL NOT <entity> FLIP MORE THAN <n> TIMES IN <duration>`. Produces a `Stability` Monitor.
 - **State_Driven_Pattern**: `WHILE <condition> THE HOUSE SHALL NOT <entity> IS <state> FOR LONGER THAN <duration>`. Produces an `Invariant` Monitor.
@@ -74,7 +76,7 @@ Dependencies and assumptions:
 4. WHEN the same Spec_Text and Known_Entities are parsed twice, THE Spec_Parser SHALL return deeply equal `HouseSpec` values.
 5. THE Spec_Parser SHALL treat each non-blank Line as exactly one Sentence and SHALL ignore blank Lines and Comments.
 6. WHEN Spec_Text contains no Sentence, THE Spec_Parser SHALL return zero monitors and zero error Diagnostics.
-7. WHEN a Sentence parses and validates without an error Diagnostic, THE Spec_Parser SHALL add exactly one `Monitor` for that Sentence, in Line order, whose `sentence` field is the Sentence text and whose `range` covers the Sentence.
+7. WHEN a Sentence parses and validates without an error Diagnostic, THE Spec_Parser SHALL add exactly one `Monitor` for that Sentence, in Line order, whose `sentence` field is the Sentence text and whose `range` starts at the Sentence's first character and ends just after its last character, so that neither the text nor the range ends in whitespace.
 8. IF a Sentence produces one or more error Diagnostics, THEN THE Spec_Parser SHALL add no `Monitor` for that Sentence and SHALL continue with the next Line.
 9. IF the UTF-8 byte size of Spec_Text, measured with `TextEncoder`, exceeds 65,536 bytes (64 KB), THEN THE Spec_Parser SHALL return zero monitors and one error Diagnostic stating the limit and the actual size in bytes, before tokenizing.
 
@@ -132,7 +134,7 @@ Dependencies and assumptions:
 2. WHEN a Condition_Clause contains `<entity> IS NOT <state>`, THE Spec_Parser SHALL produce a `SpecIsAtom` with `negated: true`.
 3. WHEN a Condition_Clause contains `<entity> ABOVE <number>` or `<entity> BELOW <number>`, THE Spec_Parser SHALL produce a `SpecNumericAtom` with `op` `above` or `below` and `value` from the Threshold_Token.
 4. WHEN Atoms are joined by `AND`, THE Spec_Parser SHALL produce a `SpecCondition` with one `SpecAtom` per Atom, in written order.
-5. IF a Threshold_Token has more than 15 integer digits or more than 6 fraction digits, THEN THE Spec_Parser SHALL return an error Diagnostic at that Token, so that every accepted threshold prints back exactly.
+5. IF a Threshold_Token has more than 15 Significant_Digits, THEN THE Spec_Parser SHALL return an error Diagnostic whose `range` is that Token and whose `message` is exactly "number has too many digits (max 15)", so that every accepted threshold prints back to an equivalent Threshold_Token; a Threshold_Token with exactly 15 Significant_Digits SHALL be accepted.
 6. WHEN a Threshold_Token denotes negative zero, THE Spec_Parser SHALL store `value` as 0.
 7. IF a Condition_Clause contains `OR`, a parenthesis or any connective other than `AND`, THEN THE Spec_Parser SHALL return an error Diagnostic at that Token stating that only `AND` is supported.
 
@@ -194,9 +196,9 @@ Dependencies and assumptions:
 
 1. THE Pretty_Printer SHALL print a `Monitor` as one Sentence in the canonical form of its Supported_Pattern: Keywords in upper case, single spaces, `TIMES` after the flip count, no trailing period.
 2. THE Pretty_Printer SHALL print a duration with the largest Duration_Unit that divides it exactly (hours, then minutes, then seconds), in plural form for any count other than 1 and singular for 1.
-3. THE Pretty_Printer SHALL print a numeric threshold in plain decimal notation without an exponent.
-4. FOR ALL generated valid `Monitor` values whose entities are in Known_Entities and whose durations are whole seconds, parsing the printed Sentence SHALL produce exactly one Monitor that equals the original after removing `range` and `sentence` (round-trip property, 06 §2).
-5. FOR ALL generated valid Sentences with varied Keyword case, extra whitespace, singular or plural units, an optional trailing period and an optional Comment, parse then print then parse SHALL produce Monitors equal to those of the first parse after removing `range` and `sentence`.
+3. THE Pretty_Printer SHALL print a numeric threshold in plain decimal notation without an exponent, using the digits of the shortest JavaScript form of the value, so that a value such as 0.0000001234567890123 prints as `0.0000001234567890123` and not as `1.234567890123e-7`.
+4. FOR ALL generated valid `Monitor` values whose entities are in Known_Entities, whose durations are whole seconds and whose thresholds print with at most 15 Significant_Digits, parsing the printed Sentence SHALL produce exactly one Monitor that equals the original after removing `range` and `sentence` (round-trip property, 06 §2).
+5. FOR ALL generated valid Sentences with varied Keyword case, extra whitespace (including whitespace before the trailing period), singular or plural units, an optional trailing period, an optional Comment and thresholds of at most 15 Significant_Digits, parse then print then parse SHALL produce Monitors equal to those of the first parse after removing `range` and `sentence`.
 6. FOR ALL generated valid `Monitor` values, printing, parsing and printing again SHALL produce the same text as the first print (idempotence).
 7. THE property tests of criteria 4, 5 and 6 SHALL each run at least 100 generated cases using the shared configuration in `test/helpers/fc.ts`, and SHALL print the fast-check seed on failure.
 
@@ -305,7 +307,7 @@ Dependencies and assumptions:
 
 1. THE Reference_Monitor SHALL compute Violations directly from the definitions in Requirements 12 to 16 by rebuilding the full State_Timeline and checking every TraceStep and every Deadline, without incremental state.
 2. FOR ALL generated Traces over a small entity set, generated `Monitor` lists of all three kinds, generated Initial_States and generated Observation_Times, THE Monitor_Runner and the Reference_Monitor SHALL return equal Violation lists (PB-12).
-3. THE generator of criterion 2 SHALL produce same-instant steps, steps exactly at a Deadline, Flips exactly at a window edge, `unknown`, `unavailable`, `nan`, infinity and other non-numeric states, threshold-equal numeric values, Observation_Times that pass a Deadline with no new TraceStep, Stimulus_Steps, steps with and without `cause`, and flapping entities both with and without a `Stability` Monitor in the Monitor list.
+3. THE generator of criterion 2 SHALL produce same-instant steps, steps exactly at a Deadline, Flips exactly at a window edge, `unknown`, `unavailable`, `nan`, infinity and other non-numeric states, threshold-equal numeric values (with every generated threshold within 15 Significant_Digits), Observation_Times that pass a Deadline with no new TraceStep, Stimulus_Steps, steps with and without `cause`, and flapping entities both with and without a `Stability` Monitor in the Monitor list.
 4. THE property tests of criterion 2 and Requirement 17.8 SHALL each run at least 100 generated cases using `test/helpers/fc.ts` and SHALL print the fast-check seed on failure.
 
 ### Requirement 20: The 02 §6 examples on handmade timelines

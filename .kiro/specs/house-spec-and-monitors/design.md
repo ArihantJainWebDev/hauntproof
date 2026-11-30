@@ -79,7 +79,7 @@ flowchart TD
     A[text] --> B[Size_Cap check\nTextEncoder bytes vs 65536]
     B -->|over 64 KB| Z1[HouseSpec: 0 monitors + 1 error Diagnostic]
     B -->|ok| C[Split into Lines on \\n \\r\\n \\r]
-    C --> D[Per Line: strip Comment, trim, drop one trailing dot]
+    C --> D[Per Line: strip Comment, trim, drop one trailing dot, trim end again]
     D -->|blank| SKIP[ignore]
     D -->|Sentence| E[Tokenizer: Tokens with SourceRange]
     E --> F[Recursive-descent parser\nby first keyword THE/WHILE/WHEN]
@@ -114,19 +114,20 @@ Module layout under `packages/engine/src/spec/`:
 | `index.ts` | Re-exports the public API above. No logic beyond wiring. |
 | `diagnostics.ts` | Own `err` / `warn` / `info` constructors and `DiagnosticExtras`, each guaranteeing a non-empty `message` (Req 21.5). **Not** imported from `parse/diagnostics.ts` — see "Design decision: own diagnostic constructors". |
 | `range.ts` | `pos(line, col)`, `range(start, end)`, `charRange(line, col)` (a single-character range for Req 2.4), and `afterLast(token)` (the position just after a Token, for end-of-sentence errors, Req 8.1). 1-based, `col` counts UTF-16 code units, `end` is just after the last character (Req 2.1), matching `parse/range.ts` conventions without importing it. |
-| `lines.ts` | `splitLines(text)`: splits on `\n`, `\r\n`, `\r`, keeping each Line's 1-based line number and start column. `toSentence(line)`: removes the Comment (first unquoted `#` to end of line — there are no quotes in P0, so the first `#`), trims, drops one optional trailing `.`, and reports whether the Line is blank. |
+| `lines.ts` | `splitLines(text)`: splits on `\n`, `\r\n`, `\r`, keeping each Line's 1-based line number and start column. `toSentence(line)`: removes the Comment (first unquoted `#` to end of line — there are no quotes in P0, so the first `#`), trims, drops one optional trailing `.`, then trims trailing whitespace again, and reports whether the Line is blank. The second trim means the Sentence text and its range never end in whitespace (Req 1.7), which matters because the web editor underlines that range: `rule .` and `rule .  # c` both give the Sentence `rule`, whose range ends just after the `e`. |
 | `tokenize.ts` | `tokenize(sentence, lineNo, colOffset): { tokens: Token[]; diagnostics: Diagnostic[] }`. Splits on runs of spaces/tabs (Req 2.5), keeps original case (Req 2.3), assigns each Token a `SourceRange`. Scans each Token for a character outside `A-Z a-z 0-9 _ - . :`; the first bad character yields an error Diagnostic at that single character, naming it, with the quote-specific message for `"`/`'` (Req 2.4). Classification (Keyword, Duration_Unit, Entity_ID_Token, Integer_Token, Threshold_Token, State_Token) is done lazily by the parser via helpers here, so the Tokenizer stays dumb. |
 | `keywords.ts` | The `Keyword` set and `Duration_Unit` set, matched case-insensitively; `isKeyword(text)`, `durationUnitMs(text)`. |
 | `grammar.ts` | The three `Supported_Pattern` keyword templates as data (ordered token-kind sequences), used both by the parser and by the nearest-pattern suggestion (Req 8.3–8.5) and the pretty-printer templates (Req 11.1). |
-| `parseSentence.ts` | Recursive-descent parser for one Sentence. Dispatches on the first Token: `THE` → Ubiquitous, `WHILE` → State_Driven, `WHEN` → Event_Driven (Req 8.4); `IF`/`WHERE` → the unsupported-pattern message (Req 8.6); anything else → nearest pattern by keyword-sequence edit distance (Req 8.5). Produces a provisional monitor plus diagnostics; trailing Tokens after a complete pattern are an error at the first extra Token (Req 8.8). |
+| `cursor.ts` | The Token cursor shared by `atoms.ts`, `conditions.ts` and `parseSentence.ts`. `TokenCursor` holds one Sentence's Tokens, a read position `pos` and the nearest-pattern `suggestion`; `Parsed<T>` is `{ ok: true; value } \| { ok: false; diagnostic }`. Helpers: `createCursor`, `peek`, `advance`, `atEnd`, `isKw` (case-insensitive Keyword match, Req 2.2), `expectKeyword`, `expected` ("Expected X, found Y" at the Token or at `endRange`, Req 8.1, 8.2), `endRange` (just after the last Token, Req 8.1), `rangeOf`, `describeFound` and `fail` (attaches `suggestion`, Req 8.3). A parse function never consumes a Token it does not recognise; the first failure stops parsing the Sentence. The cursor is local to one Sentence, so parsing stays deterministic (Req 1.4). |
+| `parseSentence.ts` | Recursive-descent parser for one Sentence. Dispatches on the first Token: `THE` → Ubiquitous, `WHILE` → State_Driven, `WHEN` → Event_Driven (Req 8.4); `IF`/`WHERE` → the unsupported-pattern message (Req 8.6); anything else → nearest pattern by keyword-sequence edit distance (Req 8.5). Produces a provisional monitor plus diagnostics; trailing Tokens after a complete pattern are an error at the first extra Token (Req 8.8). It returns at most one Diagnostic per Sentence and does no entity or state validation. Exports: `parseSentence(tokens): Parsed<ParsedSentence>`; `ParsedSentence` (`ParsedStability \| ParsedInvariant \| ParsedResponse`, each holding the provisional `MonitorBody` and the Tokens of every entity, state, count and duration so the caller can report Req 9 and Req 10 errors at the right Token); `MonitorBody` (a `Monitor` without `sentence` and `range`); `completeMonitor(body, sentence, range)`, which adds the fields only `parseHouseSpec` knows (Req 1.7); `entityTokensOf(parsed)`, every `<entity>` Token in written order (Req 9.4); and `nearestPattern(tokens)` (Req 8.4, 8.5). |
 | `conditions.ts` | Parses a Condition_Clause: one or more Atoms joined by `AND`, mapping each to `SpecIsAtom` / `SpecNumericAtom` in written order (Req 6.1–6.4). Rejects `OR`, parentheses and other connectives at the offending Token (Req 6.7). |
 | `atoms.ts` | Parses one Atom (`IS` / `IS NOT` / `ABOVE` / `BELOW`), including the `NOT`-in-consequent rejection for Invariant/Response (Req 4.3, 5.3). |
 | `durations.ts` | `parseDuration(countTok, unitTok)`: Integer_Token check (Req 7.4), positive check (Req 7.3), unit→ms (Req 7.1), plural/singular acceptance (Req 7.2), `MAX_SAFE_INTEGER` overflow check (Req 7.5). `parseFlipCount(tok)`: Integer_Token, `>= 0` (Req 3.4), overflow (Req 7.5). |
-| `threshold.ts` | `parseThreshold(tok)`: validates the Threshold_Token, enforces at most 15 integer and 6 fraction digits (Req 6.5) so every accepted value prints back exactly, maps `-0` to `0` (Req 6.6), returns the numeric `value`. |
+| `threshold.ts` | `parseThreshold(tok)`: validates the Threshold_Token, enforces at most `MAX_THRESHOLD_DIGITS = 15` Significant_Digits (Req 6.5), maps `-0` to `0` (Req 6.6), returns the numeric `value`. Significant_Digits are counted by removing the sign and the `.`, stripping all leading zeros, and counting what is left (`0.000001` → 1, `-2.5` → 2, `300` → 3, `1.50` → 3). Over the limit it returns an error Diagnostic with the exact message `number has too many digits (max 15)` and the Token's range. The single constant replaces the earlier `MAX_THRESHOLD_INTEGER_DIGITS` (15) and `MAX_THRESHOLD_FRACTION_DIGITS` (6), which together allowed 21 digits. A JavaScript number holds only 15 to 17 decimal digits exactly, so a 21-digit token could parse to a value that prints back differently. See "Design decision: 15 significant digits". |
 | `entities.ts` | `validateEntity(tok, known)`: Entity_ID_Token shape (Req 8.7); membership in Known_Entities with closest-by-Levenshtein `suggestion`, ties lexicographic, no suggestion when the set is empty (Req 9.2–9.5). `domainOf(id)`. |
 | `states.ts` | `FIXED_STATE_DOMAINS` table (Req Glossary Fixed_State_Domain) and `validateState(entityId, stateTok)`: valid-state check for fixed-state domains with closest-valid suggestion (Req 10.1), any `State_Token` accepted for other domains (Req 10.2), case-sensitive comparison (Req 10.4); `requireNumericDomain(entityId, opTok)` rejects numeric atoms on fixed-state domains (Req 10.3). |
 | `distance.ts` | `levenshtein(a, b)` for entity and state suggestions; `keywordSeqDistance(a, b)` over keyword-kind sequences for nearest-pattern selection. Pure, iterative, bounded. |
-| `print.ts` | `printMonitor(m)`: canonical Sentence per pattern (Req 11.1), largest-unit duration with correct plural (Req 11.2), plain-decimal threshold without exponent (Req 11.3). |
+| `print.ts` | `printMonitor(m)`: canonical Sentence per pattern (Req 11.1), largest-unit duration with correct plural (Req 11.2), plain-decimal threshold without exponent (Req 11.3): take the digits and exponent of `String(value)` (the shortest form that parses back to the same number) and write them out as a plain decimal, so `1.234567890123e-7` prints as `0.0000001234567890123`. No fixed fraction-digit cap. |
 | `number.ts` | `parseFiniteNumberState(state): number \| undefined`. Implements Finite_Number_State: the regex `^[+-]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][+-]?[0-9]+)?$`, then `Number(state)` must be finite (`Number.isFinite`), else `undefined` (Req 12.5–12.8, 12.10). Accepts `5`, `-2.5`, `.5`, `1e3`; rejects `" 5 "`, `1_000`, `0x10`, `nan`. Used only by the runner. |
 | `timeline.ts` | `applyEffect(states, step)` returns the next `Record<string,string>` (structurally; the runner keeps a mutable working copy internally but never mutates the caller's input). `flipOf(step, entityId)` and `isAutomationFlip(step)` implement Flip and Automation_Flip (Glossary): `effect` present, `effect.old !== null`, `effect.new !== effect.old`; automation-caused iff `step.cause` present. `isStimulusStep(step)`: channel `env` and `EnvCommand.kind !== "Advance"`. |
 | `evalCondition.ts` | `evalCondition(cond, states)`: conjunction of atoms (Req 12.9); `IS`/`IS NOT` with absent-state semantics (Req 12.4), numeric atoms via `number.ts` with the strict finite rule (Req 12.5–12.7). |
@@ -190,6 +191,16 @@ Status: proposed.
 
 Req 8.5 compares "the Sentence's Keyword sequence" to each pattern's keyword sequence by edit distance. The keyword sequence of a Sentence is the subsequence of its Tokens that are Keywords (including Duration_Units), in order, lower-cased. Each pattern's keyword sequence is the fixed list of Keywords in its template (entity/state/number/duration slots are skipped). Edit distance is standard Levenshtein over those keyword lists. Ties break Ubiquitous, State_Driven, Event_Driven (Req 8.5). This is recorded because "Keyword sequence" is otherwise undefined.
 
+### Design decision: 15 significant digits
+
+Status: accepted (code review).
+
+Req 6.5 limits a Threshold_Token to 15 Significant_Digits in total. Counting rule: drop the sign and the `.`, strip every leading zero of the remaining digit string, count the rest (trailing zeros count). Examples: `0.000001` → 1, `-2.5` → 2, `300` → 3, `0.0000001234567890123` → 13 (accepted), `123456789012345` → 15 (accepted), `123456789012345.6` → 16 (rejected), `1.000000000000000` → 16 (rejected).
+
+Why this guarantees the round trip: an IEEE 754 double has 53 bits of mantissa, so any decimal with at most 15 significant digits maps to a distinct double (15 = `DBL_DIG`). `String(Number(text))` returns the shortest digit string that parses back to that double. The written digits are such a string, and no shorter decimal of a different value maps to the same double, so the shortest form has the same decimal value as the token, with trailing zeros removed. `print.ts` writes those digits as a plain decimal, which parses back to the same `value`. The old limit of 15 integer plus 6 fraction digits allowed 21 digits, and a value such as `123456789012345.123456` does not survive the round trip.
+
+The integer part is at most 15 digits, so `String(value)` never uses a positive exponent; small values such as `1.234567890123e-7` use a negative exponent, and `print.ts` expands it. Tokens with more than about 300 leading fraction zeros fall in the subnormal range or underflow to 0. For those, `parse(print(value))` still returns the same number, but the printed digits may differ from the written ones. The generators stay in the normal range.
+
 ## Monitor Semantics (key algorithms)
 
 These restate Requirements 13–16 as the incremental algorithm each evaluator runs. The Reference_Monitor (tests, Req 19) recomputes the same definitions from scratch over the full timeline without incremental state.
@@ -241,7 +252,8 @@ For every other entity with at least one Automation_Flip, keep the sequence of i
 - Tokenizer positions and the bad-character / quote messages (Req 2.1–2.6).
 - The three worked parse examples (Req 3.3, 4.2, 5.2) and the `IS NOT` consequent rejections (Req 4.3, 5.3).
 - Conditions: `IS`, `IS NOT`, `ABOVE`/`BELOW`, `AND` chains, `OR`/parenthesis rejection (Req 6).
-- Thresholds: digit-count limits, `-0` → 0 (Req 6.5, 6.6).
+- Thresholds: exactly 15 Significant_Digits accepted and 16 rejected with `number has too many digits (max 15)` at the Token (for example `0.0000001234567890123` accepted with 13, `123456789012345.6` rejected with 16), `-0` → 0 (Req 6.5, 6.6).
+- Sentence trimming: `rule .` and `rule .  # c` give the Sentence `rule` with a range that ends just after it (Req 1.7).
 - Durations/counts: unit conversion, plural/singular, zero-duration rejection, non-integer, overflow (Req 7).
 - Malformed sentences: first-bad-token and end-of-sentence positions, expected/found message, nearest-pattern suggestion, `IF`/`WHERE` message, non-entity token, trailing tokens (Req 8).
 - Entity validation and suggestions, including empty Known_Entities (Req 9).
@@ -265,13 +277,13 @@ This feature is a parser, a printer and a set of evaluators over structured data
 
 ### Property 1: Monitor → print → parse round trip
 
-For all generated valid `Monitor` values whose entities are in Known_Entities and whose durations are whole seconds, parsing `printMonitor(m)` with those Known_Entities produces exactly one Monitor equal to `m` after removing `range` and `sentence`.
+For all generated valid `Monitor` values whose entities are in Known_Entities, whose durations are whole seconds and whose thresholds print with at most 15 Significant_Digits, parsing `printMonitor(m)` with those Known_Entities produces exactly one Monitor equal to `m` after removing `range` and `sentence`.
 
 **Validates: Requirements 11.1, 11.2, 11.3, 11.4**
 
 ### Property 2: Surface-form parse → print → parse stability
 
-For all generated valid Sentences with varied Keyword case, extra spaces and tabs, singular or plural units, an optional trailing period and an optional trailing Comment, parsing then printing then parsing again yields Monitors equal to those of the first parse after removing `range` and `sentence`.
+For all generated valid Sentences with varied Keyword case, extra spaces and tabs, singular or plural units, an optional trailing period (with or without whitespace before it), an optional trailing Comment and thresholds of at most 15 Significant_Digits, parsing then printing then parsing again yields Monitors equal to those of the first parse after removing `range` and `sentence`.
 
 **Validates: Requirements 11.5, 2.2, 2.3, 2.5, 7.2**
 

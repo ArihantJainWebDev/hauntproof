@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAX_THRESHOLD_FRACTION_DIGITS,
-  MAX_THRESHOLD_INTEGER_DIGITS,
+  MAX_THRESHOLD_DIGITS,
   parseThreshold,
+  significantDigits,
 } from "../../src/spec/threshold";
 import { isThresholdToken, tokenize, type Token } from "../../src/spec/tokenize";
 
@@ -16,17 +16,19 @@ function tok(text: string): Token {
 
 function okValue(text: string): number {
   const r = parseThreshold(tok(text));
-  if (!r.ok) throw new Error(`expected ok for ${text}: ${r.diagnostic.message}`);
-  return r.value;
+  expect(r).toMatchObject({ ok: true });
+  return r.ok ? r.value : Number.NaN;
 }
 
-function expectErrorAtToken(text: string): void {
+/** Assert an error Diagnostic at the Token's range; return its message. */
+function expectErrorAtToken(text: string): string {
   const t = tok(text);
   const r = parseThreshold(t);
   expect(r.ok).toBe(false);
-  if (r.ok) return;
+  if (r.ok) return "";
   expect(r.diagnostic.severity).toBe("error");
   expect(r.diagnostic.range).toEqual(t.range);
+  return r.diagnostic.message;
 }
 
 describe("parseThreshold accepts Threshold_Tokens (Req 6.3)", () => {
@@ -39,26 +41,42 @@ describe("parseThreshold accepts Threshold_Tokens (Req 6.3)", () => {
   });
 });
 
-describe("parseThreshold digit limits (Req 6.5)", () => {
-  it("uses limits of 15 integer and 6 fraction digits", () => {
-    expect(MAX_THRESHOLD_INTEGER_DIGITS).toBe(15);
-    expect(MAX_THRESHOLD_FRACTION_DIGITS).toBe(6);
+describe("Significant_Digits counting (Glossary)", () => {
+  it.each([
+    ["0.000001", 1],
+    ["-2.5", 2],
+    ["300", 3],
+    ["1.50", 3],
+    ["007", 1],
+    ["0", 0],
+    ["-0.0", 0],
+    ["0.0000001234567890123", 13],
+  ])("%s has %d", (text, n) => {
+    expect(significantDigits(text)).toBe(n);
+  });
+});
+
+describe("parseThreshold digit limit (Req 6.5)", () => {
+  it("uses a limit of 15 Significant_Digits", () => {
+    expect(MAX_THRESHOLD_DIGITS).toBe(15);
   });
 
-  it("accepts exactly 15 integer digits and 6 fraction digits", () => {
-    expect(okValue("123456789012345")).toBe(123456789012345);
-    expect(okValue("-123456789012345.123456")).toBe(-123456789012345.123456);
+  it.each([
+    ["123456789012345", 123456789012345],
+    ["0.0000001234567890123", 0.0000001234567890123],
+    ["-12345678901234.5", -12345678901234.5],
+    ["0.0000001", 0.0000001],
+  ])("accepts %s (at most 15 Significant_Digits)", (text, value) => {
+    expect(okValue(text)).toBe(value);
   });
 
-  it("rejects 16 integer digits at the Token", () => {
-    expectErrorAtToken("1234567890123456");
-    expectErrorAtToken("-1234567890123456");
-  });
-
-  it("rejects 7 fraction digits at the Token", () => {
-    expectErrorAtToken("0.0000001");
-    expectErrorAtToken("-2.1234567");
-  });
+  it.each(["123456789012345.6", "1234567890123456", "1.000000000000000", "-1234567890123456"])(
+    "rejects %s (16 Significant_Digits) at the Token with the exact message",
+    (text) => {
+      const r = expectErrorAtToken(text);
+      expect(r).toBe("number has too many digits (max 15)");
+    },
+  );
 });
 
 describe("parseThreshold negative zero (Req 6.6)", () => {
