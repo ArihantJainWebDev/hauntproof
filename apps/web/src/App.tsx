@@ -17,8 +17,11 @@ import {
 } from "lucide-react";
 import type { IR } from "@hauntproof/engine";
 import { CodeEditor, type CodeEditorHandle } from "./components/CodeEditor";
+import { CoveragePanel } from "./components/CoveragePanel";
 import { DiagnosticsList } from "./components/DiagnosticsList";
 import { FileImporter } from "./components/FileImporter";
+import { AssumptionsPanel } from "./components/AssumptionsPanel";
+import { Drawer } from "./components/Drawer";
 import { FILE_SIZE_CAP, readFileAsText } from "./import/fileGate";
 import { parserService } from "./services/parser";
 
@@ -256,6 +259,7 @@ function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme)
   const [spec, setSpec] = useState("");
   const [importAlert, setImportAlert] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<"twin" | "findings" | "sources">("twin");
+  const [drawer, setDrawer] = useState<"coverage" | "assumptions" | null>(null);
   const [yamlIr, setYamlIr] = useState<IR>(() => parserService.parse(""));
   const yamlEditorRef = useRef<CodeEditorHandle>(null);
 
@@ -274,7 +278,7 @@ function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme)
   };
 
   return <div className="min-h-screen bg-bg text-text">
-    <header className="flex items-center justify-between border-b border-border px-5 py-3 sm:px-8"><div className="flex items-center gap-6"><Brand /><span className="hidden h-5 w-px bg-border sm:block" /><span className="font-mono text-[11px] text-text-2">NEW INVESTIGATION</span></div><div className="flex items-center gap-3"><ThemeToggle setTheme={setTheme} theme={theme} /><a aria-label="Return home" className="button-quiet" href="#/"><X size={16} /> Exit</a></div></header>
+    <header className="flex items-center justify-between border-b border-border px-5 py-3 sm:px-8"><div className="flex items-center gap-6"><Brand /><span className="hidden h-5 w-px bg-border sm:block" /><span className="font-mono text-[11px] text-text-2">NEW INVESTIGATION</span></div><div className="flex items-center gap-3"><button aria-label={coverage.total > 0 ? `Coverage ${coverage.supported} of ${coverage.total}` : "Coverage unavailable"} className="hidden items-center gap-2 border border-border bg-surface px-3 py-2 font-mono text-[10px] text-text-2 transition-colors hover:border-text-3 sm:flex" onClick={() => setDrawer("coverage")} type="button"><span className={`h-1.5 w-1.5 rounded-full ${coverage.unsupported.length ? "bg-warn" : "bg-text-3"}`} /> Coverage {coverage.total > 0 ? `${coverage.supported}/${coverage.total}` : "—"}</button><button aria-label="Open assumptions" className="button-quiet" onClick={() => setDrawer("assumptions")} type="button"><CircleHelp size={16} /></button><ThemeToggle setTheme={setTheme} theme={theme} /><a aria-label="Return home" className="button-quiet" href="#/"><X size={16} /> Exit</a></div></header>
     <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
       <div className="mb-5 flex items-center justify-between"><div><p className="eyebrow">Workspace / unfiled house</p><h1 className="mt-2 font-display text-4xl">Prepare the séance.</h1></div><div className="flex items-center gap-2 lg:hidden"><button className="button-secondary" onClick={() => setMobileTab("twin")} type="button">Twin</button><button className="button-secondary" onClick={() => setMobileTab("findings")} type="button">Findings</button><button className="button-secondary" onClick={() => setMobileTab("sources")} type="button"><Terminal size={15} /> Sources</button></div></div>
       <div className="grid gap-3 lg:grid-cols-[minmax(280px,0.8fr)_minmax(400px,1.2fr)_minmax(280px,0.8fr)]">
@@ -284,6 +288,8 @@ function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme)
       </div>
       <div className="mt-3 border border-border bg-surface px-5 py-4"><div className="flex items-center justify-between"><p className="eyebrow">Timeline</p><span className="font-mono text-[10px] text-text-3">static placeholder / M8b replay</span></div><div className="mt-4 h-2 border border-border bg-bg" /></div>
     </main>
+    {drawer === "coverage" && <Drawer eyebrow="Parser / model coverage" onClose={() => setDrawer(null)} title="What we could read"><CoveragePanel coverage={coverage} onSelectLine={(line) => { setDrawer(null); yamlEditorRef.current?.focusRange(line); }} /></Drawer>}
+    {drawer === "assumptions" && <Drawer eyebrow="Investigation / transparency" onClose={() => setDrawer(null)} title="Assumptions"><AssumptionsPanel /></Drawer>}
   </div>;
 }
 

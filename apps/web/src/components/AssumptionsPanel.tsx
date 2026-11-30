@@ -1,0 +1,5 @@
+import { Info } from "lucide-react";
+
+export function AssumptionsPanel() {
+  return <div><div className="flex gap-3 border border-border bg-bg p-4"><Info className="shrink-0 text-accent" size={17} strokeWidth={1.5} /><p className="text-[12px] leading-5 text-text-2">Assumptions and explored bounds appear after a séance. A result without its bound is only half an explanation.</p></div><div className="mt-6 space-y-4"><div><p className="eyebrow">Ordering</p><p className="mt-2 text-[12px] leading-5 text-text-2"><span className="font-mono text-text">A-ORD</span>: cascades are processed first-in, first-out at the same instant. This is our assumption, not documented by Home Assistant.</p></div><div><p className="eyebrow">Environment model</p><p className="mt-2 font-mono text-[11px] leading-5 text-text-2">report interval · 2,000 ms<br />deadband · 5 lx<br />default light contribution · 350 lx</p></div><div><p className="eyebrow">Explored bound</p><p className="mt-2 font-mono text-[11px] text-text-2">300 sequences · ≤20 commands · seed 42</p></div></div></div>;
+}
