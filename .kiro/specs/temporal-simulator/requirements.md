@@ -4,7 +4,7 @@
 
 The temporal simulator (milestone M2) replays a list of environment commands against the IR produced by `parseAutomations`, on Home Assistant timing semantics. It owns a virtual clock, an entity state store, `state` and `numeric_state` triggers (including `for:`), conditions evaluated once at trigger time, service and `delay` actions, and the modes `single` and `restart`. It produces an append-only `TraceStep[]` with the causal links that milestone M6 will use, stops a runaway cascade at the cascade bound, and halts time at the 24 h horizon.
 
-These requirements are derived from the approved design at `.kiro/specs/temporal-simulator/design.md`, including its Semantics Register (R-01 to R-40, A-ORD, A-ORD-2, A-ORD-3), the Components and Interfaces, the Algorithmic Pseudocode, the Correctness Properties (Property 1 to Property 20) and the Testing Strategy. Supporting sources: `docs/planning/02_FINAL_PRODUCT_REQUIREMENTS.md` (REQ-S1, REQ-S2, MWP-4), `docs/planning/03_FINAL_TECHNICAL_ARCHITECTURE.md` §3.2, `docs/planning/07_TESTING_AND_VALIDATION_PLAN.md` (PB-3 to PB-8), and the steering files `.kiro/steering/ha-semantics.md`, `architecture-and-tech.md` and `testing-and-security.md`.
+These requirements are derived from the approved design at `.kiro/specs/temporal-simulator/design.md`, including its Semantics Register (R-01 to R-41, A-ORD, A-ORD-2, A-ORD-3), the Components and Interfaces, the Algorithmic Pseudocode, the Correctness Properties (Property 1 to Property 20) and the Testing Strategy. Supporting sources: `docs/planning/02_FINAL_PRODUCT_REQUIREMENTS.md` (REQ-S1, REQ-S2, MWP-4), `docs/planning/03_FINAL_TECHNICAL_ARCHITECTURE.md` §3.2, `docs/planning/07_TESTING_AND_VALIDATION_PLAN.md` (PB-3 to PB-8), and the steering files `.kiro/steering/ha-semantics.md`, `architecture-and-tech.md` and `testing-and-security.md`.
 
 ### Semantic status of each behaviour
 
@@ -79,8 +79,9 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 2. THE Simulator SHALL keep virtual time non-decreasing across every event and every `apply` call (PB-4).
 3. WHEN a Trace_Step is appended, THE Simulator SHALL set its `time` no earlier than the `time` of the previous Trace_Step and SHALL set its `index` equal to its position in the trace.
 4. WHEN an `Advance` command would move the clock past the Horizon, THE Simulator SHALL stop the clock at the Horizon, process no event scheduled after the Horizon, and report that the Horizon was reached without treating it as a finding.
-5. WHEN an `Advance` command carries `to_next_timer` and no live timer exists, THE Simulator SHALL leave the clock unchanged and SHALL NOT reset the per-instant event count, following R-30.
+5. WHEN an `Advance` command carries `to_next_timer` and the Event_Queue holds no live scheduled event (timer or sensor report), THE Simulator SHALL leave the clock unchanged and SHALL NOT reset the per-instant event count, following R-30 and assumption R-41.
 6. WHEN a timer is cancelled, THE Simulator SHALL remove its Event_Queue entry so that a cancelled timer never causes the clock to stop at its former time (Property 11).
+7. WHEN an `Advance` command carries `to_next_timer` and the Event_Queue holds a live entry, THE Simulator SHALL move the clock to the time of the earliest live entry of any kind (a Wait timer, a `delay` timer, or a sensor report scheduled through the EnvironmentPort), following assumption R-41.
 
 ### Requirement 3: Order same-instant events by the A-ORD ordering policy
 
@@ -190,7 +191,7 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 
 1. WHILE events are processed at one Virtual_Instant, THE Simulator SHALL count them across all `apply` calls and SHALL reset the count only when the clock advances to a later instant, following R-30.
 2. IF the event that would be number 1,001 at one Virtual_Instant is reached, THEN THE Simulator SHALL refuse to process it, halt, and return a RunawayOutcome, following REQ-S2 and the Cascade_Bound (PB-8). (Source REQ-S2: when a single cascade exceeds 1,000 internal events within one simulated instant the system shall stop the cascade and report a runaway-loop ghost; the Simulator's part is stopping and returning the RunawayOutcome, which the explorer later turns into the ghost.)
-3. WHEN the Simulator returns a RunawayOutcome, THE Simulator SHALL include the instant time, the events processed at that instant, a last step index that is a valid index into the trace, and a non-empty list of involved automation ids that all belong to the IR (Property 7).
+3. WHEN the Simulator returns a RunawayOutcome, THE Simulator SHALL include the instant time, the events processed at that instant, a last step index that is a valid index into the trace, and a list of involved automation ids that names, in first-start order and without duplicates, every automation whose run was started or restarted at that Virtual_Instant since the clock last advanced (counting across `apply` calls), with every id belonging to the IR; the list SHALL be empty exactly when no automation started or restarted at that Virtual_Instant, meaning environment events alone (EnvCommand, sensor reports, the state changes they cause, and timer expiries that start no run) reached the Cascade_Bound (Property 7).
 4. WHEN two or more commands applied at the same Virtual_Instant together exceed the Cascade_Bound while each alone stays below it, THE Simulator SHALL return a RunawayOutcome on the command that reaches the bound, and an `Advance` of zero between them SHALL NOT reset the count while an `Advance` to a later instant SHALL reset it, following R-30.
 5. AFTER the Simulator has halted on a runaway, WHEN a further command is applied, THE Simulator SHALL return a failure value with SimError code `halted` and reason `runaway`.
 
@@ -229,9 +230,9 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 1. THE Simulator SHALL contain no `try`/`catch` and SHALL return every expected failure as a SimError value rather than throwing.
 2. IF a `Motion` or `SetAmbient` command names an area that is not in the layout (or no layout is given), THEN THE Simulator SHALL return a failure value with SimError code `unknown_area` and the area, and SHALL leave the trace unchanged.
 3. IF a `FireOpaque` command names a missing automation or a trigger that is not opaque, THEN THE Simulator SHALL return a failure value with the matching SimError and SHALL leave the trace unchanged.
-4. IF an `Advance` command carries a negative delta, THEN THE Simulator SHALL return a failure value with SimError code `negative_advance` and SHALL leave the trace unchanged.
+4. IF an `Advance` command carries a numeric delta that is negative or not a number (`NaN`), THEN THE Simulator SHALL return a failure value with SimError code `negative_advance` and SHALL leave the trace unchanged.
 5. WHEN a command is invalid, THE Simulator SHALL validate it before emitting any Trace_Step, so a rejected command leaves no half-applied state (Property 17).
-6. IF a queued timer refers to a timer that does not exist, or the run table refuses to start a Run because the automation already has a live Run, THEN THE Simulator SHALL return a failure value with SimError code `internal_invariant` and halt, without throwing or catching.
+6. IF a queued timer refers to a timer that does not exist, a `delay` timer fires whose Run is not live, is not `waiting`, or is waiting on a different `delayTimerId` (an orphaned `delay` timer), or the run table refuses to start a Run because the automation already has a live Run, THEN THE Simulator SHALL return a failure value with SimError code `internal_invariant` and halt, without throwing or catching.
 
 ### Requirement 14: Expose the environment port for M3
 
@@ -380,5 +381,6 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 | R-39a | Verified (HA source); Assumption (propagation) | 7.5 |
 | R-39b | Assumption | 7.6 |
 | R-40 | Verified (HA source); Assumption (grammar) | 6.8 |
+| R-41 | Assumption | 2.5, 2.7 |
 
 Note: Requirement 10 criterion 10.4 covers a runaway produced by the combined cascade of several same-instant commands; criterion 10.5 covers the `halted` failure returned after a runaway.

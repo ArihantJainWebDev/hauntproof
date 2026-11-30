@@ -195,12 +195,12 @@ Rules that apply to every task:
 
   - [x] 7.4 Implement `apply`, validation, `finish`, `dispatch`, `onEnvCommand` and the environment context
     - `apply` returns `{ ok: false, error: { code: "halted", reason } }` after a halt; validates the command before emitting anything (unknown area for `Motion` or `SetAmbient`, `unknown_automation`, `not_an_opaque_trigger`, `negative_advance`); resets `eventsThisApply` and `maxThisApply` but not `instantCount`
-    - `Advance`: emit the `env` step, target `now + deltaMs` or the next live queue time for `to_next_timer` (no live timer leaves the clock unchanged), call `advanceTo`
+    - `Advance`: emit the `env` step, target `now + deltaMs` or, for `to_next_timer`, the time of the next live scheduled event of any kind (timer or sensor report, R-41; no live scheduled event leaves the clock unchanged), call `advanceTo`
     - Other commands: queue an `EnvCommand` at `now` and drain the instant; `finish` builds `QuiescentOutcome` with the half-open step range, `eventsProcessed`, `maxSameInstantEvents` and `horizonReached`
     - `dispatch` handles `EnvCommand`, `SensorReport` (emit `sensor` step, then `commitWrite(entityId, String(value))`), `StateChanged` and `TimerFired`
     - `onEnvCommand` emits the `env` step, calls `environment?.onEnvCommand`, commits the resolved writes in order, and for `FireOpaque` calls `handleFire` for the named opaque trigger with the env step as cause
     - `EnvContext`: `now`, `getState`, `scheduleSensorReport(at, entityId, value)` clamping `at` to `now` and returning a handle, `cancelSensorReport(handle)` removing the queue entry
-    - _Requirements: 2.5, 10.5, 13.1, 13.2, 13.3, 13.4, 13.5, 14.2, 14.3, 14.4, 15.1, 15.2, 15.3, 15.5, 16.1, 16.3_
+    - _Requirements: 2.5, 2.7, 10.5, 13.1, 13.2, 13.3, 13.4, 13.5, 14.2, 14.3, 14.4, 15.1, 15.2, 15.3, 15.5, 16.1, 16.3_
 
   - [x] 7.5 Implement `onStateChanged` with the R-36 step order
     - (1) `environment?.onStateChanged`; (2) copy `waitsOnEntity(entityId)` and cancel each wait whose `waitHolds` fails for the new state; (3) match triggers through the entity index, skipping opaque triggers, updating the armed flag from `matchNumericTrigger` and starting new waits without cancelling any; (4) call `handleFire` for each `fire` match in `ordering.orderMatches` order, one call per matching trigger (R-35)
@@ -223,6 +223,12 @@ Rules that apply to every task:
     - `invalid_duration` for a negative `delay`, a negative `for:`, and `NaN`, `Infinity` and `-Infinity` for each, with the offending automation id and path; `createSimulator` never throws; zero durations are accepted (R-18); with two bad durations, the first in IR order is reported
     - `list()` returns live runs in ascending automation index order, including after a restart (remove then start) of a lower-index automation; it never returns two runs for one automation
     - _Requirements: 1.10, 9.6_
+
+  - [x] 7.9 Halt with `internal_invariant` on an orphaned delay timer
+    - In `onTimerFired` in `sim/simulator.ts`, when a delay timer fires and its run is not live, is not `waiting`, or is waiting on a different `delayTimerId`, return `{ code: "internal_invariant", detail }` so `drainInstant` halts, instead of skipping it
+    - Do not add a test-only export or hook for this path; it is unreachable from the public API
+    - Run `pnpm -F engine test` and `pnpm typecheck`; existing tests must pass unchanged
+    - _Requirements: 13.6_
 
 - [x] 8. Environment port, test helpers and public exports
   - [x] 8.1 Create simulator test helpers in `packages/engine/test/sim/helpers/`
@@ -252,136 +258,137 @@ Rules that apply to every task:
 - [x] 9. Checkpoint: simulator loop wired
   - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 10. Test creation, time, trace shape and errors
-  - [ ] 10.1 Write unit tests for simulator creation in `test/sim/simulator.create.test.ts`
+- [x] 10. Test creation, time, trace shape and errors
+  - [x] 10.1 Write unit tests for simulator creation in `test/sim/simulator.create.test.ts`
     - `duplicate_automation_id` with the offending id; default bounds are 1,000 and 24 h; `initialStates` overrides the R-26 defaults; initialisation adds no trace step; "R-09: an in-range initial value is not armed and does not fire" and "R-09: an unknown initial value arms, so the first in-range value fires" through `initialStates`; "R-32: no reload event exists"
     - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9_
 
-  - [ ] 10.2 Write a static purity test in `test/sim/purity.test.ts`
+  - [x] 10.2 Write a static purity test in `test/sim/purity.test.ts`
     - Read every file under `packages/engine/src/sim/` as text and strip comments (`//` line comments and `/* … */` block comments) before scanning, so text such as "no try/catch" in a comment does not match
     - Match whole words only, using patterns such as `/\bDate\.now\b/`, `/\bMath\.random\b/`, `/\btry\s*\{/`, `/\bcatch\s*\(/`, `/\bwindow\b/`, `/\bdocument\b/`, `/\bfetch\s*\(/` and `/\bXMLHttpRequest\b/`, so words such as "entry" or "retry" do not match
     - Assert no `.sort(` outside `ordering.ts`
     - Include a self-check: the scanner flags a sample string containing `try {` and does not flag `// no try/catch` or `const entry = 1`
     - _Requirements: 3.4, 12.3, 12.4, 13.1_
 
-  - [ ] 10.3 Write property test for non-decreasing time in `test/sim/time.property.test.ts`
+  - [x] 10.3 Write property test for non-decreasing time in `test/sim/time.property.test.ts`
     - **Property 2: non-decreasing time (PB-4)**
     - For generated houses and command lists, `trace[i].time <= trace[i+1].time`, `trace[i].index === i`, and `sim.now` never decreases between `apply` calls; failure message includes the simulator seed
     - **Validates: Requirements 2.2, 2.3**
 
-  - [ ] 10.4 Write property test for writes in `test/sim/writes.property.test.ts`
+  - [x] 10.4 Write property test for writes in `test/sim/writes.property.test.ts`
     - **Property 12: writes are changes**
     - Every `state` step has `effect.old !== effect.new`; a service call setting an entity to its current value adds no step (R-03); failure message includes the simulator seed
     - **Validates: Requirements 11.2, 4.3**
 
-  - [ ] 10.5 Write property and unit tests for trace shape in `test/sim/trace.test.ts`
+  - [x] 10.5 Write property and unit tests for trace shape in `test/sim/trace.test.ts`
     - **Property 16: shape**
     - Every `automation` step has a `cause` with one of the four `runOutcome` values; every run-written `state` step has `cause.causedByStep` pointing to an `automation` step at an earlier or equal index; environment-written `state` steps have no cause; no step exists for starting or cancelling a timer
     - Check on the S2 automation by example and on generated houses as a fast-check property with the simulator seed in the failure message
     - **Validates: Requirements 11.3, 11.4**
     - _Requirements: 11.1, 11.5, 11.7_
 
-  - [ ] 10.6 Write test for cancelled timers in `test/sim/cancellation.test.ts`
+  - [x] 10.6 Write test for cancelled timers in `test/sim/cancellation.test.ts`
     - **Property 11: cancellation never advances the clock**
-    - After a `restart` cancels a delay set for `t + D`, `Advance("to_next_timer")` moves to the next live timer and never to `t + D` unless a live timer exists there; with no live timer the clock stays put
+    - After a `restart` cancels a delay set for `t + D`, `Advance("to_next_timer")` moves to the next live scheduled event and never to `t + D` unless a live scheduled event exists there; with no live scheduled event the clock stays put
+    - Include a case where a pending sensor report is the next live entry, named "R-41: …"
     - **Validates: Requirements 2.6**
-    - _Requirements: 2.5_
+    - _Requirements: 2.5, 2.7_
 
-  - [ ] 10.7 Write tests for errors as values in `test/sim/errors.test.ts`
+  - [x] 10.7 Write tests for errors as values in `test/sim/errors.test.ts`
     - **Property 17: error as value**
     - Unknown area for `Motion`, `SetAmbient` with an unknown area, `FireOpaque` on a missing automation, `FireOpaque` on a non-opaque trigger and a negative `Advance` each return `ok: false` with the matching code and leave the trace length and snapshot unchanged; the simulator accepts a valid command afterwards
     - No test-only hook or extra export is added to production code to reach Requirement 13.6
     - The timer registry's `take` in `sim/timers.ts` is part of that module's designed exports and returns `undefined` for an unknown id. Unit-test it directly in this file and name the test "R-13.6: take returns undefined for an unregistered timer id"
-    - The `internal_invariant` paths themselves live only inside the `createSimulator` closure: `onTimerFired` for an unknown timer id, and `handleFire` when `runs.start` returns `undefined`. Write a short comment in `test/sim/errors.test.ts` stating that both paths of Requirement 13.6 are unreachable from the public API and are intentionally untested. Requirement 13.6 is recorded here as intentionally untested end to end
+    - The `internal_invariant` paths themselves live only inside the `createSimulator` closure: `onTimerFired` for an unknown timer id, `onTimerFired` for an orphaned delay timer (task 7.9), and `handleFire` when `runs.start` returns `undefined`. Write a short comment in `test/sim/errors.test.ts` stating that all three paths of Requirement 13.6 are unreachable from the public API and are intentionally untested. Requirement 13.6 is recorded here as intentionally untested end to end
     - **Validates: Requirements 13.2, 13.3, 13.4, 13.5**
 
-  - [ ] 10.8 Write test for the horizon in `test/sim/horizon.test.ts`
+  - [x] 10.8 Write test for the horizon in `test/sim/horizon.test.ts`
     - **Property 18: horizon**
     - `Advance` beyond 24 h leaves `now === horizonMs`, reports `horizonReached: true`, processes no event scheduled after the horizon, and returns `quiescent` (not a finding)
     - **Validates: Requirements 2.4**
 
-- [ ] 11. Test actions and modes at the simulator level
-  - [ ] 11.1 Write unit tests for actions in `test/sim/actions.test.ts`
+- [x] 11. Test actions and modes at the simulator level
+  - [x] 11.1 Write unit tests for actions in `test/sim/actions.test.ts`
     - "R-28: …" each service mapping, including `toggle` both ways; "R-03: a write of the current value adds no step"; unsupported service records a warning and changes nothing; "R-25: an opaque action is skipped with a warning and the run continues"; "R-18: delay 0 continues in FIFO order, not inline"; "R-29: a write to an unseen entity creates it with old null"; "A-ORD-2: a run applies all actions up to its first delay before any other event is processed" (also named R-21)
     - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7_
 
-  - [ ] 11.2 Write unit tests for modes in `test/sim/modes.test.ts`
+  - [x] 11.2 Write unit tests for modes in `test/sim/modes.test.ts`
     - "R-14: …" failing conditions under `single` and `restart`; "R-15: …" re-trigger under `single` ignored with no state change; "R-16: restart removes the pending delay timer from snapshot().pendingTimers"; "R-17: a stopped run executes no further action"; "R-19: …" `queued` and `parallel` behave as `single`; "R-35: one event matching two triggers of a single automation with no delay runs it twice"
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.7, 9.8_
 
-  - [ ] 11.3 Write property test for `single` mode in `test/sim/modes.property.test.ts`
+  - [x] 11.3 Write property test for `single` mode in `test/sim/modes.property.test.ts`
     - **Property 3: `single` mode (PB-5)**
     - For every command prefix of a generated house, `snapshot().activeRuns` has at most one run per automation; for `single` automations, `started` occurs only with no active run and `ignored_already_running` only with one; failure message includes the simulator seed
     - **Validates: Requirements 9.2, 9.6**
 
-  - [ ] 11.4 Add property test for `restart` cancellation to `test/sim/modes.property.test.ts`
+  - [x] 11.4 Add property test for `restart` cancellation to `test/sim/modes.property.test.ts`
     - **Property 4: `restart` cancels the old run (PB-6)**
     - When an automation step has `runOutcome: "restarted"` at time `t`, no `state` step caused by the old run's automation step has time `> t`, and the old run's delay timer is absent from `snapshot().pendingTimers` right after the restart; failure message includes the simulator seed
     - **Validates: Requirements 9.3, 9.4**
 
-  - [ ] 11.5 Add property test for condition-before-mode to `test/sim/modes.property.test.ts`
+  - [x] 11.5 Add property test for condition-before-mode to `test/sim/modes.property.test.ts`
     - **Property 14: condition before mode**
     - A `restart` automation whose condition fails at re-trigger leaves the previous run's delay timer in place and records `skipped_conditions_failed`; failure message includes the simulator seed
     - **Validates: Requirements 9.1, 9.5**
 
-- [ ] 12. Test waits, numeric triggers, conditions and opaque nodes at the simulator level
-  - [ ] 12.1 Write unit tests for waits in `test/sim/simulator.waits.test.ts`
+- [x] 12. Test waits, numeric triggers, conditions and opaque nodes at the simulator level
+  - [x] 12.1 Write unit tests for waits in `test/sim/simulator.waits.test.ts`
     - The R-34 cases end to end through the stub port from task 8.1, with numeric state strings (for example `"1"` for on, `"2"` for off, `"3"` for unavailable or dim)
     - "R-05: leaving and returning restarts the for timer"; "R-07: a change of one entity leaves waits on another entity alone"; "R-36: a new wait is not checked against the event that started it"; "R-37: a for expiry and a cancelling change at the same instant: the trigger fires"; "R-13: conditions of a for trigger are evaluated at expiry"
     - _Requirements: 3.7, 5.2, 5.4, 5.5, 5.6, 5.7, 5.8, 7.2, 11.6_
 
-  - [ ] 12.2 Write property test for from-only waits in `test/sim/waits.property.test.ts`
+  - [x] 12.2 Write property test for from-only waits in `test/sim/waits.property.test.ts`
     - **Property 20: from-only `for:` wait (R-34, R-04)**
     - Over random state timelines for from-only `for:` triggers, compare fire times with a brute-force reference that checks each wait's window directly; include the three listed cases (`from: on` with off → unavailable, `from: on` returning, `from: [on, dim]` giving two `started` steps at t5 and t7); failure message includes the simulator seed
     - **Validates: Requirements 5.4, 5.8**
 
-  - [ ] 12.3 Write unit tests for numeric triggers in `test/sim/simulator.numeric.test.ts`
+  - [x] 12.3 Write unit tests for numeric triggers in `test/sim/simulator.numeric.test.ts`
     - The R-09 and R-11 cases end to end where the simulator can produce the values: initial values through `initialStates` (including `"abc"`), later values through the stub port; `String(NaN)` is `"NaN"` and matches
     - Mid-run `"abc"`, `unknown` and `unavailable` stay covered at the pure layer in task 4.5
     - _Requirements: 1.8, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6_
 
-  - [ ] 12.4 Write property test for crossing in `test/sim/numeric.property.test.ts`
+  - [x] 12.4 Write property test for crossing in `test/sim/numeric.property.test.ts`
     - **Property 5: crossing only (PB-7)**
-    - Simulator layer: with the stub port turning `SetAmbient` and scripted values into sensor reports, between two consecutive firings of a `numeric_state` trigger without `for` some written value classifies as `no_match`; `error` values do not count; with `for`, a fire at `T` implies every value in `[T - for, T]` matches and the value at `T - for` matched while armed
+    - Simulator layer: with the stub port turning `SetAmbient` and scripted values into sensor reports, between two consecutive firings of a `numeric_state` trigger without `for` some written value classifies as `no_match`; `error` values do not count; with `for`, a fire at `T` implies the value written at `T - for` (the write that started the wait) matched while the entity was armed, and every value written in the half-open window `[T - for, T)` after that start write matches; a write at exactly `T` is not constrained (R-37), and with `for: 0` only the start write is checked
     - Pure layer: random value sequences through `matchNumericTrigger` and `waitHolds`, including threshold-equal values, `unknown`, `unavailable`, `"abc"` and `"nan"`
     - Failure message includes the simulator seed
     - **Validates: Requirements 6.1, 6.2, 6.3, 6.5**
 
-  - [ ] 12.5 Write test for conditions once in `test/sim/conditionsOnce.test.ts`
+  - [x] 12.5 Write test for conditions once in `test/sim/conditionsOnce.test.ts`
     - **Property 13: conditions once**
     - After a fire, change a condition entity during the run's `delay`; the run's `conditions[]` is unchanged and no second condition record appears for that run
     - **Validates: Requirements 7.1**
 
-  - [ ] 12.6 Write unit tests for opaque triggers and conditions in `test/sim/opaque.test.ts`
+  - [x] 12.6 Write unit tests for opaque triggers and conditions in `test/sim/opaque.test.ts`
     - "R-23: an opaque trigger fires only through FireOpaque"; an opaque trigger is never matched by state or numeric changes; the `automation` step's event is the `EnvCommand` and `causedByStep` points to the env step
     - "R-24: an opaque condition result appears in conditions[] as opaque condition (seeded choice)"
     - _Requirements: 7.7, 7.8, 15.3, 16.1, 16.2, 16.3_
 
-  - [ ] 12.7 Write property test for opaque determinism in `test/sim/opaque.property.test.ts`
+  - [x] 12.7 Write property test for opaque determinism in `test/sim/opaque.property.test.ts`
     - **Property 15: opaque determinism**
     - The same seed gives the same choice at the same key and occurrence; removing a command that does not reach a given opaque key does not change that key's choices; failure message includes the simulator seed
     - **Validates: Requirements 12.5**
 
-- [ ] 13. Test the cascade bound and ordering-policy robustness
-  - [ ] 13.1 Write unit and property tests for the cascade bound in `test/sim/cascade.test.ts` and `test/sim/cascade.property.test.ts`
+- [x] 13. Test the cascade bound and ordering-policy robustness
+  - [x] 13.1 Write unit and property tests for the cascade bound in `test/sim/cascade.test.ts` and `test/sim/cascade.property.test.ts`
     - **Property 6: cascade bound (PB-8, R-30)**
     - Unit: the planted zero-delay loop (A: light on turns switch on, B: switch on turns light off, and so on) returns `runaway` when the 1,001st event would be processed, then `apply` returns `{ code: "halted", reason: "runaway" }`
-    - Unit: "R-30: commands at the same instant share one count" with a small `cascadeBound` set through `bounds`; first assert each command's own event count, then show that together they reach `runaway`; variants with `Advance(0)` and `Advance("to_next_timer")` with no live timer still give `runaway`; an `Advance` to a later instant resets the count
+    - Unit: "R-30: commands at the same instant share one count" with a small `cascadeBound` set through `bounds`; first assert each command's own event count, then show that together they reach `runaway`; variants with `Advance(0)` and `Advance("to_next_timer")` with no live scheduled event still give `runaway`; an `Advance` to a later instant resets the count
     - Property: over random pairs of automations that write each other's triggers, events per instant never exceed `cascadeBound` unless a `runaway` was returned, and `maxSameInstantEvents <= cascadeBound`; failure message includes the simulator seed
     - **Validates: Requirements 10.1, 10.2, 10.4**
     - _Requirements: 10.5_
 
-  - [ ] 13.2 Write property test for runaway report content in `test/sim/runaway.property.test.ts`
+  - [x] 13.2 Write property test for runaway report content in `test/sim/runaway.property.test.ts`
     - **Property 7: runaway report content (REQ-S2)**
-    - For each `runaway` outcome from the same generator as task 13.1, `lastStepIndex < trace.length`, `involvedAutomationIds` is non-empty and every id belongs to the IR; failure message includes the simulator seed
+    - For each `runaway` outcome from the same generator as task 13.1, `lastStepIndex < trace.length`, `involvedAutomationIds` equals the automations with a `started` or `restarted` automation step at the runaway instant, in first-start order, without duplicates, every id belongs to the IR, and it is empty only when no such step exists; include a fixed regression example from the Property 7 counterexample (cascadeBound 1, one `ManualToggle`) expecting an empty list; failure message includes the simulator seed
     - **Validates: Requirements 10.3**
 
-  - [ ] 13.3 Write property test for ordering-policy robustness in `test/sim/ordering.property.test.ts`
+  - [x] 13.3 Write property test for ordering-policy robustness in `test/sim/ordering.property.test.ts`
     - **Property 19: ordering-policy robustness**
     - Inject a test-only LIFO policy; for valid generated inputs `simulate` returns no `SimError`, time is non-decreasing, and the same inputs with the same policy give an identical trace; the test asserts nothing about outcomes matching `AOrdFifo`; failure message includes the simulator seed
     - **Validates: Requirements 3.6**
 
-- [ ] 14. Checkpoint: simulator semantics and properties
+- [x] 14. Checkpoint: simulator semantics and properties
   - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 15. Semantics fixtures S2 and S3 (Hauntproof results only)
@@ -463,7 +470,7 @@ Rules that apply to every task:
     { "id": 13, "tasks": ["7.6"] },
     { "id": 14, "tasks": ["7.7"] },
     { "id": 15, "tasks": ["7.8", "8.1", "8.3"] },
-    { "id": 16, "tasks": ["8.2", "8.4"] },
+    { "id": 16, "tasks": ["7.9", "8.2", "8.4"] },
     { "id": 17, "tasks": ["9"] },
     { "id": 18, "tasks": ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "10.7", "10.8", "11.1", "11.2", "11.3", "12.1", "12.2", "12.3", "12.4", "12.5", "12.6", "12.7", "13.1", "13.3"] },
     { "id": 19, "tasks": ["11.4", "13.2"] },
