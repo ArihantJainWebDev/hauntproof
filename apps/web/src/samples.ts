@@ -1,3 +1,5 @@
+import type { Area, Layout } from "@hauntproof/engine";
+
 export interface SampleFixture {
   id: string;
   name: string;
@@ -24,4 +26,35 @@ export const samples: SampleFixture[] = Object.entries(yamlFiles).flatMap(([path
 
 export function sampleById(id: string | null) {
   return samples.find((sample) => sample.id === id);
+}
+
+const isStringArray = (value: unknown): value is string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
+
+function isArea(value: unknown): value is Area {
+  if (typeof value !== "object" || value === null) return false;
+  const area = value as Record<string, unknown>;
+  return typeof area.id === "string"
+    && typeof area.name === "string"
+    && Array.isArray(area.lights)
+    && area.lights.every((light) => typeof light === "object" && light !== null
+      && typeof (light as Record<string, unknown>).entityId === "string"
+      && typeof (light as Record<string, unknown>).contributionLux === "number")
+    && isStringArray(area.luxSensors)
+    && isStringArray(area.motionSensors)
+    && isStringArray(area.doors);
+}
+
+/** Reads layout.json text into a Layout, or null when it is absent or not a valid layout. */
+export function parseLayout(text: string | null | undefined): Layout | null {
+  if (!text) return null;
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    // JSON.parse throws for malformed input, an expected failure: treat as no layout.
+    return null;
+  }
+  if (typeof value !== "object" || value === null) return null;
+  const areas = (value as Record<string, unknown>).areas;
+  return Array.isArray(areas) && areas.every(isArea) ? { areas } : null;
 }

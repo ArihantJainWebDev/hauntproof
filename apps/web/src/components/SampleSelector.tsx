@@ -8,5 +8,14 @@ interface SampleSelectorProps {
 }
 
 export function SampleSelector({ samples, value, onChange }: SampleSelectorProps) {
-  return <label className="relative flex items-center gap-2"><span className="sr-only">Sample house</span><select aria-label="Sample house" className="h-8 appearance-none border border-border bg-surface px-3 pr-8 font-mono text-[10px] text-text outline-none focus:border-accent" onChange={(event) => onChange(event.target.value)} value={value ?? ""}><option value="">Untitled house</option>{samples.map((sample) => <option key={sample.id} value={sample.id}>{sample.name}</option>)}</select><ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2 text-text-3" size={13} /></label>;
+  return (
+    <label className="relative flex min-w-0 items-center">
+      <span className="sr-only">House</span>
+      <select className="h-8 min-w-0 cursor-pointer appearance-none truncate rounded-control border border-border bg-surface pl-3 pr-8 text-[13px] text-text outline-none transition-colors duration-[120ms] hover:border-text-3" onChange={(event) => onChange(event.target.value)} value={value ?? ""}>
+        <option value="">Untitled house</option>
+        {samples.map((sample) => <option key={sample.id} value={sample.id}>{sample.name}</option>)}
+      </select>
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 text-text-3" size={14} strokeWidth={1.5} />
+    </label>
+  );
 }

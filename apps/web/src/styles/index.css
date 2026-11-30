@@ -12,6 +12,7 @@
   --color-text-2: var(--text-2);
   --color-text-3: var(--text-3);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-ghost: var(--ghost);
   --color-warn: var(--warn);
   --color-ok: var(--ok);
@@ -20,8 +21,10 @@
   --color-time: var(--time);
   --radius-control: 6px;
   --radius-panel: 10px;
+  --shadow-popover: var(--popover-shadow);
 }
 
+/* Tokens from docs/planning/05 §2.1. --on-accent and the single popover shadow are the only additions. */
 :root[data-theme="seance"] {
   color-scheme: dark;
   --bg: #0b0d10;
@@ -32,12 +35,14 @@
   --text-2: #9aa3ae;
   --text-3: #6b7480;
   --accent: #5eead4;
+  --on-accent: #042f2a;
   --ghost: #f87171;
   --warn: #fbbf24;
   --ok: #4ade80;
   --env-lux: #fde68a;
   --auto: #a78bfa;
   --time: #60a5fa;
+  --popover-shadow: 0 24px 64px -32px rgb(0 0 0 / 0.75);
 }
 
 :root[data-theme="daylight"] {
@@ -50,23 +55,23 @@
   --text-2: #4f5661;
   --text-3: #7a808a;
   --accent: #0f766e;
+  --on-accent: #ffffff;
   --ghost: #b91c1c;
   --warn: #b45309;
   --ok: #15803d;
   --env-lux: #a16207;
   --auto: #6d28d9;
   --time: #1d4ed8;
+  --popover-shadow: 0 24px 64px -32px rgb(23 25 28 / 0.3);
 }
 
 @layer base {
-  * {
-    box-sizing: border-box;
-  }
-
   html {
     min-width: 320px;
     background: var(--bg);
-    transition: background-color 120ms ease-out;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   body {
@@ -76,150 +81,170 @@
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 20px;
     transition: background-color 120ms ease-out, color 120ms ease-out;
   }
 
   button,
-  a,
   input,
   textarea,
   select {
     font: inherit;
+    color: inherit;
   }
 
-  button,
-  a {
+  a,
+  button {
     -webkit-tap-highlight-color: transparent;
   }
 
-  button:focus-visible,
-  a:focus-visible,
-  input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible {
+  :focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--accent) 24%, transparent);
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
     color: var(--text);
   }
 }
 
 @layer components {
+  /* Small caps-style label. Used sparingly for section and field labels. */
   .eyebrow {
     color: var(--text-3);
-    font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 500;
-    letter-spacing: 0.16em;
-    line-height: 1.4;
+    letter-spacing: 0.06em;
+    line-height: 16px;
     text-transform: uppercase;
   }
 
-  .hairline {
-    border-color: var(--border);
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
   }
 
-  .panel-line {
-    background-color: var(--border);
-  }
-
-  .grain {
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");
-    opacity: 0.42;
-    pointer-events: none;
-  }
-
-  .button-primary,
-  .button-secondary,
-  .button-quiet {
+  /* Buttons: default, hover, active, focus-visible (base layer) and disabled. */
+  .btn {
     align-items: center;
     border: 1px solid transparent;
     border-radius: 6px;
     cursor: pointer;
     display: inline-flex;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 500;
     gap: 8px;
+    height: 40px;
     justify-content: center;
-    min-height: 42px;
+    line-height: 1;
     padding: 0 16px;
-    transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out;
+    user-select: none;
+    white-space: nowrap;
   }
 
-  .button-primary {
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .btn-sm {
+    font-size: 13px;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+  }
+
+  .btn-lg {
+    font-size: 15px;
+    height: 48px;
+    padding: 0 20px;
+  }
+
+  .btn-icon {
+    padding: 0;
+    width: 32px;
+  }
+
+  .btn-primary {
     background: var(--accent);
-    color: #071514;
+    border-color: var(--accent);
+    color: var(--on-accent);
     font-weight: 600;
   }
 
-  .button-primary:hover {
-    background: color-mix(in srgb, var(--accent) 82%, white);
-    transform: translateY(-1px);
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 84%, var(--text));
+    border-color: color-mix(in srgb, var(--accent) 84%, var(--text));
   }
 
-  .button-secondary {
-    background: var(--surface-2);
+  .btn-primary:active:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 80%, var(--bg));
+  }
+
+  .btn-secondary {
+    background: var(--surface);
     border-color: var(--border);
     color: var(--text);
   }
 
-  .button-secondary:hover,
-  .button-quiet:hover {
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--surface-2);
     border-color: var(--text-3);
-    background: var(--surface);
   }
 
-  .button-quiet {
+  .btn-secondary:active:not(:disabled) {
+    background: var(--bg);
+  }
+
+  .btn-ghost {
     background: transparent;
-    border-color: transparent;
     color: var(--text-2);
-    padding-inline: 10px;
   }
 
-  .button-quiet:hover {
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-2);
     color: var(--text);
   }
 
-  .corner-mark {
-    border-color: var(--text-3);
-    height: 12px;
-    position: absolute;
-    width: 12px;
+  .btn-ghost:active:not(:disabled) {
+    background: var(--border);
   }
 
-  .corner-mark.tl { border-left: 1px solid; border-top: 1px solid; left: 0; top: 0; }
-  .corner-mark.tr { border-right: 1px solid; border-top: 1px solid; right: 0; top: 0; }
-  .corner-mark.bl { border-bottom: 1px solid; border-left: 1px solid; bottom: 0; left: 0; }
-  .corner-mark.br { border-bottom: 1px solid; border-right: 1px solid; bottom: 0; right: 0; }
-
-  .scan-line {
-    animation: scan 4.8s ease-out infinite;
-    background: var(--accent);
-    height: 1px;
-    left: 0;
-    opacity: 0.32;
-    position: absolute;
-    right: 0;
-    top: 0;
+  /* Status chips are the only pill shape (05 §2.3). */
+  .chip {
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--text-2);
+    display: inline-flex;
+    font-size: 12px;
+    gap: 6px;
+    height: 24px;
+    line-height: 1;
+    padding: 0 10px;
+    white-space: nowrap;
   }
 
-  @keyframes scan {
-    0%, 100% { transform: translateY(0); opacity: 0; }
-    10% { opacity: 0.32; }
-    88% { opacity: 0.18; }
-    95% { transform: translateY(100%); opacity: 0; }
+  /* SVG diagrams: connectors fade, never loop. */
+  .wire {
+    transition: opacity 140ms ease-out, stroke-width 140ms ease-out;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }
