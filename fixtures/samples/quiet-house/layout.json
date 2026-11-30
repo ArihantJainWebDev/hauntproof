@@ -1,0 +1,44 @@
+{
+  "areas": [
+    {
+      "id": "living_room",
+      "name": "Living room",
+      "lights": [{ "entityId": "light.living_room", "contributionLux": 350 }],
+      "luxSensors": ["sensor.living_room_lux"],
+      "motionSensors": ["binary_sensor.living_room_motion"],
+      "doors": []
+    },
+    {
+      "id": "hallway",
+      "name": "Hallway",
+      "lights": [{ "entityId": "light.hallway", "contributionLux": 300 }],
+      "luxSensors": [],
+      "motionSensors": ["binary_sensor.hallway_motion"],
+      "doors": []
+    },
+    {
+      "id": "bedroom",
+      "name": "Bedroom",
+      "lights": [{ "entityId": "light.bedroom", "contributionLux": 200 }],
+      "luxSensors": [],
+      "motionSensors": ["binary_sensor.bedroom_motion"],
+      "doors": []
+    },
+    {
+      "id": "kitchen",
+      "name": "Kitchen",
+      "lights": [{ "entityId": "light.kitchen", "contributionLux": 300 }],
+      "luxSensors": [],
+      "motionSensors": ["binary_sensor.kitchen_motion"],
+      "doors": []
+    },
+    {
+      "id": "front_porch",
+      "name": "Front porch",
+      "lights": [{ "entityId": "light.porch", "contributionLux": 150 }],
+      "luxSensors": [],
+      "motionSensors": [],
+      "doors": ["binary_sensor.front_door"]
+    }
+  ]
+}

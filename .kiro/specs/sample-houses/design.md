@@ -19,6 +19,7 @@ Files this design fully specifies:
 | `fixtures/samples/README.md` | assumptions (every chosen number, Req 14) | — |
 | `packages/engine/test/parse/hollowHouse.test.ts` | enabled checks | edit |
 | `packages/engine/test/fixtures/*.test.ts` | new fixture tests | new |
+| `packages/engine/test/fixtures/smoke.sim.test.ts` | scripted simulator smoke test (Req 15) | new |
 
 The current placeholder in `fixtures/samples/hollow-house/` (3 automations, a `house.ears` that does not parse with M5) is replaced completely.
 
@@ -26,7 +27,7 @@ The current placeholder in `fixtures/samples/hollow-house/` (3 automations, a `h
 
 The workflow asks whether correctness properties (property-based tests) apply. **They do not for this feature.** This feature produces fixture files (data) and a set of assertions that each check a fixed, hand-authored artifact against the engine's public functions. There is no pure function under test with a "for all inputs X, property P(X) holds" shape: the inputs are two specific files, not a generated space. The engine functions these tests call (`parseAutomations`, `parseHouseSpec`, `collectKnownEntities`) already have their own property suites in `packages/engine/test/parse/` and `packages/engine/test/spec/`. Re-generating automations here would test the parser, not the fixtures. The Testing Strategy below therefore specifies **example-based fixture tests only**, and the Correctness Properties section is intentionally omitted. The `prework` tool was not run, for the same reason.
 
-The expected ghosts are **not** verified here. The explorer (M4) and environment model (M3) do not exist yet (dependency D-1). Every ghost claim in this document and in `expected.json` is a hand-derived **expectation** labelled as such, to be checked later by P0-13.
+The expected ghosts are **not** verified here. The explorer (M4) does not exist yet (dependency D-1). Every ghost claim in this document and in `expected.json` is a hand-derived **expectation** labelled as such, to be checked later by P0-13. The environment model (M3) now exists, so one scripted simulator smoke test (Testing Strategy test 8, Req 15) runs both houses on fixed commands with seed 42. It shows that the fixtures contain the two ghost mechanisms, reports Hauntproof output only, and leaves every `expected.json` status at `expected, not yet verified`.
 
 ## Architecture
 
@@ -509,7 +510,7 @@ All of these entities also have no Stability sentence, so the built-in oscillati
 
 ## Hollow House ghosts (expectations — reasoning, not verified results)
 
-> The explorer (M4) and environment model (M3) do not exist yet (D-1). Everything in this section is a hand derivation from the semantics in `03` §3.2–§3.3, the environment defaults (contribution 350 lx, report 2 s, deadband 5 lx, ambient dark 5 / dusk 80 / day 600) and the explorer commands and budget in `03` §3.4. These are **expectations labelled "expected, not yet verified"**, not outcomes. P0-13 checks them once M3/M4 exist.
+> The explorer (M4) does not exist yet (D-1); the environment model (M3) is used only by the scripted smoke test (Testing Strategy test 8). Everything in this section is a hand derivation from the semantics in `03` §3.2–§3.3, the environment defaults (contribution 350 lx, report 2 s, deadband 5 lx, ambient dark 5 / dusk 80 / day 600) and the explorer commands and budget in `03` §3.4. These are **expectations labelled "expected, not yet verified"**, not outcomes. P0-13 checks them once M3/M4 exist.
 
 ### Lux_Loop_Ghost (poltergeist, Stability sentence)
 
@@ -622,7 +623,7 @@ Valid JSON, `schemaVersion` 1, top-level `status` = `expected, not yet verified`
         "The Invariant sentence relies on the updated rule (D-5): a Counted_Bad_Interval needs an Entry_Step with a cause, so a light.hallway off state entered by ManualToggle or present as an initial state is not a violation.",
         "bright-light-off cannot fire while ambient is at most 600 lx: day ambient 600 plus the light.living_room contribution 350 is 950, below the 1000 lx off threshold. The 50 lx margin is a chosen number, not a measurement.",
         "dark-motion-light has no numeric_state trigger on lux, so a fall in lux cannot start it and no lux loop forms.",
-        "These are hand-derived expectations under D-1 (M3 and M4 not built yet); whether they hold is checked later by P0-13."
+        "These are hand-derived expectations under D-1 (explorer M4 not built yet); whether they hold is checked later by P0-13."
       ]
     }
   }
@@ -725,7 +726,7 @@ These are static fixtures, so "errors" are authoring mistakes caught by the fixt
 
 ## Testing Strategy
 
-Example-based fixture tests only (no property-based tests — see Overview). No test runs the explorer or asserts a ghost is found or absent (Req 13.9). All test files import only from the public `@hauntproof/engine` entry point (or the engine `src/index.ts`) and resolve fixture paths from the test file's own location (Req 13.10). `vitest.config.ts` already includes `test/**/*.test.ts`, so the new `test/fixtures/` directory is picked up with no config change.
+Example-based fixture tests only (no property-based tests — see Overview). No test runs the explorer or asserts that the explorer finds or does not find a ghost (Req 13.9). Test 8 is the one scripted simulator run (Req 15): fixed commands, fixed seed, Hauntproof output only. All test files import only from the public `@hauntproof/engine` entry point (or the engine `src/index.ts`) and resolve fixture paths from the test file's own location (Req 13.10). `vitest.config.ts` already includes `test/**/*.test.ts`, so the new `test/fixtures/` directory is picked up with no config change.
 
 ### 1. `packages/engine/test/parse/hollowHouse.test.ts` (enable the two skipped checks, Req 13.1)
 
@@ -777,6 +778,46 @@ Load `expected.json`, both `house.ears`, both `automations.yaml`, and `SOURCES.m
 - In each house's `layout.json`, the `living_room` area has exactly one light, with `entityId` `light.living_room` and `contributionLux` 350 (Req 8.7, 13.15).
 - In the Quiet House IR, the `bright-light-off` automation has a `numeric_state` trigger on `sensor.living_room_lux` whose `above` is greater than `600 + Σ contributionLux` of the Quiet `living_room` lights (Req 8.8, 13.15). The 600 is the day ambient of Env_Defaults, written in the test as a named constant with a comment that it comes from `03` §3.3.
 
+### 8. `packages/engine/test/fixtures/smoke.sim.test.ts` (new, scripted simulator smoke test, Req 15)
+
+**What it is.** A scripted simulation with fixed commands and seed 42, following the pattern of `packages/engine/test/env/counterfactual.test.ts`. It is not an explorer search, it does not read or change `expected.json`, and its results are Hauntproof output, not a claim about Home Assistant (Req 15.1, 15.13, 15.14). It imports only from the engine's public entry point: `parseAutomations`, `collectKnownEntities`, `parseHouseSpec`, `createEnvironmentModel`, `DEFAULT_ASSUMPTIONS`, `simulate`, `runMonitors` and types (Req 15.2). Internal helpers such as `spec/timeline.ts isAutomationFlip` are not public, so the test counts flips itself (below).
+
+**Setup per house.** Load the house with the shared loader (task 2.1). `monitors = parseHouseSpec(houseEars, collectKnownEntities(ir, layout)).monitors`. `created = createEnvironmentModel(layout, { ...DEFAULT_ASSUMPTIONS, environmentEnabled: true })`; if `!created.ok`, fail with `JSON.stringify(created.error)` (Req 15.3). Run `simulate(ir, commands, { seed: 42, layout, initialStates: { ...SMOKE_INITIAL_STATES }, environment: created.model })`.
+
+**Initial states (Req 15.4).** The fixtures encode no initial states (D-6), so the test supplies them as one constant `SMOKE_INITIAL_STATES`:
+
+| Entity | State | Why |
+|---|---|---|
+| `light.living_room`, `light.hallway` | `off` | Lights start off (R-26 default, written explicitly) |
+| `binary_sensor.living_room_motion`, `binary_sensor.hallway_motion` | `off` | No motion before the first command |
+| `person.alex`, `person.sam` | `home` | People home; the Response trigger "both not_home" is false and no command makes it true, so the Response monitor stays silent and does not mask the result |
+| `lock.front_door` | `unlocked` | R-26 default, written explicitly |
+| `sensor.living_room_lux` | `5` | Dark ambient (5 lx), the value the M3 counterfactual helper (`COUNTERFACTUAL_INITIAL_STATES`) uses with a dark start |
+
+Every other entity takes the simulator default (D-3). The same object is passed to `runMonitors`.
+
+**Flip counting.** An Automation_Flip of entity `E` is a trace step with a `cause`, an `effect` on `E`, and `effect.old !== effect.new`. The test logs, for every run, each flip as `time:newState` for `light.living_room` and `light.hallway`, and every violation's sentence and `stepIndex` (Req 15.12).
+
+**Sequences.**
+
+- Lux_Sequence: `[{ kind: "SetAmbient", area: "living_room", level: "dark" }, { kind: "Motion", area: "living_room", on: true }, { kind: "Advance", deltaMs: 60_000 }]`.
+- Hallway_Sequence: `[{ kind: "Motion", area: "hallway", on: true }, { kind: "Advance", deltaMs: 3_000 }, { kind: "Motion", area: "hallway", on: false }, { kind: "Advance", deltaMs: 4_000 }, { kind: "Motion", area: "hallway", on: true }, { kind: "Advance", deltaMs: 120_000 }]`.
+
+`runMonitors(monitors, result.trace, { ...SMOKE_INITIAL_STATES }, undefined, finalTime)`, where `finalTime` is the simulated time at the end of the commands (60 000 ms for the Lux_Sequence, 127 000 ms for the Hallway_Sequence; read from the last trace step or `result.last`, whichever the result exposes). The default options keep the built-in oscillation monitor enabled.
+
+**Expected outcomes and reasoning (hand-derived, Env_Defaults: contribution 350 lx, report interval 2 s, deadband 5 lx, dark 5 lx).**
+
+| # | House, sequence | Expected | Reasoning |
+|---|---|---|---|
+| a | Hollow, Lux_Sequence | More than 4 Automation_Flips of `light.living_room`; at least one violation whose sentence names `light.living_room` (Req 15.5, 15.6) | `Motion(living_room, on)` fires `dark-motion-light` (lux 5 < 50, motion on): light on. After the 2 s report, lux = 5 + 350 = 355 > 300: `bright-light-off` turns it off. The next report gives 5 < 50: the `numeric_state` trigger of `dark-motion-light` fires again with motion still on: light on, and so on. Roughly one flip per report interval, far more than 4 in 60 s. The built-in oscillation monitor skips `light.living_room` because it has a Stability sentence, so the violation expected is the Stability sentence (more than 10 flips in 1 minute) |
+| b | Hollow, Hallway_Sequence | A step with a `cause` sets `light.hallway` to `off` while `binary_sensor.hallway_motion` is `on`; `runMonitors` reports the Invariant (WHILE) sentence (Req 15.8, 15.9) | t = 0: motion on starts `hallway-motion-light` (`single`): light on, 1 min delay. t = 3 s motion off; t = 7 s motion on: the automation is still running, so `single` ignores the trigger. At about t = 60 s the pending `light.turn_off` runs while motion has been on since 7 s. The light stays off until t = 127 s, 67 s, well over the 5 s tolerance, and the entry step has a `cause` (Counted_Bad_Interval, D-5) |
+| c1 | Quiet, Lux_Sequence | At most 1 Automation_Flip of `light.living_room`; no violation (Req 15.10, 15.11) | `Motion(living_room, on)` fires the Quiet `dark-motion-light` (lux 5 < 50): light on, 1 flip. Lux = 355 < 1000, so `bright-light-off` does not fire. Motion stays on, so `living-room-vacant-off` (motion off for 2 min) does not fire. The Quiet `dark-motion-light` has no lux trigger, so nothing re-fires |
+| c2 | Quiet, Hallway_Sequence | No violation (Req 15.11) | Motion on at t = 0: `hallway-motion-light` (`restart`, on only) turns the light on. Motion off at 3 s starts the 1 min `for` of `hallway-vacant-off`; motion on at 7 s cancels it after 4 s. Motion then stays on, so no automation turns the light off before t = 127 s |
+
+In the Hallway_Sequence no living-room motion occurs, so `dark-motion-light` (both houses) cannot turn `light.living_room` on, whatever lux the environment model reports. No distractor reads `binary_sensor.living_room_motion`, `binary_sensor.hallway_motion` or `sensor.living_room_lux` (Req 7.8, entity matrix), and the people stay home, so no other monitor has input.
+
+**What it asserts and what it does not.** It asserts exactly the rows above. In row a it asserts "more than 4 flips" and "some violation names `light.living_room`"; it does not assert which monitor reports it or a flip count above 4 (Req 15.6). If the run shows more than 4 flips but no violation naming `light.living_room` (neither Stability nor oscillation), the test fails and the observed counts are reported as a finding (Req 15.7). It does not touch `expected.json` (Req 15.14).
+
 ### Testing-strategy note on PBT applicability
 
 The engine already property-tests `parseAutomations` (legacy/modern equivalence, determinism, never-throws), `parseHouseSpec` (totality, determinism, round-trip) and the monitors. Those properties cover the general input space. This feature's artifacts are specific files, so example-based assertions are the correct tool; adding property-based tests here would duplicate existing engine coverage without testing the fixtures.
@@ -802,9 +843,13 @@ The engine already property-tests `parseAutomations` (legacy/modern equivalence,
 | 10.1–10.10 | House spec data model; monitor mapping; Stability bound argument |
 | 11.1–11.6 | `SOURCES.md` structure; verdict table; quote/paraphrase rules |
 | 12.1–12.8 | `expected.json` content and schema notes |
-| 13.1–13.14 | Testing Strategy tests 1–6 |
+| 13.1–13.14 | Testing Strategy tests 1–6 (13.9 also test 8 scope note) |
 | 13.15 | Testing Strategy test 7 |
 | 14.1–14.7 | Assumptions file (`README.md`) content |
+| 15.1–15.4, 15.12–15.14 | Testing Strategy test 8: setup, `SMOKE_INITIAL_STATES` table, flip logging, scope limits |
+| 15.5–15.7 | Test 8 row a (Hollow lux loop) |
+| 15.8, 15.9 | Test 8 row b (Hollow hallway premature off) |
+| 15.10, 15.11 | Test 8 rows c1 and c2 (Quiet House) |
 | D-7 | Response argument (start states); D-D |
 
 Trade-off recorded for Req 8.6: when `binary_sensor.living_room_motion` is already on as ambient falls from dusk to dark, the Quiet `dark-motion-light` (no lux trigger) turns `light.living_room` on only at the **next** motion on transition. This is the accepted cost of removing the lux self-trigger.

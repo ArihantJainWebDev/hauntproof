@@ -176,6 +176,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054478073
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056390517
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056592918
       }
     ],
     "4.2 Write `fixtures/samples/quiet-house/house.ears`": [
@@ -183,6 +193,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054478203
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056390777
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056593912
       }
     ],
     "4.3 Write `fixtures/samples/quiet-house/automations.yaml`": [
@@ -190,6 +210,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054478359
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056391119
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056594904
       }
     ],
     "5.1 Add `quiet-house` to `HOUSES` in `packages/engine/test/fixtures/helpers/samples.ts`": [
@@ -197,6 +227,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054478481
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056605326
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056803689
       }
     ],
     "5.2 Add the house-spec equality check to `packages/engine/test/fixtures/sampleHouses.spec.test.ts`": [
@@ -204,6 +244,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054478571
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056823589
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057146182
       }
     ],
     "5.3 Add the layout equality check to `packages/engine/test/fixtures/sampleHouses.layout.test.ts`": [
@@ -211,6 +261,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054478658
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056823987
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057146507
       }
     ],
     "5.4 Write `packages/engine/test/fixtures/livingRoomThreshold.test.ts`": [
@@ -218,6 +278,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054478782
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056824406
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057147830
       }
     ],
     "6.1 Open each candidate Home Assistant community thread and record what it says": [
@@ -225,6 +295,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054478883
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056391689
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056595932
       }
     ],
     "6.2 Write `fixtures/samples/SOURCES.md`": [
@@ -232,6 +312,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054478970
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056604660
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056802287
       }
     ],
     "6.3 Write `fixtures/samples/README.md`": [
@@ -239,6 +329,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054479051
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056603468
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056804429
       }
     ],
     "7.1 Write `fixtures/samples/expected.json`": [
@@ -246,6 +346,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054479139
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056824683
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057148778
       }
     ],
     "7.2 Write `packages/engine/test/fixtures/expectedGhosts.test.ts`": [
@@ -253,6 +363,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054479225
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057171552
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057371350
       }
     ],
     "8. Final checkpoint": [
@@ -260,6 +380,16 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054479307
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057372332
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057637025
       }
     ],
     "1. Author the Hollow House fixtures": [
@@ -274,6 +404,51 @@
         "executionId": "0fa6b813-de20-47a3-8d59-34b12303ff2a",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796054832219
+      }
+    ],
+    "7.3 Write the scripted simulator smoke test `packages/engine/test/fixtures/smoke.sim.test.ts`": [
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056359201
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057171162
+      },
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057373090
+      }
+    ],
+    "4. Author the Quiet House fixtures": [
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056594994
+      }
+    ],
+    "6. Verify the forum provenance, write `fixtures/samples/SOURCES.md` and the assumptions file": [
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796056804656
+      }
+    ],
+    "5. Extend the fixture tests to the Quiet House": [
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057148003
+      }
+    ],
+    "7. Write `fixtures/samples/expected.json` and its test": [
+      {
+        "executionId": "7f6bd5fa-091b-4b42-beda-607ff65d0b27",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796057373228
       }
     ]
   }

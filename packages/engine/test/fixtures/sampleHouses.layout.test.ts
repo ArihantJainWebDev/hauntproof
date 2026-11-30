@@ -98,3 +98,10 @@ describe.each(HOUSES)("%s layout.json", (house) => {
     expect(misplaced).toEqual([]);
   });
 });
+
+describe("layout.json across houses", () => {
+  it("is equal as parsed JSON in every house", () => {
+    const [first, ...rest] = HOUSES.map((house) => loadHouse(house).layout);
+    for (const layout of rest) expect(layout).toEqual(first);
+  });
+});
