@@ -20,6 +20,8 @@ export function installMatchMedia(width: number, reducedMotion = false) {
 }
 
 beforeEach(() => {
+  // Node-environment tests (the build-output scan) have no window.
+  if (typeof window === "undefined") return;
   window.scrollTo = () => {};
   installMatchMedia(1440);
   window.localStorage.clear();

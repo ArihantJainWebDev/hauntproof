@@ -1,4 +1,5 @@
-@import "tailwindcss";
+/* Scan only the app source for class candidates, never tests or user data. */
+@import "tailwindcss" source("..");
 
 @theme inline {
   --font-display: "Instrument Serif", Georgia, serif;

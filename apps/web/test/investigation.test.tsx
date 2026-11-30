@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Finding, GhostClass, InvestigationResult } from "@hauntproof/engine";
 import { parseAutomations } from "@hauntproof/engine";
+import App from "../src/App";
 import { FindingsList } from "../src/features/investigation/FindingsList";
 import { REDACTED, WITHHELD, diagnosticsBlob, redact } from "../src/features/investigation/diagnosticsBlob";
 import { INVESTIGATION_UNAVAILABLE } from "../src/services/investigationStub";
@@ -220,5 +221,36 @@ describe("Workspace with the parsed sample", () => {
     renderWorkspace({ sample: "hollow-house" });
     expect(screen.getByLabelText("automations.yaml")).toHaveProperty("value", HOLLOW_YAML);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Hollow House");
+  });
+});
+
+describe("Forbidden_Word scan", () => {
+  const FORBIDDEN = /\b(safe|guaranteed)\b|AI-powered/i;
+
+  it("no screen state shows safe, guaranteed or AI-powered", () => {
+    const seen: string[] = [];
+    const landing = render(<App />);
+    seen.push(document.body.textContent ?? "");
+    landing.unmount();
+    const events = [
+      { kind: "progress", sequences: 5, elapsedMs: 5 },
+      { kind: "done", result: result([mockLuxLoopFinding(42)]) },
+      { kind: "done", result: result([]) },
+      { kind: "timeout", bound: result([]).bound, assumptions: mockAssumptions },
+      { kind: "failed", message: "boom" },
+    ] as const;
+    for (const event of [null, ...events]) {
+      const { service, runs } = controllableInvestigation();
+      const view = renderWorkspace({ services: testServices({ investigation: service }), sample: event ? "hollow-house" : null });
+      if (event) {
+        fireEvent.click(hold());
+        act(() => runs[0].emit(event));
+      }
+      seen.push(document.body.textContent ?? "");
+      fireEvent.click(screen.getByRole("button", { name: "Open assumptions" }));
+      seen.push(document.body.textContent ?? "");
+      view.unmount();
+    }
+    for (const text of seen) expect(text.match(FORBIDDEN)?.[0]).toBeUndefined();
   });
 });

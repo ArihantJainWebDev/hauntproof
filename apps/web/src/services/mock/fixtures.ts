@@ -11,6 +11,8 @@ import type {
   TraceStep,
 } from "@hauntproof/engine";
 
+/** Kept as a runtime string so it survives minification; the build scan looks for it. */
+export const HP_MOCK_MARKER = "HP_MOCK_MARKER";
 export const MOCK_ENGINE_VERSION = "mock-ui-preview";
 export const MOCK_PATH_PREFIX = "mock:";
 

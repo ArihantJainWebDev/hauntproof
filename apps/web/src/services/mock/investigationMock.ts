@@ -1,7 +1,7 @@
 // MOCK DATA for UI development only. Not an engine result. HP_MOCK_MARKER
 import type { Budget, IR } from "@hauntproof/engine";
 import type { InvestigationEvent, InvestigationService, MockControls } from "../types";
-import { MOCK_ENGINE_VERSION, mockAssumptions, mockBound, mockLayout, mockLuxLoopFinding, mockPhantomFinding } from "./fixtures";
+import { HP_MOCK_MARKER, MOCK_ENGINE_VERSION, mockAssumptions, mockBound, mockLayout, mockLuxLoopFinding, mockPhantomFinding } from "./fixtures";
 
 export const MOCK_SCENARIOS = ["findings", "zero", "timeout", "failure", "slow"] as const;
 export type MockScenario = (typeof MOCK_SCENARIOS)[number];
@@ -56,6 +56,7 @@ function script(scenario: MockScenario, ir: IR, budget: Budget): ScriptStep[] {
 export function createMockInvestigationService(initial: MockScenario = "findings"): InvestigationService & { controls: MockControls } {
   let scenario: MockScenario = initial;
   const controls: MockControls = {
+    marker: HP_MOCK_MARKER,
     scenarios: MOCK_SCENARIOS,
     getScenario: () => scenario,
     setScenario(next) {

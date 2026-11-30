@@ -53,6 +53,8 @@ export interface FixService {
  * production build, so the scenario names never reach production assets.
  */
 export interface MockControls {
+  /** The HP_MOCK_MARKER string, carried at runtime so the build-output scan can find mock code. */
+  marker: string;
   scenarios: readonly string[];
   getScenario(): string;
   setScenario(scenario: string): void;

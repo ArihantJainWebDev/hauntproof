@@ -8,7 +8,7 @@ import { EarsSentence, ghostClassFor } from "./EarsSentence";
 import { LoopDiagram } from "./LoopDiagram";
 import { YamlSnippet } from "./YamlSnippet";
 
-const REPO_URL = "https://github.com/arnavsx3/hauntproof";
+const REPO_URL = "https://github.com/Dhruv-Mishra-dm/hauntproof";
 const SHARED_ENTITIES = ["light.living_room", "sensor.living_room_lux"];
 const FALLBACK_SENTENCE = "THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 3 TIMES IN 10 minutes.";
 
