@@ -33,6 +33,8 @@ Source: docs/planning/02 §7–8, 03, 07, 01, 09.
 - Modes: `single`, `restart`. `queued`/`parallel` are approximated as single.
 - Environment channel: lux only in P0 (temperature is P1).
 - House spec: three EARS patterns (ubiquitous flip-count, state-driven WHILE, event-driven WHEN). `IF … THEN` and `WHERE` are out of scope.
+- House-spec states cannot be quoted: a state with a space, or named like a keyword (for example `in`), cannot be written.
+- House spec size cap: 64 KB (65,536 bytes UTF-8).
 
 ## Not supported
 
@@ -44,6 +46,9 @@ Source: docs/planning/02 §7–8, 03, 07, 01, 09.
 
 - **A-ORD:** cascade ordering is FIFO at the current instant. HA does not document an ordering. Tested only on the HA scenarios actually run.
 - Environment parameters are modelled assumptions, not measurements: light contribution (default 350 lx), report interval (default 2 s), deadband (default 5 lx), ambient levels. They are shown in the Assumptions drawer and exported reports.
+- Built-in oscillation monitor threshold (more than 4 automation flips in 60 s) is a modelled assumption, not a measurement.
+- House-spec FLIP rules count only automation-caused flips, so a FLIP rule on a sensor (or any entity changed only by the environment or by hand) can't be violated.
+- House-spec `ABOVE`/`BELOW` match only finite numbers, strictly; `unknown`, `unavailable`, non-numeric strings and `nan` never match. This differs from HA's `numeric_state`.
 - **Brightness:** in P0 every light that is on counts at full brightness (brightnessFraction = 1). Dimmed lights are not modelled.
 - HA agreement validates automation semantics and coupling, not real-world lux physics (the harness's template formula encodes the same model).
 - Exploration is bounded (defaults: 300 runs, ≤20 commands, 8 s timeout, 24 simulated hours per run). A result of "no violation" is a bound, not a proof.
