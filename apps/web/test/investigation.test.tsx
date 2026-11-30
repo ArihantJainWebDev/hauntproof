@@ -5,7 +5,8 @@ import { parseAutomations } from "@hauntproof/engine";
 import App from "../src/App";
 import { FindingsList } from "../src/features/investigation/FindingsList";
 import { REDACTED, WITHHELD, diagnosticsBlob, redact } from "../src/features/investigation/diagnosticsBlob";
-import { INVESTIGATION_UNAVAILABLE } from "../src/services/investigationStub";
+import { NO_WORKER, workerInvestigation } from "../src/services/select";
+import { yamlErrorReason } from "../src/features/workspace/Workspace";
 import { mockAssumptions, mockLuxLoopFinding } from "../src/services/mock/fixtures";
 import { DEFAULT_BUDGET, IDLE, investigationReducer } from "../src/state/investigationReducer";
 import { assertProperty, fc } from "./helpers/fc";
@@ -45,10 +46,10 @@ describe("investigationReducer", () => {
 });
 
 describe("RunControls states", () => {
-  it("production stub: disabled with the stated reason", () => {
-    renderWorkspace({ sample: "hollow-house" });
+  it("production investigation without the Worker API: disabled with the stated reason", () => {
+    renderWorkspace({ services: testServices({ investigation: workerInvestigation }), sample: "hollow-house" });
     expect(hold()).toHaveProperty("disabled", true);
-    expect(screen.getByText(INVESTIGATION_UNAVAILABLE)).toBeTruthy();
+    expect(screen.getByText(NO_WORKER)).toBeTruthy();
     expect(screen.getByText("Budget 300 · seed 42")).toBeTruthy();
   });
 
@@ -66,6 +67,19 @@ describe("RunControls states", () => {
     act(() => vi.advanceTimersByTime(300));
     expect(hold()).toHaveProperty("disabled", true);
     expect(screen.getByText("No automations parsed.")).toBeTruthy();
+  });
+
+  it("YAML with parser errors: disabled with the error count, and nothing reaches the service", () => {
+    vi.useFakeTimers();
+    const { service, runs } = controllableInvestigation();
+    renderWorkspace({ services: testServices({ investigation: service }) });
+    const yaml = `${HOLLOW_YAML}\n- id: broken\n  triggers:\n    - platform: numeric_state\n      entity_id: sensor.x\n      above: banana\n  actions:\n    - service: light.turn_on\n      target:\n        entity_id: light.b\n`;
+    fireEvent.change(screen.getByLabelText("automations.yaml"), { target: { value: yaml } });
+    act(() => vi.advanceTimersByTime(300));
+    expect(hold()).toHaveProperty("disabled", true);
+    expect(screen.getByText(yamlErrorReason(1))).toBeTruthy();
+    fireEvent.click(hold());
+    expect(runs).toHaveLength(0);
   });
 
   it("running shows live counters and Cancel returns to idle within 500 ms", () => {

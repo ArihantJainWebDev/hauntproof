@@ -1,16 +1,16 @@
 # Implementation Plan: haunted-twin-ui
 
-## Status (merged to `main` in PR #10; Apply and patched YAML on `m8-worker-fixes`)
+## Status (30 Nov 2026, branch `m8-polish`, after M4 merged to `main`)
 
-The parts that do not need the engine are built against the frozen types and typed mock data. Everything that needs the explorer (M4), monitors (M5), causal annotation (M6) or fixes (M7) is still blocked; see `docs/UI_HANDOFF.md`. A box is ticked only when the item and its tests pass.
+The production app holds a real séance: the explorer runs in the engine Web Worker and its results drive the findings, twin, timeline and replay. Only fixes and re-verification (M7) are still blocked; see `docs/UI_HANDOFF.md`. A box is ticked only when the item and its tests pass.
 
 | Task | State |
 |---|---|
 | 1.1 Protocol | `src/worker/protocol.ts` done (request/event unions, envelope validation). Engine type re-exports already existed. |
-| 1.2 Worker entry | Handler done: `src/worker/engineHandler.ts` parses the house spec, calls an injected `explore` with the API from `.kiro/specs/explorer/design.md`, and posts progress, done, timeout or failed (no user text in messages); fix and reverify answer "not connected". Open: the 3-line `engine.worker.ts` that binds it to `self`, once `@hauntproof/engine` exports `explore`. |
-| 1.3 Worker client | Done. Cancel and restart also terminate the worker, because `explore` is synchronous and cannot read a cancel mid-run; handlers are detached first so queued messages cannot reach a newer run. Production still uses `investigationStub` until 1.2 is bound. |
-| 1.4 Protocol tests | Client tests with a fake worker and handler tests with a fake `explore` (and the real EARS parser) done, including structured-clone safety. Real-worker integration tests wait for the bound worker. |
-| 2.x Service handoff | 2.2 in part: `InvestigationService.start` now takes the layout, and a start without one fails with an actionable message before reaching the worker. The rest waits for the bound worker. |
+| 1.2 Worker entry | Done. `src/worker/engine.worker.ts` binds `engineHandler.ts` to `self` with the real `explore`, `parseHouseSpec` and `collectKnownEntities`, and `performance.now()` as the clock. The handler takes its types from `@hauntproof/engine` (no mirrored copies). Fix and reverify answer "not connected" until M7. Vite emits it as an ES module worker; the CSP adds `worker-src 'self'`. |
+| 1.3 Worker client | Done. Cancel and restart also terminate the worker, because `explore` is synchronous and cannot read a cancel mid-run; handlers are detached first so queued messages cannot reach a newer run. `select.ts` adapts the browser `Worker` to `WorkerPort` (`messageerror` counts as a crash) and starts it on the first séance. |
+| 1.4 Protocol tests | Done. Client tests with a fake worker; handler tests with a fake `explore` and with the real explorer (Hollow House: progress, then both P0 ghosts; Quiet House: 0 findings in 300 sequences), every event structured-cloned and envelope-checked. The real worker runs in Playwright against the production build. |
+| 2.x Service handoff | Done. Production and `pnpm dev` use the worker service; `pnpm dev:mock` and test-mode builds keep the labelled mocks. A start is refused with a visible reason when there is no Worker API, when the YAML has parser errors (`yamlErrorReason`), or when there is no layout. Real results pass through unchanged (handler test). Playwright runs real séances on the Hollow House (both ghosts, replay to the first violation, axe, no network) and the Quiet House ("No ghosts found in 300 sequences…"). Real traces carry no `TraceStep.lux`, so the twin shows the room's latest lux sensor report, labelled "sensor", and takes the haunted room from the violated entity. The 10-minute lux loop is 1,205 steps: the causal list renders in 150-row chunks and has a Violation jump, and opening the drawer fell from about 1,100 ms to about 200 ms in the production build. |
 | 3.1–3.4 Projection, replay reducer | Done, with properties and unit tests. |
 | 4.x SVG twin | Done: `twinGeometry.ts` draws a floorplan (rooms tile one house outline with shared walls; a room alone on the last row spans the house; rooms stack in a 360-wide viewBox when the twin is under 480 px), property-tested for bounds and one glyph per entity in both modes. `twinModel.ts` (active edge, flip counter, lux aura, lux meter), `Twin`/`Room`/`EntityGlyph`: curved automation edge with an arrowhead and a fixed label slot, two-disc lux halo, per-room lux meter, one-shot sensor report pulse, Séance dims rooms the trace never touches. Tests in `test/twin.test.tsx` cover all four ghost classes, both themes, hostile layout text and no gradient/filter/SVG animation/inline style. |
 | 5.x Timeline, causal list | Done: `Timeline.tsx` (channel lanes, one marker per step, controls, slider), `CausalList.tsx`/`CausalRow`. Twin, timeline, slider and causal list share one `select` callback. The bottom timeline pane opens the replay at a clicked step, and the drawer restores the last selected step per finding on reopen. Not pushed yet. |
@@ -31,16 +31,16 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
 
 - [ ] 1. Contract and worker foundation
   - [x] 1.1 Re-export frozen UI-facing engine types from `packages/engine/src/index.ts`; add a versioned protocol module shared by the worker and client without importing DOM types.
-  - [ ] 1.2 Add `src/worker/engine.worker.ts` with start, cancel, fix, and reverify message handling. Keep the worker pure at the boundary, serializable, deterministic, and free of network/React code.
+  - [x] 1.2 Add `src/worker/engine.worker.ts` with start, cancel, fix, and reverify message handling. Keep the worker pure at the boundary, serializable, deterministic, and free of network/React code.
   - [x] 1.3 Add `src/services/workerClient.ts` with envelope validation, run/request IDs, cancellation, stale-message rejection, worker teardown, and a user-data-free failure diagnostics blob.
-  - [ ] 1.4 Add protocol unit tests and worker integration tests for progress, done, timeout, failure, cancel, crash, unknown version, malformed payload, and stale messages.
+  - [x] 1.4 Add protocol unit tests and worker integration tests for progress, done, timeout, failure, cancel, crash, unknown version, malformed payload, and stale messages.
   - [ ] 1.5 Commit and push to `upstream`.
 
 - [ ] 2. Investigation service handoff
-  - [ ] 2.1 Replace the M8a production unavailable investigation adapter with the worker-backed adapter while preserving `Investigation_Service` props and RunControls states.
-  - [ ] 2.2 Pass the latest parsed IR, house spec, layout, and Budget. Reject starts with parser errors or missing required layout data using visible actionable diagnostics.
-  - [ ] 2.3 Wire real `InvestigationResult`, timeout, and failure events into FindingsList, AssumptionsPanel, and the M8a bound/copy language. Remove only the connected-build placeholder; do not hide honest unavailable states in partial builds.
-  - [ ] 2.4 Add integration tests proving the worker result appears unchanged and cancellation returns to idle without later progress or findings.
+  - [x] 2.1 Replace the M8a production unavailable investigation adapter with the worker-backed adapter while preserving `Investigation_Service` props and RunControls states.
+  - [x] 2.2 Pass the latest parsed IR, house spec, layout, and Budget. Reject starts with parser errors or missing required layout data using visible actionable diagnostics.
+  - [x] 2.3 Wire real `InvestigationResult`, timeout, and failure events into FindingsList, AssumptionsPanel, and the M8a bound/copy language. Remove only the connected-build placeholder; do not hide honest unavailable states in partial builds.
+  - [x] 2.4 Add integration tests proving the worker result appears unchanged and cancellation returns to idle without later progress or findings.
   - [ ] 2.5 Commit and push to `upstream`.
 
 - [x] 3. Trace projection and replay reducer

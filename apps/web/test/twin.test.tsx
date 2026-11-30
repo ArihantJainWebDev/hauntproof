@@ -1,12 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { Finding, Layout, Monitor, TraceStep } from "@hauntproof/engine";
-import { CausalList } from "../src/features/replay/CausalList";
+import { CAUSAL_CHUNK, CausalList, renderedRows } from "../src/features/replay/CausalList";
 import { ReplayDrawer } from "../src/features/replay/ReplayDrawer";
 import { Timeline } from "../src/features/replay/Timeline";
+import { keepInView } from "../src/features/replay/Timeline";
 import { nextChangeOf, Twin } from "../src/features/replay/Twin";
 import { projectTrace } from "../src/features/replay/traceProjection";
-import { auraOpacity, cycleEvidence } from "../src/features/replay/twinModel";
+import { auraOpacity, cycleEvidence, hauntedAreaOf, violatedEntity } from "../src/features/replay/twinModel";
 import { GLYPH_RADIUS, glyphLabel, twinGeometry, TWIN_NARROW_WIDTH, TWIN_WIDTH } from "../src/features/replay/twinGeometry";
 import { TimelinePane } from "../src/features/workspace/TimelinePane";
 import { fixStub } from "../src/services/fixStub";
@@ -256,5 +257,82 @@ describe("timeline pane", () => {
     expect(onOpen).toHaveBeenLastCalledWith(finding, 3);
     fireEvent.click(screen.getByRole("button", { name: "Open the replay of Ghost 01, 22 events" }));
     expect(onOpen).toHaveBeenLastCalledWith(finding);
+  });
+});
+
+describe("real explorer traces (no modelled lux on the steps)", () => {
+  // The M4 explorer records sensor reports but not TraceStep.lux, so the twin falls back to the sensor.
+  const withoutLux: Finding = { ...finding, counterexample: { ...finding.counterexample, trace: trace.map(({ lux: _lux, ...step }) => step) } };
+  const bareTrace = withoutLux.counterexample.trace;
+
+  it("the haunted room comes from the violated entity's area, not from lux steps", () => {
+    expect(violatedEntity(withoutLux)).toBe("light.living_room");
+    expect(hauntedAreaOf(withoutLux, mockLayout)).toBe("living_room");
+    expect(hauntedAreaOf(withoutLux, { areas: [] })).toBeNull();
+    expect(hauntedAreaOf(null, mockLayout)).toBeNull();
+  });
+
+  it("room lux falls back to the latest sensor report and says so", () => {
+    const before = projectTrace(bareTrace, mockLayout, 1, 21).rooms[0];
+    expect(before.lux).toBeNull();
+    expect(before.luxSource).toBeNull();
+    const after = projectTrace(bareTrace, mockLayout, 2, 21).rooms[0];
+    expect(after.lux).toBe(355);
+    expect(after.luxSource).toBe("sensor");
+    expect(projectTrace(trace, mockLayout, 2, 21).rooms[0].luxSource).toBe("model");
+    render(<Twin assumptions={mockAssumptions} finding={withoutLux} label="Haunted twin" layout={mockLayout} projection={projectTrace(bareTrace, mockLayout, 2, 21)} trace={bareTrace} />);
+    expect(screen.getByRole("group", { name: "Living room, sensor reports 355 lx" })).toBeTruthy();
+    expect(screen.getByTestId("haunted-room")).toBeTruthy();
+  });
+
+  it("keepInView scrolls the rail only when the marker is outside it", () => {
+    const rail = { scrollLeft: 0, clientWidth: 220 } as HTMLElement;
+    keepInView(rail, 100, 22);
+    expect(rail.scrollLeft).toBe(0);
+    keepInView(rail, 1000, 22);
+    expect(rail.scrollLeft).toBe(1000 + 44 - 220);
+    keepInView(rail, 44, 22);
+    expect(rail.scrollLeft).toBe(22);
+  });
+});
+
+describe("replay drawer on a long trace", () => {
+  it("Violation selects the first violating step and is disabled there", () => {
+    render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} />);
+    const jump = screen.getByRole("button", { name: "Go to the first violation, step 22" });
+    fireEvent.click(jump);
+    expect(screen.getAllByTestId("causal-row")[21].getAttribute("aria-current")).toBe("step");
+    expect((jump as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("region", { name: "Causal chain, 22 steps" })).toBeTruthy();
+  });
+});
+
+describe("causal list on a long trace", () => {
+  // A 1,205-step trace like the real 10-minute lux loop: the mock steps repeated, re-indexed, time non-decreasing.
+  const long: TraceStep[] = Array.from({ length: 1205 }, (_, i) => ({ ...trace[i % trace.length], index: i, time: Math.floor(i / trace.length) * 20_000 + trace[i % trace.length].time }));
+  const longFinding: Finding = { ...finding, violation: { ...finding.violation, stepIndex: 48 }, counterexample: { ...finding.counterexample, trace: long } };
+
+  it("renderedRows covers one chunk, the selected step and the violation, never more than the trace", () => {
+    assertProperty(fc.property(fc.integer({ min: 1, max: 5000 }), fc.nat(), fc.nat(), fc.nat(), (length, a, b, current) => {
+      const selected = a % length;
+      const violation = b % length;
+      const rows = renderedRows(length, selected, violation, current);
+      expect(rows).toBeLessThanOrEqual(length);
+      expect(rows).toBeGreaterThan(Math.min(length - 1, Math.max(selected, violation)));
+      expect(rows).toBeGreaterThanOrEqual(Math.min(length, CAUSAL_CHUNK));
+    }));
+  });
+
+  it("renders one chunk first, then more on request, and always the selected step", () => {
+    const onSelectStep = vi.fn();
+    const { rerender } = render(<CausalList finding={longFinding} onSelectStep={onSelectStep} projection={projectTrace(long, mockLayout, 0, 48)} trace={long} />);
+    expect(screen.getAllByTestId("causal-row")).toHaveLength(CAUSAL_CHUNK);
+    expect(screen.getByText(`Showing steps 1 to ${CAUSAL_CHUNK} of 1205. The trace continues to ${(long[1204].time / 1000).toFixed(3)} s.`)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: `Show ${CAUSAL_CHUNK} more steps` }));
+    expect(screen.getAllByTestId("causal-row")).toHaveLength(2 * CAUSAL_CHUNK);
+    rerender(<CausalList finding={longFinding} onSelectStep={onSelectStep} projection={projectTrace(long, mockLayout, 1204, 48)} trace={long} />);
+    expect(screen.getAllByTestId("causal-row")).toHaveLength(1205);
+    expect(screen.getAllByTestId("causal-row")[1204].getAttribute("aria-current")).toBe("step");
+    expect(screen.queryByRole("button", { name: /^Show \d+ more/ })).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseAutomations } from "@hauntproof/engine";
 import { INVESTIGATION_UNAVAILABLE, investigationStub } from "../src/services/investigationStub";
-import { productionServices, selectServices } from "../src/services/select";
+import { NO_WORKER, productionServices, selectServices, workerInvestigation } from "../src/services/select";
 import { SPEC_CHECK_UNAVAILABLE, specCheckStub } from "../src/services/specCheckStub";
 import { fixStub } from "../src/services/fixStub";
 import { MOCK_SCENARIOS, createMockInvestigationService } from "../src/services/mock/investigationMock";
@@ -47,11 +47,19 @@ describe("selectServices", () => {
     expect(services.mockControls?.scenarios).toEqual(MOCK_SCENARIOS);
   });
 
-  it("uses the stubs and the real house-spec check in production mode", async () => {
+  it("uses the engine worker, the fix stub and the real house-spec check in production and development", async () => {
+    for (const mode of ["production", "development"]) {
+      vi.stubEnv("MODE", mode);
+      expect(await selectServices()).toBe(productionServices);
+    }
     vi.stubEnv("MODE", "production");
     const services = await selectServices();
-    expect(services).toBe(productionServices);
-    expect(services.investigation).toBe(investigationStub);
+    expect(services.investigation).toBe(workerInvestigation);
+    expect(services.investigation.isMock).toBe(false);
+    expect(services.fix).toBe(fixStub);
+    // jsdom has no Worker API, so the real service says why it cannot run instead of failing later.
+    expect(services.investigation.available).toBe(false);
+    expect(services.investigation.unavailableReason).toBe(NO_WORKER);
     expect(services.specCheck).toBe(specCheckService);
     expect(services.specCheck.isMock).toBe(false);
     expect(services.mockControls).toBeUndefined();

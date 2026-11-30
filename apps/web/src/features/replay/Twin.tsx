@@ -4,7 +4,7 @@ import { Cpu, Gauge, Repeat, Waypoints } from "lucide-react";
 import { EntityGlyph } from "./EntityGlyph";
 import { Room } from "./Room";
 import type { TraceProjection } from "./traceProjection";
-import { activeEdge, auraOpacity, cycleEvidence, luxMeter, stepEntity } from "./twinModel";
+import { activeEdge, auraOpacity, cycleEvidence, hauntedAreaOf, luxMeter, stepEntity } from "./twinModel";
 import { GLYPH_RADIUS, ROOM_PAD, twinGeometry, type GlyphBox } from "./twinGeometry";
 
 interface TwinProps {
@@ -103,7 +103,7 @@ export function Twin({ layout, projection, trace, finding, assumptions, label, o
   const glyphAt = new Map(geometry.rooms.flatMap((room) => room.glyphs.map((glyph) => [glyph.entityId, glyph] as const)));
   const from = edge?.fromEntityId ? glyphAt.get(edge.fromEntityId) : undefined;
   const to = edge ? glyphAt.get(edge.toEntityId) : undefined;
-  const hauntedArea = finding ? trace.find((step) => step.lux)?.lux?.area ?? null : null;
+  const hauntedArea = hauntedAreaOf(finding, layout);
   const touched = new Set(trace.map(stepEntity).filter((id): id is string => id !== null));
   const curve = edge && from && to && from !== to ? edgePath(from, to) : null;
   const labelWidth = edge ? monoWidth(edge.automationId) + 14 : 0;
@@ -133,6 +133,7 @@ export function Twin({ layout, projection, trace, finding, assumptions, label, o
               key={`${box.areaId}-${position}`}
               lux={room.lux}
               luxChange={change}
+              luxSource={room.luxSource}
               meter={luxMeter(room.lux, assumptions)}
               name={room.area.name}
             >

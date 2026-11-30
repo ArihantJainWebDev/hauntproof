@@ -48,6 +48,11 @@ type Confirm =
   | { kind: "share"; workspace: SharedWorkspace; bytes: number }
   | { kind: "clear" };
 
+/** Shown instead of starting a séance on partly unreadable YAML (haunted-twin-ui 2.2). */
+export function yamlErrorReason(count: number): string {
+  return `automations.yaml has ${count} ${count === 1 ? "error" : "errors"}. Fix the marked ${count === 1 ? "line" : "lines"}, then hold the séance.`;
+}
+
 export const SHARE_INVALID = "This share link could not be opened. It is damaged or not a Hauntproof link. Your workspace was not changed.";
 export const SHARE_TOO_LARGE = "This share link is larger than the limit, so it was not opened. Your workspace was not changed.";
 
@@ -238,13 +243,16 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     if (!gate.ok) setImportAlert(rejectionMessage(file, gate.reason));
   };
 
+  const yamlErrors = yamlIr.diagnostics.filter((diagnostic) => diagnostic.severity === "error").length;
   const disabledReason = !investigationService.available
     ? investigationService.unavailableReason ?? "The investigation engine is not available."
     : !yaml.trim()
       ? "Paste or import automations to begin."
       : !hasAutomations
         ? "No automations parsed."
-        : null;
+        : yamlErrors > 0
+          ? yamlErrorReason(yamlErrors)
+          : null;
 
   const idleHint = result
     ? `Search complete within ${result.bound.sequences} sequences of ≤${result.bound.maxCommands} events.`

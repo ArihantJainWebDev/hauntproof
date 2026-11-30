@@ -5,6 +5,8 @@ interface RoomProps {
   box: RoomBox;
   name: string;
   lux: number | null;
+  /** "sensor" when `lux` is the latest sensor report rather than modelled lux. */
+  luxSource: "model" | "sensor" | null;
   /** Lux change recorded by the selected step in this room. */
   luxChange: { old: number; new: number } | null;
   aura: number | null;
@@ -20,15 +22,15 @@ interface RoomProps {
   children: ReactNode;
 }
 
-export function roomName(name: string, lux: number | null, luxChange: RoomProps["luxChange"]): string {
-  const luxText = luxChange ? `lux ${luxChange.old} → ${luxChange.new} at this step` : lux === null ? "lux not reported" : `${lux} lx`;
+export function roomName(name: string, lux: number | null, luxChange: RoomProps["luxChange"], luxSource: RoomProps["luxSource"] = "model"): string {
+  const luxText = luxChange ? `lux ${luxChange.old} → ${luxChange.new} at this step` : lux === null ? "lux not reported" : luxSource === "sensor" ? `sensor reports ${lux} lx` : `${lux} lx`;
   return `${name}, ${luxText}`;
 }
 
 /** Approximate width of 11 px JetBrains Mono text, for the counter tag. */
 const monoWidth = (text: string) => text.length * 6.7;
 
-export function Room({ box, name, lux, luxChange, aura, meter, haunted, idle, counter, clipId, children }: RoomProps) {
+export function Room({ box, name, lux, luxSource, luxChange, aura, meter, haunted, idle, counter, clipId, children }: RoomProps) {
   const { x, y, width, height } = box;
   // The aura spreads from the room's first light, the source of its own lux.
   const source = box.glyphs.find((glyph) => glyph.kind === "light");
@@ -39,8 +41,8 @@ export function Room({ box, name, lux, luxChange, aura, meter, haunted, idle, co
   // The halo grows with lux above the dark floor of the aura scale, so a dark room shows none.
   const glow = aura === null ? 0 : Math.max(0, aura - 0.04);
   return (
-    <g aria-label={roomName(name, lux, luxChange)} className={idle ? "twin-room twin-idle" : "twin-room"} data-area={box.areaId} role="group">
-      <title>{roomName(name, lux, luxChange)}</title>
+    <g aria-label={roomName(name, lux, luxChange, luxSource)} className={idle ? "twin-room twin-idle" : "twin-room"} data-area={box.areaId} role="group">
+      <title>{roomName(name, lux, luxChange, luxSource)}</title>
       <clipPath id={clipId}>
         <rect height={height} width={width} x={x} y={y} />
       </clipPath>
@@ -61,7 +63,7 @@ export function Room({ box, name, lux, luxChange, aura, meter, haunted, idle, co
       {haunted && <rect className="fill-none stroke-ghost" data-testid="haunted-room" height={height - 4} strokeWidth={1.5} width={width - 4} x={x + 2} y={y + 2} />}
       <text className="fill-text text-[13px] font-semibold" x={x + ROOM_PAD} y={y + 26}>{name}</text>
       <text className={`${luxChange ? "fill-env-lux" : "fill-text-2"} font-mono text-[11px]`} x={x + ROOM_PAD} y={y + 43}>
-        {luxChange ? `lux ${luxChange.old} → ${luxChange.new}` : lux === null ? "lux –" : `lux ${lux}`}
+        {luxChange ? `lux ${luxChange.old} → ${luxChange.new}` : lux === null ? "lux –" : luxSource === "sensor" ? `sensor ${lux} lx` : `lux ${lux}`}
       </text>
       {counter && (
         <g>

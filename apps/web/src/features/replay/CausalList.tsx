@@ -1,3 +1,4 @@
+import { memo, useEffect, useRef, useState } from "react";
 import type { Finding, TraceStep } from "@hauntproof/engine";
 import { CHANNEL } from "./channels";
 import type { TraceProjection } from "./traceProjection";
@@ -12,17 +13,19 @@ export const OUTCOME: Record<NonNullable<TraceStep["cause"]>["runOutcome"], stri
 
 interface CausalRowProps {
   step: TraceStep;
+  position: number;
   label: string;
   current: boolean;
   violationSentence: string | null;
-  onSelect: () => void;
+  onSelect: (position: number) => void;
 }
 
-export function CausalRow({ step, label, current, violationSentence, onSelect }: CausalRowProps) {
+/** Memoised: on a step change only the old and new current rows re-render, which matters for 1,000-step traces. */
+export const CausalRow = memo(function CausalRow({ step, position, label, current, violationSentence, onSelect }: CausalRowProps) {
   const channel = CHANNEL[step.channel];
   const Icon = channel.Icon;
   return (
-    <button aria-current={current ? "step" : undefined} className={`flex w-full gap-3 rounded-control border py-2.5 pl-2 pr-2 text-left transition-colors duration-[120ms] ${current ? "border-accent bg-surface-2" : "border-transparent hover:bg-surface-2"}`} data-testid="causal-row" onClick={onSelect} type="button">
+    <button aria-current={current ? "step" : undefined} className={`flex w-full gap-3 rounded-control border py-2.5 pl-2 pr-2 text-left transition-colors duration-[120ms] ${current ? "border-accent bg-surface-2" : "border-transparent hover:bg-surface-2"}`} data-position={position} data-testid="causal-row" onClick={() => onSelect(position)} type="button">
       <span aria-hidden="true" className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${violationSentence ? "bg-ghost" : channel.dot}`} />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-2 text-[12px]">
@@ -45,7 +48,7 @@ export function CausalRow({ step, label, current, violationSentence, onSelect }:
       </span>
     </button>
   );
-}
+});
 
 interface CausalListProps {
   trace: readonly TraceStep[];
@@ -54,21 +57,64 @@ interface CausalListProps {
   onSelectStep: (index: number) => void;
 }
 
-/** One list item per trace step, with full text. The twin and timeline only supplement this. */
+/** Rows rendered at first and per "Show more"; a 10-minute lux loop has over 1,000 steps. */
+export const CAUSAL_CHUNK = 150;
+/** Rows kept rendered past the selected step, so Next never lands on an unrendered row. */
+const LOOKAHEAD = 20;
+
+/** How many leading rows to render: at least one chunk, and always past the selected step and the violation. */
+export function renderedRows(length: number, selected: number, violation: number, current: number): number {
+  const needed = Math.max(selected, violation) + LOOKAHEAD + 1;
+  return Math.min(length, Math.max(current, CAUSAL_CHUNK, needed));
+}
+
+/**
+ * One list item per trace step, with full text. The twin and timeline only supplement this.
+ * The list scrolls on its own and keeps the selected step in view. Long traces render in
+ * chunks; the rest stays one button press away, and selecting any step renders up to it.
+ */
 export function CausalList({ trace, projection, finding, onSelectStep }: CausalListProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const index = projection.selectedIndex;
+  const violation = trace.findIndex((step) => step.index === finding.violation.stepIndex);
+  const [shown, setShown] = useState(0);
+  const limit = renderedRows(trace.length, index, violation, shown);
+  const rest = trace.length - limit;
+  useEffect(() => {
+    const container = box.current;
+    const row = container?.querySelector<HTMLElement>(`[data-position="${index}"]`);
+    if (!container || !row) return;
+    // Scroll only this container, so the replay controls above stay where they are.
+    const top = row.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop;
+    if (top < container.scrollTop) container.scrollTop = top - 8;
+    else if (top + row.offsetHeight > container.scrollTop + container.clientHeight) container.scrollTop = top + row.offsetHeight - container.clientHeight + 8;
+  }, [index]);
   return (
-    <ol aria-label="Causal chain" className="flex flex-col gap-1">
-      {trace.map((step, position) => (
-        <li key={step.index}>
-          <CausalRow
-            current={position === projection.selectedIndex}
-            label={projection.eventLabels[position].label}
-            onSelect={() => onSelectStep(position)}
-            step={step}
-            violationSentence={step.index === finding.violation.stepIndex ? finding.violation.sentence : null}
-          />
-        </li>
-      ))}
-    </ol>
+    <div aria-label={`Causal chain, ${trace.length} steps`} className="max-h-[32rem] overflow-y-auto overscroll-contain rounded-[8px] border border-border bg-bg p-1.5" ref={box} role="region" tabIndex={0}>
+      <ol aria-label="Causal chain" className="relative flex flex-col gap-1">
+        {trace.slice(0, limit).map((step, position) => (
+          <li key={step.index}>
+            <CausalRow
+              current={position === index}
+              label={projection.eventLabels[position].label}
+              onSelect={onSelectStep}
+              position={position}
+              step={step}
+              violationSentence={step.index === finding.violation.stepIndex ? finding.violation.sentence : null}
+            />
+          </li>
+        ))}
+      </ol>
+      {rest > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2 py-2.5">
+          <p className="text-[12px] text-text-2">
+            Showing steps 1 to {limit} of {trace.length}. The trace continues to {formatSeconds(trace[trace.length - 1].time)}.
+          </p>
+          <button className="btn btn-secondary btn-sm" onClick={() => setShown(limit + CAUSAL_CHUNK)} type="button">
+            Show {Math.min(CAUSAL_CHUNK, rest)} more {Math.min(CAUSAL_CHUNK, rest) === 1 ? "step" : "steps"}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

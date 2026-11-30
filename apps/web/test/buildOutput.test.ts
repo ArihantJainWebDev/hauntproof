@@ -68,7 +68,7 @@ describe("production build output", () => {
   it("index.html declares the CSP and has no inline script", () => {
     const html = readFileSync(join(outDirs.production, "index.html"), "utf8");
     const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)?.[1].replaceAll("&#39;", "'") ?? "";
-    for (const directive of ["default-src 'self'", "script-src 'self'", "connect-src 'self'", "object-src 'none'", "style-src 'self'", "font-src 'self'"]) {
+    for (const directive of ["default-src 'self'", "script-src 'self'", "connect-src 'self'", "worker-src 'self'", "object-src 'none'", "style-src 'self'", "font-src 'self'"]) {
       expect(csp).toContain(directive);
     }
     for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {

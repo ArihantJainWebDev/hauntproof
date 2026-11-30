@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { Budget, Finding, FixResult, IR, Layout } from "@hauntproof/engine";
 import { ArrowLeft, Info } from "lucide-react";
@@ -148,11 +148,12 @@ function ReplayPanel({ finding, layout, initialIndex, onIndexChange }: { finding
   useEffect(() => {
     if ("index" in state) onIndexChangeRef.current?.(state.index);
   }, [state]);
+  // Stable, so memoised causal rows do not all re-render on every step.
+  const select = useCallback((next: number) => dispatch({ type: "select", index: next }), [dispatch]);
   if (state.status === "failed") {
     return <p className="rounded-[8px] border border-ghost/50 bg-bg p-3 text-[13px] text-text" role="alert">This replay cannot be shown: {state.reason} The finding itself is unchanged.</p>;
   }
   if (state.status === "idle") return null;
-  const select = (next: number) => dispatch({ type: "select", index: next });
   return (
     <div className="flex flex-col gap-5">
       {layout && (
@@ -176,6 +177,7 @@ function ReplayPanel({ finding, layout, initialIndex, onIndexChange }: { finding
           onStep: (delta) => dispatch({ type: "step", delta }),
           onHome: () => dispatch({ type: "home" }),
           onEnd: () => dispatch({ type: "end" }),
+          onViolation: () => select(trace.findIndex((step) => step.index === violation)),
         }}
         onSelectStep={select}
         projection={projection}
@@ -206,7 +208,7 @@ function RoomState({ projection, layout }: { projection: TraceProjection; layout
         <div className="rounded-[8px] border border-border bg-bg p-3" key={room.area.id}>
           <p className="text-[12px] font-medium text-text">{room.area.name}</p>
           <dl className="mt-1.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 font-mono text-[12px]">
-            <dt className="text-text-2">lux</dt><dd className="text-text">{room.lux === null ? NOT_REPORTED : `${room.lux} lx`}</dd>
+            <dt className="text-text-2">lux</dt><dd className="text-text">{room.lux === null ? NOT_REPORTED : room.luxSource === "sensor" ? `${room.lux} lx (sensor report)` : `${room.lux} lx`}</dd>
             {room.lights.map((l) => <div className="contents" key={l.entityId}><dt className="truncate text-text-2">{l.entityId}</dt><dd className={l.state === "on" ? "text-env-lux" : "text-text"}>{l.state ?? NOT_REPORTED}{l.active ? " (changed now)" : ""}</dd></div>)}
             {room.sensors.map((s) => <div className="contents" key={s.entityId}><dt className="truncate text-text-2">{s.entityId}</dt><dd className="text-text">{s.value ?? NOT_REPORTED}{s.reported ? " (reports now)" : ""}</dd></div>)}
             {room.motion.map((m) => <div className="contents" key={m.entityId}><dt className="truncate text-text-2">{m.entityId}</dt><dd className="text-text">{m.state ?? NOT_REPORTED}</dd></div>)}

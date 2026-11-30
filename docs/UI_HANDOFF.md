@@ -6,7 +6,7 @@ Last updated: 30 Nov 2026, late evening (`m8-polish`). Read this first when cont
 - **Git workflow:** `git fetch upstream && git switch -c <branch> upstream/main`. Commit often, push with `git push -u upstream <branch>`, open a PR into `main` in the same repo, and merge with "Create a merge commit" once CI is green.
 - **PRs:** PR #1 (landing page and workspace shell) merged into `main` (merge commit 87f7673). PR #3 (`ui-m8a`: M8a completion and the engine-independent M8b pieces) is https://github.com/Dhruv-Mishra-dm/hauntproof/pull/3.
 - **Specs:** `.kiro/specs/ui-shell` (M8a) and `.kiro/specs/haunted-twin-ui` (M8b). Each `tasks.md` starts with a status table; boxes are ticked only when the task and its tests pass.
-- **Run it:** `corepack pnpm --filter @hauntproof/web dev` and open http://localhost:5173. `pnpm` is not on PATH on this machine, so prefix commands with `corepack`. Dev builds show a "Scenario" menu in the header (findings, zero, timeout, failure, slow) for the mock séance.
+- **Run it:** `corepack pnpm --filter @hauntproof/web dev` and open http://localhost:5173. The dev server now runs the real engine worker, like production. For the scripted mock séance (findings, zero, timeout, failure, slow, and the mock fix results) use `corepack pnpm --filter @hauntproof/web dev:mock`, which shows a "Scenario" menu in the header. `pnpm` is not on PATH on this machine, so prefix commands with `corepack`.
 - **Checks before each push:** `corepack pnpm typecheck`, `corepack pnpm --filter @hauntproof/web test`, `corepack pnpm --filter @hauntproof/engine test`, `corepack pnpm --filter @hauntproof/web build`.
 - **E2E:** `PLAYWRIGHT_CHANNEL=chrome corepack pnpm --filter @hauntproof/web e2e` uses the installed Google Chrome. Without the variable Playwright needs its own Chromium (`corepack pnpm --filter @hauntproof/web exec playwright install chromium`). The config builds and serves the test-mode build on port 4173 and the production build on 4174. CI runs typecheck and unit tests only, not e2e.
 
@@ -57,16 +57,16 @@ Last updated: 30 Nov 2026, late evening (`m8-polish`). Read this first when cont
 ## Still open
 1. **Fix Apply assumes a unified diff.** Apply and the patched-YAML download patch the editor text with `FixResult.diff` (`features/fixes/applyDiff.ts`). If M7 emits a different diff format, only that file changes.
 
-## Blocked on the engine
+## Real engine (M4) connected on `m8-polish`
+- **Wiring.** `src/worker/engine.worker.ts` binds the handler with the real `explore` and `performance.now()`. `select.ts` starts it as a module worker on the first séance. Production and `dev` use it; `dev:mock`, `build:test` and Vitest use the mocks. The CSP has `worker-src 'self'`.
+- **Starts are refused** with a visible reason when there is no Worker API (jsdom), when the YAML has parser errors, or when there is no layout.
+- **Measured in the production build (Chrome, this laptop):** séance click to findings 274 ms including worker start; opening the 1,205-step poltergeist replay about 170–240 ms; one step change about 33 ms (two frames). Engine-side timing (about 89 ms) is Dhruv's figure.
+- **Real traces differ from the mocks.** They carry no `TraceStep.lux`, so the twin shows the room's latest lux sensor report, labelled "sensor", and the haunted room comes from the violated entity. If the engine starts emitting `lux`, the twin uses modelled lux again without changes. The lux-loop trace runs the full 10-minute `Advance` (1,205 steps, violation at step 49), so the causal list renders in 150-row chunks and the timeline has a Violation jump.
 
-- A real séance needs the explorer (M4), monitors (M5) and causal annotation (M6). Fixes and re-verification need M7. Upstream `packages/engine` has the parser and simulator pieces only.
-- **Connecting M4 is two small edits** once `@hauntproof/engine` exports `explore`:
-  1. `src/worker/engine.worker.ts`: `const handle = createEngineHandler({ explore, parseHouseSpec, collectKnownEntities }, (e) => self.postMessage(e), () => performance.now()); self.onmessage = ({ data }) => handle(data);`
-  2. `select.ts`: `investigation: createWorkerInvestigationService({ createWorker: () => new Worker(new URL("../worker/engine.worker.ts", import.meta.url), { type: "module" }), engineVersion: ENGINE_VERSION })`.
-  If the final `explore` signature differs from the explorer design, only the `EngineApi` types in `engineHandler.ts` change.
-- Until then the production build keeps the séance disabled and shows no mock data.
+## Blocked on the engine
+- **Fixes and re-verification need M7.** The handler answers `fix` and `reverify` with "Fixes are not connected to the engine in this build yet.", and production uses `fixStub`, so Fix shows "Available once fixes are connected." Connecting it means a `fix`/`reverify` branch in `engineHandler.ts` and a worker-backed `FixService` in `select.ts`.
 
 ## Known issues
 
-- **Bundle size.** The production JS chunk is 600.36 kB (179.49 kB gzip) in the `m8-polish` build; Vite warns above 500 kB minified. The parser (yaml, zod) is most of it.
+- **Bundle size.** The main JS chunk is 607.18 kB (181.83 kB gzip) in the `m8-polish` build, plus the 351.29 kB engine worker chunk that loads on the first séance; Vite warns above 500 kB minified. The parser (yaml, zod) is most of it.
 - **Lockfile and CI pnpm versions differ.** The lockfile was regenerated with pnpm 12 locally and CI pins pnpm 10. CI has passed on every push to `ui-m8a` so far.

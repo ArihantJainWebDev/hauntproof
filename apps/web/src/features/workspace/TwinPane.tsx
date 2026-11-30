@@ -6,7 +6,7 @@ import { PaneHeader } from "../../components/PaneHeader";
 import { caseNumber } from "../investigation/FindingCard";
 import { projectTrace } from "../replay/traceProjection";
 import { Twin } from "../replay/Twin";
-import { formatSeconds } from "../replay/twinModel";
+import { formatSeconds, hauntedAreaOf } from "../replay/twinModel";
 
 const EMPTY_TRACE: TraceStep[] = [];
 
@@ -21,7 +21,7 @@ interface TwinPaneProps {
 }
 
 export function TwinPane({ layout, finding, quiet, emptyAction, onReplay }: TwinPaneProps) {
-  const hauntedArea = finding?.counterexample.trace.find((step) => step.lux)?.lux?.area ?? null;
+  const hauntedArea = hauntedAreaOf(finding, layout);
   const trace = finding?.counterexample.trace ?? EMPTY_TRACE;
   const violation = finding?.violation.stepIndex ?? 0;
   // The pane shows the first finding at its first violation; the replay drawer steps through it.
