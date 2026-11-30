@@ -55,7 +55,7 @@ export function SourcesPane(props: SourcesPaneProps) {
             label="house.ears"
             markers={props.specMarkers}
             onChange={props.onSpecChange}
-            placeholder="THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 3 TIMES IN 10 minutes."
+            placeholder="THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 10 TIMES IN 1 minute"
             ref={specEditorRef}
             value={props.spec}
           />

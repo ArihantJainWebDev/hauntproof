@@ -10,7 +10,7 @@ import { YamlSnippet } from "./YamlSnippet";
 
 const REPO_URL = "https://github.com/Dhruv-Mishra-dm/hauntproof";
 const SHARED_ENTITIES = ["light.living_room", "sensor.living_room_lux"];
-const FALLBACK_SENTENCE = "THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 3 TIMES IN 10 minutes.";
+const FALLBACK_SENTENCE = "THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 10 TIMES IN 1 minute";
 
 const STAGES = [
   { title: "Read", body: "Parses automations.yaml into a model and marks every line it can't follow.", detail: "state · numeric_state · for: · single · restart" },

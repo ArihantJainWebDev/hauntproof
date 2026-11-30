@@ -130,6 +130,11 @@ describe("source scans", () => {
     }
   });
 
+  it("numbers are formatted with an explicit locale", () => {
+    // Regression: toLocaleString() used the machine locale and gave "20,97,153" on an en-IN PC.
+    for (const { file, text } of sources) expect(text, file).not.toMatch(/toLocale(String|DateString|TimeString)\(\)/);
+  });
+
   it("no network APIs in the app source", () => {
     for (const { file, text } of sources) expect(text, file).not.toMatch(/\bfetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon/);
   });
