@@ -272,7 +272,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     if (disabledReason !== null) return;
     setDetail(null);
     setApplied(null);
-    run.start(yamlIr, spec, nextBudget);
+    run.start(yamlIr, spec, layout, nextBudget);
   };
 
   const sourcesPane = (

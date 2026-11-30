@@ -26,7 +26,7 @@ describe("production stubs", () => {
   it("investigation stub is unavailable and never emits", () => {
     vi.useFakeTimers();
     const onEvent = vi.fn();
-    investigationStub.start(IR, "", BUDGET, onEvent);
+    investigationStub.start(IR, "", null, BUDGET, onEvent);
     vi.advanceTimersByTime(60_000);
     expect(onEvent).not.toHaveBeenCalled();
     expect(investigationStub.available).toBe(false);
@@ -63,7 +63,7 @@ describe("mock investigation", () => {
     vi.useFakeTimers();
     const service = createMockInvestigationService(scenario);
     const events: InvestigationEvent[] = [];
-    const handle = service.start(IR, "", BUDGET, (event) => events.push(event));
+    const handle = service.start(IR, "", null, BUDGET, (event) => events.push(event));
     return { events, handle };
   };
 

@@ -7,10 +7,10 @@ The parts that do not need the engine are built against the frozen types and typ
 | Task | State |
 |---|---|
 | 1.1 Protocol | `src/worker/protocol.ts` done (request/event unions, envelope validation). Engine type re-exports already existed. |
-| 1.2 Worker entry | Blocked: the engine has no explorer to call. |
-| 1.3 Worker client | `src/services/workerClient.ts` done, reports unavailable without a worker. Production still uses `investigationStub`. |
-| 1.4 Protocol tests | Unit tests with a fake worker done (progress, done, timeout, failure, cancel, crash, version, malformed, stale). Real-worker integration tests wait for 1.2. |
-| 2.x Service handoff | Blocked on 1.2. |
+| 1.2 Worker entry | Handler done: `src/worker/engineHandler.ts` parses the house spec, calls an injected `explore` with the API from `.kiro/specs/explorer/design.md`, and posts progress, done, timeout or failed (no user text in messages); fix and reverify answer "not connected". Open: the 3-line `engine.worker.ts` that binds it to `self`, once `@hauntproof/engine` exports `explore`. |
+| 1.3 Worker client | Done. Cancel and restart also terminate the worker, because `explore` is synchronous and cannot read a cancel mid-run; handlers are detached first so queued messages cannot reach a newer run. Production still uses `investigationStub` until 1.2 is bound. |
+| 1.4 Protocol tests | Client tests with a fake worker and handler tests with a fake `explore` (and the real EARS parser) done, including structured-clone safety. Real-worker integration tests wait for the bound worker. |
+| 2.x Service handoff | 2.2 in part: `InvestigationService.start` now takes the layout, and a start without one fails with an actionable message before reaching the worker. The rest waits for the bound worker. |
 | 3.1–3.4 Projection, replay reducer | Done, with properties and unit tests. |
 | 4.x SVG twin | Done: `twinGeometry.ts` (property-tested bounds, one glyph per entity, no overlap), `twinModel.ts` (active edge, flip counter, lux aura), `Twin`/`Room`/`EntityGlyph`. Used in the twin pane (first violation of the first finding) and the replay drawer (selected step). Tests in `test/twin.test.tsx` cover all four ghost classes, both themes, hostile layout text and no gradient/filter/animation/inline style. Not pushed yet. |
 | 5.x Timeline, causal list | Done: `Timeline.tsx` (channel lanes, one marker per step, controls, slider), `CausalList.tsx`/`CausalRow`. Twin, timeline, slider and causal list share one `select` callback. The bottom timeline pane opens the replay at a clicked step, and the drawer restores the last selected step per finding on reopen. Not pushed yet. |
@@ -32,7 +32,7 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
 - [ ] 1. Contract and worker foundation
   - [x] 1.1 Re-export frozen UI-facing engine types from `packages/engine/src/index.ts`; add a versioned protocol module shared by the worker and client without importing DOM types.
   - [ ] 1.2 Add `src/worker/engine.worker.ts` with start, cancel, fix, and reverify message handling. Keep the worker pure at the boundary, serializable, deterministic, and free of network/React code.
-  - [ ] 1.3 Add `src/services/workerClient.ts` with envelope validation, run/request IDs, cancellation, stale-message rejection, worker teardown, and a user-data-free failure diagnostics blob.
+  - [x] 1.3 Add `src/services/workerClient.ts` with envelope validation, run/request IDs, cancellation, stale-message rejection, worker teardown, and a user-data-free failure diagnostics blob.
   - [ ] 1.4 Add protocol unit tests and worker integration tests for progress, done, timeout, failure, cancel, crash, unknown version, malformed payload, and stale messages.
   - [ ] 1.5 Commit and push to `upstream`.
 

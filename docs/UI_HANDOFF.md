@@ -55,7 +55,10 @@ Last updated: 30 Nov 2026, end of session. Read this first when continuing the U
 ## Blocked on the engine
 
 - A real séance needs the explorer (M4), monitors (M5) and causal annotation (M6). Fixes and re-verification need M7. Upstream `packages/engine` has the parser and simulator pieces only.
-- `src/worker/engine.worker.ts` (haunted-twin-ui 1.2) has nothing to call yet. When it exists, pass a worker factory to `createWorkerInvestigationService` in `select.ts`; components need no change.
+- **Connecting M4 is two small edits** once `@hauntproof/engine` exports `explore`:
+  1. `src/worker/engine.worker.ts`: `const handle = createEngineHandler({ explore, parseHouseSpec, collectKnownEntities }, (e) => self.postMessage(e), () => performance.now()); self.onmessage = ({ data }) => handle(data);`
+  2. `select.ts`: `investigation: createWorkerInvestigationService({ createWorker: () => new Worker(new URL("../worker/engine.worker.ts", import.meta.url), { type: "module" }), engineVersion: ENGINE_VERSION })`.
+  If the final `explore` signature differs from the explorer design, only the `EngineApi` types in `engineHandler.ts` change.
 - Until then the production build keeps the séance disabled and shows no mock data.
 
 ## Known issues
