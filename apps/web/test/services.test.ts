@@ -98,7 +98,7 @@ describe("mock investigation", () => {
 
 describe("mock spec check", () => {
   it("flags only lines that do not start with a pattern keyword", () => {
-    const diagnostics = mockSpecDiagnostics("THE HOUSE SHALL NOT light.a FLIP MORE THAN 3 TIMES IN 10 minutes.\n\n  turn the lights off\nWHEN x IS on, y SHALL be on WITHIN 10 seconds.");
+    const diagnostics = mockSpecDiagnostics("THE HOUSE SHALL NOT light.a FLIP MORE THAN 10 TIMES IN 1 minute\n\n  turn the lights off\nWHEN x IS on, y SHALL be on WITHIN 10 seconds.");
     expect(diagnostics).toHaveLength(1);
     expect(diagnostics[0].range?.start).toEqual({ line: 3, col: 3 });
   });

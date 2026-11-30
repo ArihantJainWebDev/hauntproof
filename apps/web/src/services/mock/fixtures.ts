@@ -42,7 +42,15 @@ export const mockLayout: Layout = {
 
 const motionOn: EnvCommand = { kind: "Motion", area: "living_room", on: true };
 
-const LUX_SENTENCE = "THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 3 TIMES IN 10 minutes.";
+/** Stability rule from sample-houses Req 10.2. */
+const LUX_SENTENCE = "THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 10 TIMES IN 1 minute";
+/** How many automation flips break LUX_SENTENCE. */
+export const LUX_FLIPS_TO_VIOLATE = 11;
+/**
+ * Placeholder wording for a window-independent re-check (fix checks must not depend
+ * on the rule's window, architecture-and-tech "Fix templates"). M7 defines the real text.
+ */
+const LOOP_SENTENCE = "Built-in loop check: light.living_room keeps flipping with no new stimulus";
 const PHANTOM_SENTENCE = "WHILE binary_sensor.living_room_motion IS on, light.living_room SHALL be on.";
 
 const darkTrigger = (index: number, description: string, causedByStep: number): TraceStep["cause"] => ({
@@ -65,19 +73,29 @@ const brightTrigger = (causedByStep: number): TraceStep["cause"] => ({
 
 const light = (old: string, next: string) => ({ entityId: "light.living_room", old, new: next });
 
-/** A lux feedback loop with a configurable sensor report gap (ms). */
-function luxLoopTrace(gapMs: number): TraceStep[] {
-  return [
+/**
+ * A lux feedback loop: motion turns the light on, then every `gapMs` the lux sensor
+ * reports and the other automation flips the light. Stops at flip `flips`.
+ * Steps: 0 motion, 1 first flip, then (report, flip) pairs; last index = 2 * flips - 1.
+ */
+function luxLoopTrace(gapMs: number, flips = LUX_FLIPS_TO_VIOLATE): TraceStep[] {
+  const trace: TraceStep[] = [
     { index: 0, time: 0, channel: "env", event: { kind: "EnvCommand", command: motionOn }, effect: { entityId: "binary_sensor.living_room_motion", old: "off", new: "on" } },
     { index: 1, time: 0, channel: "automation", event: { kind: "StateChanged", entityId: "light.living_room", old: "off", new: "on" }, effect: light("off", "on"), lux: { area: "living_room", old: 5, new: 355 }, cause: darkTrigger(0, "state binary_sensor.living_room_motion changed to on", 0) },
-    { index: 2, time: gapMs, channel: "sensor", event: { kind: "SensorReport", entityId: "sensor.living_room_lux", value: 355 } },
-    { index: 3, time: gapMs, channel: "automation", event: { kind: "StateChanged", entityId: "light.living_room", old: "on", new: "off" }, effect: light("on", "off"), lux: { area: "living_room", old: 355, new: 5 }, cause: brightTrigger(2) },
-    { index: 4, time: gapMs * 2, channel: "sensor", event: { kind: "SensorReport", entityId: "sensor.living_room_lux", value: 5 } },
-    { index: 5, time: gapMs * 2, channel: "automation", event: { kind: "StateChanged", entityId: "light.living_room", old: "off", new: "on" }, effect: light("off", "on"), lux: { area: "living_room", old: 5, new: 355 }, cause: darkTrigger(1, "numeric_state sensor.living_room_lux crossed below 50", 4) },
-    { index: 6, time: gapMs * 3, channel: "sensor", event: { kind: "SensorReport", entityId: "sensor.living_room_lux", value: 355 } },
-    { index: 7, time: gapMs * 3, channel: "automation", event: { kind: "StateChanged", entityId: "light.living_room", old: "on", new: "off" }, effect: light("on", "off"), lux: { area: "living_room", old: 355, new: 5 }, cause: brightTrigger(6) },
   ];
+  for (let k = 1; k < flips; k += 1) {
+    const time = gapMs * k;
+    const turningOff = k % 2 === 1;
+    const report = 2 * k;
+    trace.push({ index: report, time, channel: "sensor", event: { kind: "SensorReport", entityId: "sensor.living_room_lux", value: turningOff ? 355 : 5 } });
+    trace.push(turningOff
+      ? { index: report + 1, time, channel: "automation", event: { kind: "StateChanged", entityId: "light.living_room", old: "on", new: "off" }, effect: light("on", "off"), lux: { area: "living_room", old: 355, new: 5 }, cause: brightTrigger(report) }
+      : { index: report + 1, time, channel: "automation", event: { kind: "StateChanged", entityId: "light.living_room", old: "off", new: "on" }, effect: light("off", "on"), lux: { area: "living_room", old: 5, new: 355 }, cause: darkTrigger(1, "numeric_state sensor.living_room_lux crossed below 50", report) });
+  }
+  return trace;
 }
+
+const lastStep = (trace: TraceStep[]) => trace[trace.length - 1];
 
 function counterexample(seed: number, trace: TraceStep[], violation: Counterexample["violation"], locallyMinimal: boolean): Counterexample {
   return {
@@ -93,7 +111,9 @@ function counterexample(seed: number, trace: TraceStep[], violation: Counterexam
 
 export function mockLuxLoopFinding(seed: number): Finding {
   const trace = luxLoopTrace(2000);
-  const violation = { sentence: LUX_SENTENCE, monitor: "oscillation" as const, stepIndex: 7, time: 6000 };
+  const end = lastStep(trace);
+  const stability: Monitor = { kind: "Stability", entityId: "light.living_room", maxFlips: 10, windowMs: 60_000, sentence: LUX_SENTENCE };
+  const violation = { sentence: LUX_SENTENCE, monitor: stability, stepIndex: end.index, time: end.time };
   return {
     id: "mock-lux-loop",
     ghostClass: "poltergeist",
@@ -125,10 +145,15 @@ export function mockPhantomFinding(seed: number): Finding {
   };
 }
 
-/** The slower loop the `for:`-only fix still produces (each report waits 32 s). */
+/**
+ * The slower loop the `for:`-only fix still produces (each flip waits 32 s). It
+ * flips about twice a minute, so it does not break the 1-minute FLIP rule; the
+ * loop check that catches it is window-independent.
+ */
 export function mockSlowLuxLoop(seed: number): Counterexample {
-  const trace = luxLoopTrace(32_000);
-  return counterexample(seed, trace, { sentence: LUX_SENTENCE, monitor: "oscillation", stepIndex: 7, time: 96_000 }, false);
+  const trace = luxLoopTrace(32_000, 6);
+  const end = lastStep(trace);
+  return counterexample(seed, trace, { sentence: LOOP_SENTENCE, monitor: "oscillation", stepIndex: end.index, time: end.time }, false);
 }
 
 export function mockBound(budget: Budget, overrides: Partial<ExploredBound> = {}): ExploredBound {

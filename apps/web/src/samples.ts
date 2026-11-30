@@ -16,12 +16,18 @@ function sampleId(path: string) {
   return path.split("/samples/")[1]?.split("/")[0] ?? "";
 }
 
-export const samples: SampleFixture[] = Object.entries(yamlFiles).flatMap(([path, yaml]) => {
+/** Folder id to display name: `quiet-house` → "Quiet House" (sample-houses D-4). */
+export function sampleName(id: string): string {
+  return id.replace(/(^|-)([a-z])/g, (_, separator: string, letter: string) => `${separator ? " " : ""}${letter.toUpperCase()}`);
+}
+
+/** Every folder under fixtures/samples/ with all three files, sorted by folder id. */
+export const samples: SampleFixture[] = Object.entries(yamlFiles).sort(([a], [b]) => a.localeCompare(b)).flatMap(([path, yaml]) => {
   const id = sampleId(path);
   const specPath = Object.keys(specFiles).find((candidate) => sampleId(candidate) === id);
   const layoutPath = Object.keys(layoutFiles).find((candidate) => sampleId(candidate) === id);
   if (!id || !specPath || !layoutPath) return [];
-  return [{ id, name: id.replace(/(^|-)([a-z])/g, (_, separator: string, letter: string) => `${separator ? " " : ""}${letter.toUpperCase()}`), yaml, spec: specFiles[specPath], layout: layoutFiles[layoutPath] }];
+  return [{ id, name: sampleName(id), yaml, spec: specFiles[specPath], layout: layoutFiles[layoutPath] }];
 });
 
 export function sampleById(id: string | null) {

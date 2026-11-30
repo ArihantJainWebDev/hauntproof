@@ -144,7 +144,7 @@ describe("replay units", () => {
 
   it("missing layout: no rooms, but every changed entity is listed", () => {
     const finding = mockLuxLoopFinding(42);
-    const p = projectTrace(finding.counterexample.trace, null, 3, 7);
+    const p = projectTrace(finding.counterexample.trace, null, 3, 21);
     expect(p.rooms).toEqual([]);
     expect(p.entities).toEqual([{ entityId: "binary_sensor.living_room_motion", state: "on" }, { entityId: "light.living_room", state: "off" }]);
     expect(p.lux).toEqual({ living_room: 5 });
@@ -152,12 +152,12 @@ describe("replay units", () => {
 
   it("playing reaches the final step, completes, and a stale tick is ignored", () => {
     const trace = mockLuxLoopFinding(42).counterexample.trace;
-    let state = replayReducer(REPLAY_IDLE, { type: "open", trace, violationStepIndex: 7, reducedMotion: false });
+    let state = replayReducer(REPLAY_IDLE, { type: "open", trace, violationStepIndex: 21, reducedMotion: false });
     state = replayReducer(state, { type: "play" });
     const staleToken = "token" in state ? state.token - 1 : -1;
     expect(replayReducer(state, { type: "tick", token: staleToken })).toBe(state);
     while (state.status === "playing") state = replayReducer(state, { type: "tick", token: state.token });
-    expect(state).toMatchObject({ status: "complete", index: 7 });
+    expect(state).toMatchObject({ status: "complete", index: 21 });
     expect(replayReducer(state, { type: "play" })).toMatchObject({ status: "playing", index: 0 });
   });
 
@@ -169,7 +169,7 @@ describe("replay units", () => {
     const { unmount } = render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock layout={mockLayout} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     act(() => vi.advanceTimersByTime(450));
-    expect(screen.getByText("step 2 of 8")).toBeTruthy();
+    expect(screen.getByText("step 2 of 22")).toBeTruthy();
     unmount();
     // Every playback timer (delay of at least 450 ms) was cleared.
     const playback = set.mock.results.filter((_, i) => Number(set.mock.calls[i][1]) >= 450).map((r) => r.value);
@@ -187,16 +187,16 @@ describe("replay drawer", () => {
   it("one causal row per step, synchronised with the slider and the room state", () => {
     renderDrawer();
     const rows = screen.getAllByTestId("causal-row");
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(22);
     fireEvent.click(rows[3]);
     expect(rows[3].getAttribute("aria-current")).toBe("step");
     const slider = screen.getByRole("slider", { name: "Trace step" });
-    expect(slider.getAttribute("aria-valuetext")).toBe("Step 4 of 8, 2.000 s, light.living_room: on → off");
+    expect(slider.getAttribute("aria-valuetext")).toBe("Step 4 of 22, 2.000 s, light.living_room: on → off");
     const room = screen.getByRole("group", { name: "Room state at the selected step" });
     expect(within(room).getByText("5 lx")).toBeTruthy();
-    fireEvent.change(slider, { target: { value: "7" } });
-    expect(rows[7].getAttribute("aria-current")).toBe("step");
-    expect(within(rows[7]).getByText(/First violation:/)).toBeTruthy();
+    fireEvent.change(slider, { target: { value: "21" } });
+    expect(rows[21].getAttribute("aria-current")).toBe("step");
+    expect(within(rows[21]).getByText(/First violation:/)).toBeTruthy();
   });
 
   it("why sections show trigger, conditions with results, outcome and cause", () => {
@@ -216,14 +216,14 @@ describe("replay drawer", () => {
   it("malformed trace: an error, and the finding title stays visible", () => {
     const finding = mockLuxLoopFinding(42);
     renderDrawer({ finding: { ...finding, violation: { ...finding.violation, stepIndex: 99 } } });
-    expect(screen.getByRole("alert").textContent).toMatch(/outside the 8-step trace/);
+    expect(screen.getByRole("alert").textContent).toMatch(/outside the 22-step trace/);
     expect(screen.getByRole("dialog", { name: finding.title })).toBeTruthy();
   });
 
   it("no layout: labelled state and a usable causal chain", () => {
     renderDrawer({ layout: null });
     expect(screen.getByText("Layout unavailable. The causal chain below has every step.")).toBeTruthy();
-    expect(screen.getAllByTestId("causal-row")).toHaveLength(8);
+    expect(screen.getAllByTestId("causal-row")).toHaveLength(22);
   });
 
   it("reduced motion removes Play and keeps manual stepping", () => {
@@ -231,7 +231,7 @@ describe("replay drawer", () => {
     renderDrawer();
     expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Next step" }));
-    expect(screen.getByText("step 2 of 8")).toBeTruthy();
+    expect(screen.getByText("step 2 of 22")).toBeTruthy();
   });
 
   it("tabs switch with arrow keys and the Fix tab says when fixes are unavailable", () => {
