@@ -60,6 +60,34 @@ test.describe("test-mode build (labelled mocks)", () => {
     await expect(page.getByTestId("finding-card").first().getByRole("button", { name: "Replay" })).toBeFocused();
   });
 
+  test("exorcise from the keyboard: replay a step, apply a fix, download the patched YAML, undo", async ({ page }) => {
+    await page.goto("/#/investigate?sample=hollow-house");
+    const original = await page.getByLabel("automations.yaml").inputValue();
+    await page.getByRole("button", { name: "Hold a séance" }).click();
+    await expect(page.getByTestId("finding-card")).toHaveCount(2);
+    await page.getByTestId("finding-card").first().getByRole("button", { name: "Replay" }).focus();
+    await page.keyboard.press("Enter");
+    const slider = page.getByRole("slider", { name: "Trace step" });
+    await slider.focus();
+    await page.keyboard.press("End");
+    await expect(slider).toHaveAttribute("aria-valuetext", /^Step 22 of 22, /);
+    await expect(page.getByRole("dialog").getByTestId("cycle-counter")).toHaveText("flips 11 / max 10");
+    await page.keyboard.press("Escape");
+    await page.getByTestId("finding-card").first().getByRole("button", { name: "Replay" }).click();
+    await expect(page.getByRole("slider", { name: "Trace step" })).toHaveAttribute("aria-valuetext", /^Step 22 of 22, /);
+    await page.getByRole("tab", { name: "Fix" }).click();
+    const hysteresis = page.getByRole("article", { name: "Hysteresis band: No violation in bound" });
+    const [patched] = await Promise.all([page.waitForEvent("download"), hysteresis.getByRole("button", { name: "Download patched YAML" }).click()]);
+    expect(patched.suggestedFilename()).toBe("hauntproof-patched-automations.yaml");
+    await hysteresis.getByRole("button", { name: "Apply to automations.yaml" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByLabel("automations.yaml")).toHaveValue(/above: 1000/);
+    await expect(page.getByText(/^Applied the Hysteresis band fix to automations\.yaml\./)).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(page.getByLabel("automations.yaml")).toHaveValue(original);
+  });
+
   test("export downloads and a share link reopen locally without network", async ({ page, baseURL }) => {
     const requests = recordRequests(page);
     await page.goto("/#/investigate?sample=hollow-house");
@@ -114,7 +142,17 @@ test.describe("test-mode build (labelled mocks)", () => {
       await expect(page.getByTestId("fix-card")).toHaveCount(2);
       await expect(page.getByRole("article", { name: "for: stabilisation: Ghost persists" })).toBeVisible();
       await expectNoSeriousAxeViolations(page, `${theme} fix drawer`);
-      await page.keyboard.press("Escape");
+      await page.getByRole("article", { name: "for: stabilisation: Ghost persists" }).getByRole("button", { name: "Replay this counterexample" }).first().click();
+      await expect(page.getByText(/Replaying evidence from the fix check/)).toBeVisible();
+      await expectNoSeriousAxeViolations(page, `${theme} evidence replay`);
+      await page.getByRole("tab", { name: "Fix" }).click();
+      await page.getByRole("article", { name: "Hysteresis band: No violation in bound" }).getByRole("button", { name: "Apply to automations.yaml" }).click();
+      await expect(page.getByRole("button", { name: "Undo" })).toBeVisible();
+      await expectNoSeriousAxeViolations(page, `${theme} applied fix`);
+      await page.getByRole("button", { name: "Undo" }).click();
+      await page.getByRole("button", { name: "Share link" }).click();
+      await expect(page.getByLabel("Share link")).toBeVisible();
+      await expectNoSeriousAxeViolations(page, `${theme} share link`);
 
       await page.getByLabel("Scenario").selectOption("failure");
       await page.getByRole("button", { name: "Hold a séance" }).click();

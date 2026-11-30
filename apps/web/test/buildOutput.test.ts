@@ -19,8 +19,12 @@ function files(dir: string): string[] {
   });
 }
 
+/** Match `pattern` against the "/"-separated path relative to the build dir, never the raw platform path (Windows uses "\"). */
 const read = (mode: keyof typeof outDirs, pattern: RegExp) =>
-  files(outDirs[mode]).filter((file) => pattern.test(file)).map((file) => ({ file: relativePosix(outDirs[mode], file), text: readFileSync(file, "utf8") }));
+  files(outDirs[mode])
+    .map((abs) => ({ abs, rel: relativePosix(outDirs[mode], abs) }))
+    .filter(({ rel }) => pattern.test(rel))
+    .map(({ abs, rel }) => ({ file: rel, text: readFileSync(abs, "utf8") }));
 
 /** Strings that exist only in mock modules (services/mock/*). */
 const MOCK_STRINGS = ["HP_MOCK_MARKER", "mock-ui-preview", "mock-lux-loop", "Mock check:", "Mock failure scenario"];

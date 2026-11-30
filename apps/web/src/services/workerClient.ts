@@ -1,4 +1,3 @@
-import type { Layout } from "@hauntproof/engine";
 import { PROTOCOL_VERSION, parseWorkerEvent, type WorkerRequest } from "../worker/protocol";
 import { INVESTIGATION_UNAVAILABLE } from "./investigationStub";
 import type { InvestigationEvent, InvestigationService } from "./types";
@@ -15,11 +14,10 @@ export interface WorkerClientOptions {
   /** Starts the engine worker, or null while the build has no engine worker. */
   createWorker: (() => WorkerPort) | null;
   engineVersion: string;
-  /** Layout passed with each start request. */
-  layout: () => Layout;
 }
 
 export const WORKER_CRASHED = "The engine worker stopped unexpectedly.";
+export const LAYOUT_REQUIRED = "This séance needs a layout.json with the rooms, lights and sensors. Load a sample or add a layout, then hold the séance again.";
 
 /**
  * Worker-backed InvestigationService. Each run gets a local run ID; events for
@@ -48,7 +46,11 @@ export function createWorkerInvestigationService(options: WorkerClientOptions): 
   };
 
   const teardown = () => {
-    worker?.terminate();
+    if (!worker) return;
+    // Detach first so nothing the old worker already queued can reach a newer run.
+    worker.onmessage = null;
+    worker.onerror = null;
+    worker.terminate();
     worker = null;
   };
 
@@ -96,16 +98,27 @@ export function createWorkerInvestigationService(options: WorkerClientOptions): 
     available: true,
     isMock: false,
     engineVersion: options.engineVersion,
-    start(ir, spec, budget, onEvent) {
-      if (current) worker?.postMessage({ version: PROTOCOL_VERSION, kind: "cancel", runId: current.runId });
+    start(ir, spec, layout, budget, onEvent) {
+      if (!layout) {
+        // Reported as a failed run, so RunControls shows it with Retry; nothing reaches the worker.
+        queueMicrotask(() => onEvent({ kind: "failed", message: LAYOUT_REQUIRED }));
+        return { cancel() {} };
+      }
+      // The explorer runs synchronously inside the worker and cannot read a cancel
+      // message until it finishes, so a superseded run is stopped by terminating it.
+      if (current) {
+        worker?.postMessage({ version: PROTOCOL_VERSION, kind: "cancel", runId: current.runId });
+        teardown();
+      }
       const runId = `run-${++nextId}`;
       current = { runId, onEvent };
-      connect().postMessage({ version: PROTOCOL_VERSION, kind: "start", runId, ir, spec, layout: options.layout(), budget });
+      connect().postMessage({ version: PROTOCOL_VERSION, kind: "start", runId, ir, spec, layout, budget });
       return {
         cancel() {
           if (current?.runId !== runId) return;
           current = null;
           worker?.postMessage({ version: PROTOCOL_VERSION, kind: "cancel", runId });
+          teardown();
         },
       };
     },

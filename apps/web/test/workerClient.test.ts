@@ -3,7 +3,7 @@ import { parseAutomations } from "@hauntproof/engine";
 import { INVESTIGATION_UNAVAILABLE } from "../src/services/investigationStub";
 import { mockAssumptions, mockLayout } from "../src/services/mock/fixtures";
 import type { InvestigationEvent } from "../src/services/types";
-import { WORKER_CRASHED, createWorkerInvestigationService, type WorkerPort } from "../src/services/workerClient";
+import { LAYOUT_REQUIRED, WORKER_CRASHED, createWorkerInvestigationService, type WorkerPort } from "../src/services/workerClient";
 import { parseWorkerEvent, type WorkerRequest } from "../src/worker/protocol";
 
 const BUDGET = { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 };
@@ -36,10 +36,9 @@ function setup() {
       return worker;
     },
     engineVersion: "engine-test",
-    layout: () => mockLayout,
   });
   const events: InvestigationEvent[] = [];
-  return { service, workers, events, start: () => service.start(IR, "WHEN x", BUDGET, (e) => events.push(e)) };
+  return { service, workers, events, start: () => service.start(IR, "WHEN x", mockLayout, BUDGET, (e) => events.push(e)) };
 }
 
 describe("parseWorkerEvent", () => {
@@ -67,11 +66,11 @@ describe("parseWorkerEvent", () => {
 
 describe("worker investigation client", () => {
   it("is honestly unavailable without a worker factory", () => {
-    const service = createWorkerInvestigationService({ createWorker: null, engineVersion: "none", layout: () => mockLayout });
+    const service = createWorkerInvestigationService({ createWorker: null, engineVersion: "none" });
     expect(service.available).toBe(false);
     expect(service.unavailableReason).toBe(INVESTIGATION_UNAVAILABLE);
     const events: InvestigationEvent[] = [];
-    service.start(IR, "", BUDGET, (e) => events.push(e));
+    service.start(IR, "", mockLayout, BUDGET, (e) => events.push(e));
     expect(events).toEqual([]);
   });
 
@@ -102,20 +101,41 @@ describe("worker investigation client", () => {
     const handle = start();
     handle.cancel();
     expect(workers[0].sent.at(-1)).toEqual({ version: 1, kind: "cancel", runId: "run-1" });
+    // The explorer is synchronous, so cancelling also terminates the worker.
+    expect(workers[0].terminated).toBe(true);
     workers[0].emit({ version: 1, kind: "progress", runId: "run-1", sequences: 1, elapsedMs: 1 });
     workers[0].emit({ version: 1, kind: "done", runId: "run-1", result });
     expect(events).toEqual([]);
+  });
+
+  it("a start without a layout fails with an actionable message and never reaches a worker", async () => {
+    const { service, workers } = setup();
+    const events: InvestigationEvent[] = [];
+    service.start(IR, "", null, BUDGET, (e) => events.push(e));
+    await Promise.resolve();
+    expect(events).toEqual([{ kind: "failed", message: LAYOUT_REQUIRED }]);
+    expect(workers).toHaveLength(0);
+  });
+
+  it("sends the layout it was given with the start request", () => {
+    const { workers, start } = setup();
+    start();
+    expect(workers[0].sent[0]).toMatchObject({ kind: "start", layout: mockLayout, budget: BUDGET, spec: "WHEN x" });
   });
 
   it("drops stale messages from an earlier run", () => {
     const { service, workers } = setup();
     const first: InvestigationEvent[] = [];
     const second: InvestigationEvent[] = [];
-    service.start(IR, "", BUDGET, (e) => first.push(e));
-    service.start(IR, "", BUDGET, (e) => second.push(e));
-    expect(workers[0].sent.map((m) => m.kind)).toEqual(["start", "cancel", "start"]);
+    service.start(IR, "", mockLayout, BUDGET, (e) => first.push(e));
+    service.start(IR, "", mockLayout, BUDGET, (e) => second.push(e));
+    // The superseded run's worker is told to cancel and terminated; the new run gets a fresh worker.
+    expect(workers[0].sent.map((m) => m.kind)).toEqual(["start", "cancel"]);
+    expect(workers[0].terminated).toBe(true);
+    expect(workers[1].sent.map((m) => m.kind)).toEqual(["start"]);
     workers[0].emit({ version: 1, kind: "done", runId: "run-1", result });
-    workers[0].emit({ version: 1, kind: "progress", runId: "run-2", sequences: 2, elapsedMs: 2 });
+    workers[1].emit({ version: 1, kind: "done", runId: "run-1", result });
+    workers[1].emit({ version: 1, kind: "progress", runId: "run-2", sequences: 2, elapsedMs: 2 });
     expect(first).toEqual([]);
     expect(second.map((e) => e.kind)).toEqual(["progress"]);
   });

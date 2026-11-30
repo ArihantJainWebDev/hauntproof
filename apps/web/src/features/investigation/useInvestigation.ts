@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import type { Budget, IR } from "@hauntproof/engine";
+import type { Budget, IR, Layout } from "@hauntproof/engine";
 import { IDLE, investigationReducer } from "../../state/investigationReducer";
 import type { InvestigationHandle, InvestigationService } from "../../services/types";
 
 interface Request {
   ir: IR;
   spec: string;
+  layout: Layout | null;
   budget: Budget;
 }
 
@@ -16,12 +17,12 @@ export function useInvestigation(service: InvestigationService) {
   const nextRunId = useRef(0);
   const lastRequest = useRef<Request | null>(null);
 
-  const start = useCallback((ir: IR, spec: string, budget: Budget) => {
+  const start = useCallback((ir: IR, spec: string, layout: Layout | null, budget: Budget) => {
     handle.current?.cancel();
     const runId = ++nextRunId.current;
-    lastRequest.current = { ir, spec, budget };
+    lastRequest.current = { ir, spec, layout, budget };
     dispatch({ type: "start", runId });
-    handle.current = service.start(ir, spec, budget, (event) => {
+    handle.current = service.start(ir, spec, layout, budget, (event) => {
       if (event.kind !== "progress" && runId === nextRunId.current) handle.current = null;
       dispatch({ type: "event", runId, event });
     });
@@ -44,7 +45,7 @@ export function useInvestigation(service: InvestigationService) {
 
   const retry = useCallback(() => {
     const request = lastRequest.current;
-    if (request) start(request.ir, request.spec, request.budget);
+    if (request) start(request.ir, request.spec, request.layout, request.budget);
   }, [start]);
 
   useEffect(() => () => handle.current?.cancel(), []);

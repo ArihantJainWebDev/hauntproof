@@ -47,12 +47,12 @@ export const TEST_SAMPLES: SampleFixture[] = [
 
 /** A scriptable investigation service: tests push events through `emit`. */
 export function controllableInvestigation(overrides: Partial<InvestigationService> = {}) {
-  const runs: Array<{ emit: (event: InvestigationEvent) => void; emitRaw: (event: InvestigationEvent) => void; cancel: ReturnType<typeof vi.fn>; budget: Parameters<InvestigationService["start"]>[2]; spec: string }> = [];
+  const runs: Array<{ emit: (event: InvestigationEvent) => void; emitRaw: (event: InvestigationEvent) => void; cancel: ReturnType<typeof vi.fn>; budget: Parameters<InvestigationService["start"]>[3]; spec: string }> = [];
   const service: InvestigationService = {
     available: true,
     isMock: true,
     engineVersion: "test-engine",
-    start(_ir, spec, budget, onEvent) {
+    start(_ir, spec, _layout, budget, onEvent) {
       const cancel = vi.fn();
       let cancelled = false;
       runs.push({ emit: (event) => { if (!cancelled) onEvent(event); }, emitRaw: onEvent, cancel, budget, spec });
