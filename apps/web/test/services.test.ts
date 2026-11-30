@@ -5,7 +5,7 @@ import { productionServices, selectServices } from "../src/services/select";
 import { SPEC_CHECK_UNAVAILABLE, specCheckStub } from "../src/services/specCheckStub";
 import { fixStub } from "../src/services/fixStub";
 import { MOCK_SCENARIOS, createMockInvestigationService } from "../src/services/mock/investigationMock";
-import { mockSpecDiagnostics } from "../src/services/mock/specCheckMock";
+import { specCheckService } from "../src/services/specCheck";
 import type { InvestigationEvent } from "../src/services/types";
 
 const BUDGET = { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 };
@@ -18,7 +18,7 @@ afterEach(() => {
 
 describe("production stubs", () => {
   it("spec check stub returns exactly one info diagnostic", async () => {
-    expect(await specCheckStub.check("WHILE x IS on, y SHALL be on.")).toEqual([{ severity: "info", message: SPEC_CHECK_UNAVAILABLE }]);
+    expect(await specCheckStub.check("WHILE x IS on, y SHALL be on.", { ir: IR, layout: null })).toEqual([{ severity: "info", message: SPEC_CHECK_UNAVAILABLE }]);
     expect(specCheckStub.isMock).toBe(false);
   });
 
@@ -39,19 +39,20 @@ describe("production stubs", () => {
 });
 
 describe("selectServices", () => {
-  it("uses the mocks outside production", async () => {
+  it("uses the mocks outside production, with the real house-spec check", async () => {
     const services = await selectServices();
-    expect(services.specCheck.isMock).toBe(true);
+    expect(services.specCheck).toBe(specCheckService);
     expect(services.investigation.isMock).toBe(true);
     expect(services.mockControls?.scenarios).toEqual(MOCK_SCENARIOS);
   });
 
-  it("uses the stubs in production mode", async () => {
+  it("uses the stubs and the real house-spec check in production mode", async () => {
     vi.stubEnv("MODE", "production");
     const services = await selectServices();
     expect(services).toBe(productionServices);
     expect(services.investigation).toBe(investigationStub);
-    expect(services.specCheck).toBe(specCheckStub);
+    expect(services.specCheck).toBe(specCheckService);
+    expect(services.specCheck.isMock).toBe(false);
     expect(services.mockControls).toBeUndefined();
   });
 });
@@ -96,10 +97,23 @@ describe("mock investigation", () => {
   });
 });
 
-describe("mock spec check", () => {
-  it("flags only lines that do not start with a pattern keyword", () => {
-    const diagnostics = mockSpecDiagnostics("THE HOUSE SHALL NOT light.a FLIP MORE THAN 10 TIMES IN 1 minute\n\n  turn the lights off\nWHEN x IS on, y SHALL be on WITHIN 10 seconds.");
-    expect(diagnostics).toHaveLength(1);
-    expect(diagnostics[0].range?.start).toEqual({ line: 3, col: 3 });
+describe("house-spec check (EARS engine)", () => {
+  const layout = { areas: [{ id: "hall", name: "Hall", lights: [], luxSensors: [], motionSensors: ["binary_sensor.hall_motion"], doors: [] }] };
+
+  it("accepts sentences about entities in the IR or the layout", async () => {
+    const diagnostics = await specCheckService.check("THE HOUSE SHALL NOT light.b FLIP MORE THAN 10 TIMES IN 1 minute\nWHILE binary_sensor.hall_motion IS on THE HOUSE SHALL NOT light.b IS off FOR LONGER THAN 5 seconds", { ir: IR, layout });
+    expect(diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+  });
+
+  it("reports an unknown entity as an error on its line", async () => {
+    const diagnostics = await specCheckService.check("THE HOUSE SHALL NOT light.b FLIP MORE THAN 10 TIMES IN 1 minute\nWHILE binary_sensor.hall_motion IS on THE HOUSE SHALL NOT light.b IS off FOR LONGER THAN 5 seconds", { ir: IR, layout: null });
+    const errors = diagnostics.filter((d) => d.severity === "error");
+    expect(errors).toHaveLength(1);
+    expect(errors[0].range?.start.line).toBe(2);
+    expect(errors[0].message).toContain("binary_sensor.hall_motion");
+  });
+
+  it("an empty spec has no diagnostics", async () => {
+    expect(await specCheckService.check("  \n", { ir: IR, layout: null })).toEqual([]);
   });
 });

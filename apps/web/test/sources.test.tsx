@@ -8,7 +8,7 @@ import { CodeEditor } from "../src/editor/CodeEditor";
 import { MODE_APPROXIMATED_LABEL, NO_OP_PREFIX, UNKNOWN_PREFIX, gutterMarkers, referenceMarkers } from "../src/editor/markers";
 import { FILE_SIZE_CAP, readFileAsText, shouldReadFile } from "../src/import/fileGate";
 import { SPEC_CHECK_UNAVAILABLE, specCheckStub } from "../src/services/specCheckStub";
-import { specCheckMock } from "../src/services/mock/specCheckMock";
+import { specCheckService } from "../src/services/specCheck";
 import { assertProperty, fc } from "./helpers/fc";
 import { renderWorkspace, staticSpecCheck, testServices } from "./helpers/render";
 
@@ -47,7 +47,8 @@ describe("house-spec diagnostics", () => {
 
   it("labels mock diagnostics and adds a focusable gutter marker", async () => {
     vi.useFakeTimers();
-    renderWorkspace({ services: testServices({ specCheck: specCheckMock }) });
+    const check = staticSpecCheck([{ severity: "warning", message: "Mock check: not a pattern.", range: { start: { line: 2, col: 1 }, end: { line: 2, col: 12 } } }]);
+    renderWorkspace({ services: testServices({ specCheck: check }) });
     fireEvent.change(screen.getByLabelText("house.ears"), { target: { value: "WHEN x IS on, y SHALL be on WITHIN 5 seconds.\nturn it off" } });
     await act(async () => vi.advanceTimersByTime(300));
     const section = screen.getByRole("region", { name: "House spec" });
@@ -57,6 +58,16 @@ describe("house-spec diagnostics", () => {
     const editor = screen.getByLabelText("house.ears") as HTMLTextAreaElement;
     expect(document.activeElement).toBe(editor);
     expect(editor.selectionStart).toBe("WHEN x IS on, y SHALL be on WITHIN 5 seconds.\n".length);
+  });
+
+  it("the real EARS check marks an unknown entity, without a mock label", async () => {
+    vi.useFakeTimers();
+    renderWorkspace({ services: testServices({ specCheck: specCheckService }) });
+    fireEvent.change(screen.getByLabelText("house.ears"), { target: { value: "WHILE binary_sensor.nowhere IS on THE HOUSE SHALL NOT light.nowhere IS off FOR LONGER THAN 5 seconds" } });
+    await act(async () => vi.advanceTimersByTime(300));
+    const section = screen.getByRole("region", { name: "House spec" });
+    expect(within(section).queryByText("Mock data")).toBeNull();
+    expect(screen.getAllByRole("button", { name: /^Line 1: Error: .*binary_sensor\.nowhere/ }).length).toBeGreaterThan(0);
   });
 });
 

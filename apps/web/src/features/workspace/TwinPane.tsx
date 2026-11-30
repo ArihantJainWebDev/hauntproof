@@ -1,8 +1,11 @@
-import type { Finding, Layout } from "@hauntproof/engine";
-import { GHOST_LABEL } from "../../components/GhostGlyph";
+import { useMemo } from "react";
+import type { Finding, Layout, TraceStep } from "@hauntproof/engine";
 import { PaneHeader } from "../../components/PaneHeader";
 import { caseNumber } from "../investigation/FindingCard";
-import { Floorplan } from "./Floorplan";
+import { projectTrace } from "../replay/traceProjection";
+import { Twin } from "../replay/Twin";
+
+const EMPTY_TRACE: TraceStep[] = [];
 
 interface TwinPaneProps {
   layout: Layout | null;
@@ -14,13 +17,24 @@ interface TwinPaneProps {
 
 export function TwinPane({ layout, finding, quiet, emptyAction }: TwinPaneProps) {
   const hauntedArea = finding?.counterexample.trace.find((step) => step.lux)?.lux?.area ?? null;
+  const trace = finding?.counterexample.trace ?? EMPTY_TRACE;
+  const violation = finding?.violation.stepIndex ?? 0;
+  // The pane shows the first finding at its first violation; the replay drawer steps through it.
+  const projection = useMemo(() => projectTrace(trace, layout, violation, violation), [trace, layout, violation]);
   return (
     <>
       <PaneHeader meta={layout ? `layout.json · ${layout.areas.length} rooms` : "no layout loaded"} title="Haunted twin" />
       <div className="flex flex-1 flex-col gap-4 p-4">
         {layout
           ? <>
-            <Floorplan hauntedArea={hauntedArea} hauntedLabel={finding ? `${caseNumber(0)} · ${GHOST_LABEL[finding.ghostClass]}` : null} layout={layout} />
+            <Twin
+              assumptions={finding?.counterexample.assumptions ?? null}
+              finding={finding}
+              label={finding ? `Haunted twin at the first violation of ${caseNumber(0)}` : `Haunted twin: ${layout.areas.length} ${layout.areas.length === 1 ? "room" : "rooms"} from layout.json`}
+              layout={layout}
+              projection={projection}
+              trace={trace}
+            />
             {finding && (
               <div className="rounded-[8px] border border-border bg-bg p-3.5">
                 <p className="text-[12px] text-text-2">How {caseNumber(0)} travels</p>
