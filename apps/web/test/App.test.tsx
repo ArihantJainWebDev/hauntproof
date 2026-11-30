@@ -1,7 +1,7 @@
 import { act } from "react";
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import App from "./App";
+import App from "../src/App";
 
 afterEach(() => {
   window.location.hash = "";

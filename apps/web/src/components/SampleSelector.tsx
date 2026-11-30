@@ -15,7 +15,7 @@ export function SampleSelector({ samples, value, onChange }: SampleSelectorProps
         <option value="">Untitled house</option>
         {samples.map((sample) => <option key={sample.id} value={sample.id}>{sample.name}</option>)}
       </select>
-      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 text-text-3" size={14} strokeWidth={1.5} />
+      <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-2.5 text-text-2" size={14} strokeWidth={1.5} />
     </label>
   );
 }

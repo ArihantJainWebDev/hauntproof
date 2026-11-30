@@ -15,7 +15,7 @@ function EntityRow({ icon, entityId, role, note }: { icon: ReactNode; entityId: 
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-[5px] border border-border bg-surface text-text-2">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-mono text-[11px] text-text">{entityId}</span>
-        <span className="block text-[11px] text-text-3">{role}{note ? ` · ${note}` : ""}</span>
+        <span className="block text-[11px] text-text-2">{role}{note ? ` · ${note}` : ""}</span>
       </span>
     </li>
   );
@@ -39,7 +39,7 @@ export function Floorplan({ layout, hauntedArea, hauntedLabel }: FloorplanProps)
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-[13px] font-semibold text-text">{area.name}</p>
-                  <p className="mt-0.5 font-mono text-[11px] text-text-3">{area.id}</p>
+                  <p className="mt-0.5 font-mono text-[11px] text-text-2">{area.id}</p>
                 </div>
                 {haunted && hauntedLabel && <span className="chip border-ghost/50 bg-surface text-ghost">{hauntedLabel}</span>}
               </div>

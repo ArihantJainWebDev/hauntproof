@@ -77,20 +77,20 @@ export function LoopDiagram({ sentence }: { sentence: string }) {
           {/* Automation cards */}
           <g className={`wire ${shown === null || ruleA ? "opacity-100" : "opacity-40"}`}>
             <rect className={`fill-surface ${ruleA ? "stroke-auto" : "stroke-border"}`} height="76" rx="8" width="268" x="24" y="20" />
-            <text className="fill-text-3" fontSize="10" letterSpacing="0.8" x="42" y="44">RULE A</text>
+            <text className="fill-text-2" fontSize="10" letterSpacing="0.8" x="42" y="44">RULE A</text>
             <text className="fill-text font-mono" fontSize="13" x="42" y="64">dark-motion-light</text>
             <text className="fill-text-2" fontSize="11" x="42" y="82">motion on, or lux below 50 → light on</text>
           </g>
           <g className={`wire ${shown === null || ruleB ? "opacity-100" : "opacity-40"}`}>
             <rect className={`fill-surface ${ruleB ? "stroke-auto" : "stroke-border"}`} height="76" rx="8" width="268" x="348" y="20" />
-            <text className="fill-text-3" fontSize="10" letterSpacing="0.8" x="366" y="44">RULE B</text>
+            <text className="fill-text-2" fontSize="10" letterSpacing="0.8" x="366" y="44">RULE B</text>
             <text className="fill-text font-mono" fontSize="13" x="366" y="64">bright-light-off</text>
             <text className="fill-text-2" fontSize="11" x="366" y="82">lux above 300 → light off</text>
           </g>
 
           {/* Room */}
           <rect className="stroke-border" fill="url(#hp-loop-dots)" height="248" rx="10" width="592" x="24" y="150" />
-          <text className="fill-text-3" fontSize="10" letterSpacing="0.8" x="112" y="174">LIVING ROOM</text>
+          <text className="fill-text-2" fontSize="10" letterSpacing="0.8" x="112" y="174">LIVING ROOM</text>
 
 
           {/* Light */}
@@ -98,9 +98,9 @@ export function LoopDiagram({ sentence }: { sentence: string }) {
           <circle className="fill-surface stroke-env-lux" cx="300" cy="240" r="18" strokeWidth="1.5" />
           <path className="stroke-env-lux" d="M296 246h8M297 249h6M295 239a5 5 0 1 1 10 0c0 2-1.5 3-1.5 5h-7c0-2-1.5-3-1.5-5Z" fill="none" strokeLinecap="round" strokeWidth="1.3" />
           <text className="fill-text-2 font-mono" fontSize="11" textAnchor="middle" x="300" y="284">light.living_room</text>
-          <text className="fill-text-3" fontSize="10" textAnchor="middle" x="300" y="300">
+          <text className="fill-text-2" fontSize="10" textAnchor="middle" x="300" y="300">
             {step ? step.light : "on / off"}
-            <tspan className="fill-text-3"> · room </tspan>
+            <tspan className="fill-text-2"> · room </tspan>
             <tspan className="fill-env-lux font-mono">{step ? `${step.lux} lx` : "5 ↔ 355 lx"}</tspan>
           </text>
 
@@ -124,7 +124,7 @@ export function LoopDiagram({ sentence }: { sentence: string }) {
             </g>
           ))}
         </svg>
-        <p className="mt-3 text-[12px] text-text-3">Solid connectors are automation logic. Dashed connectors travel through the room itself.</p>
+        <p className="mt-3 text-[12px] text-text-2">Solid connectors are automation logic. Dashed connectors travel through the room itself.</p>
       </div>
 
       <div className="flex flex-col">
@@ -132,7 +132,7 @@ export function LoopDiagram({ sentence }: { sentence: string }) {
           <p className="text-[13px] font-medium text-text">Walk the loop</p>
           <div className="flex items-center gap-1">
             <button aria-label="Previous step" className="btn btn-ghost btn-sm btn-icon" onClick={() => advance(-1)} type="button"><ChevronLeft size={16} strokeWidth={1.5} /></button>
-            <span className="w-10 text-center font-mono text-[11px] tabular-nums text-text-3">{selected ?? "–"}/{STEPS.length}</span>
+            <span className="w-10 text-center font-mono text-[11px] tabular-nums text-text-2">{selected ?? "–"}/{STEPS.length}</span>
             <button aria-label="Next step" className="btn btn-ghost btn-sm btn-icon" onClick={() => advance(1)} type="button"><ChevronRight size={16} strokeWidth={1.5} /></button>
           </div>
         </div>
@@ -153,7 +153,7 @@ export function LoopDiagram({ sentence }: { sentence: string }) {
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="text-[13px] font-medium text-text">{item.title}</span>
-                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-text-3">{item.time}</span>
+                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-text-2">{item.time}</span>
                   </span>
                   <span className="mt-0.5 block text-[12px] leading-[18px] text-text-2">{item.detail}</span>
                 </span>
@@ -164,7 +164,7 @@ export function LoopDiagram({ sentence }: { sentence: string }) {
         <div className="flex gap-3 border-t border-border bg-bg px-5 py-4 lg:rounded-br-panel">
           <GhostGlyph className="mt-0.5 shrink-0 text-ghost" kind="poltergeist" />
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[13px] font-medium text-text">Poltergeist <span className="text-text-3">·</span> <span className="text-text-2">back to step 2, every 4 seconds</span> <RotateCcw aria-hidden="true" className="text-ghost" size={13} strokeWidth={1.5} /></p>
+            <p className="flex items-center gap-2 text-[13px] font-medium text-text">Poltergeist <span className="text-text-2">·</span> <span className="text-text-2">back to step 2, every 4 seconds</span> <RotateCcw aria-hidden="true" className="text-ghost" size={13} strokeWidth={1.5} /></p>
             <p className="mt-1 font-mono text-[11px] leading-[18px] text-text-2">violates: {sentence}</p>
           </div>
         </div>
