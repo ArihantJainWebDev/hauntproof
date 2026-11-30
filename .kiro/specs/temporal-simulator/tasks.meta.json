@@ -1,5 +1,70 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "10.3 Write property test for non-decreasing time in `test/sim/time.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041251759
+    },
+    "10.4 Write property test for writes in `test/sim/writes.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041263302
+    },
+    "10.5 Write property and unit tests for trace shape in `test/sim/trace.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041423608
+    },
+    "10.6 Write test for cancelled timers in `test/sim/cancellation.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041634586
+    },
+    "10.8 Write test for the horizon in `test/sim/horizon.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041636790
+    },
+    "10.7 Write tests for errors as values in `test/sim/errors.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041657351
+    },
+    "12.2 Write property test for from-only waits in `test/sim/waits.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041869828
+    },
+    "11.3 Write property test for `single` mode in `test/sim/modes.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041973948
+    },
+    "12.4 Write property test for crossing in `test/sim/numeric.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045039209
+    },
+    "13.3 Write property test for ordering-policy robustness in `test/sim/ordering.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042720338
+    },
+    "12.5 Write test for conditions once in `test/sim/conditionsOnce.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042765477
+    },
+    "12.7 Write property test for opaque determinism in `test/sim/opaque.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045040626
+    },
+    "13.1 Write unit and property tests for the cascade bound in `test/sim/cascade.test.ts` and `test/sim/cascade.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796042882092
+    },
+    "13.2 Write property test for runaway report content in `test/sim/runaway.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045041069
+    },
+    "11.4 Add property test for `restart` cancellation to `test/sim/modes.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045038216
+    },
+    "11.5 Add property test for condition-before-mode to `test/sim/modes.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045038699
+    }
+  },
   "executionHistory": {
     "1. Define simulator-only types and constants": [
       {
@@ -543,6 +608,334 @@
         "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
         "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
         "timestamp": 1796040289780
+      }
+    ],
+    "7.9 Halt with `internal_invariant` on an orphaned delay timer": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041060001
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041141326
+      }
+    ],
+    "10.1 Write unit tests for simulator creation in `test/sim/simulator.create.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041152010
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041457645
+      }
+    ],
+    "10.2 Write a static purity test in `test/sim/purity.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041152207
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041459384
+      }
+    ],
+    "10.3 Write property test for non-decreasing time in `test/sim/time.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041152303
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041459483
+      }
+    ],
+    "10.4 Write property test for writes in `test/sim/writes.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041153801
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041461163
+      }
+    ],
+    "10.5 Write property and unit tests for trace shape in `test/sim/trace.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041153879
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041461234
+      }
+    ],
+    "10.6 Write test for cancelled timers in `test/sim/cancellation.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041465714
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041691805
+      }
+    ],
+    "10.7 Write tests for errors as values in `test/sim/errors.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041467649
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041691883
+      }
+    ],
+    "10.8 Write test for the horizon in `test/sim/horizon.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041467759
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041691953
+      }
+    ],
+    "11.1 Write unit tests for actions in `test/sim/actions.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041469498
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041692562
+      }
+    ],
+    "11.2 Write unit tests for modes in `test/sim/modes.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041469568
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041693081
+      }
+    ],
+    "10. Test creation, time, trace shape and errors": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041692012
+      }
+    ],
+    "11.3 Write property test for `single` mode in `test/sim/modes.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041697964
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042151569
+      }
+    ],
+    "12.1 Write unit tests for waits in `test/sim/simulator.waits.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041699206
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042151657
+      }
+    ],
+    "12.2 Write property test for from-only waits in `test/sim/waits.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041700603
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042151786
+      }
+    ],
+    "12.3 Write unit tests for numeric triggers in `test/sim/simulator.numeric.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041700752
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042151853
+      }
+    ],
+    "12.4 Write property test for crossing in `test/sim/numeric.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796041702222
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042601298
+      }
+    ],
+    "12.5 Write test for conditions once in `test/sim/conditionsOnce.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042606088
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043061454
+      }
+    ],
+    "12.6 Write unit tests for opaque triggers and conditions in `test/sim/opaque.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042607821
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043061608
+      }
+    ],
+    "12.7 Write property test for opaque determinism in `test/sim/opaque.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042609663
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043063567
+      }
+    ],
+    "13.1 Write unit and property tests for the cascade bound in `test/sim/cascade.test.ts` and `test/sim/cascade.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042610048
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043064076
+      }
+    ],
+    "13.3 Write property test for ordering-policy robustness in `test/sim/ordering.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796042610512
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043065919
+      }
+    ],
+    "12. Test waits, numeric triggers, conditions and opaque nodes at the simulator level": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043063679
+      }
+    ],
+    "11.4 Add property test for `restart` cancellation to `test/sim/modes.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043070607
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043464801
+      }
+    ],
+    "13.2 Write property test for runaway report content in `test/sim/runaway.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043072580
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043832719
+      }
+    ],
+    "13. Test the cascade bound and ordering-policy robustness": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043832769
+      }
+    ],
+    "11.5 Add property test for condition-before-mode to `test/sim/modes.property.test.ts`": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796043838019
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796044210359
+      }
+    ],
+    "11. Test actions and modes at the simulator level": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796044210429
+      }
+    ],
+    "14. Checkpoint: simulator semantics and properties": [
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796044215118
+      },
+      {
+        "executionId": "b3de53f2-3e0f-420b-9f5f-7dcbff6d3ec8",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796045100453
       }
     ]
   }

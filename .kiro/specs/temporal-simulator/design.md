@@ -93,7 +93,7 @@ How it is isolated and made swappable:
 | R-27 | Environment command to entity mapping | Assumption | `Motion` sets every `motionSensors` entity of the area to `on`/`off`. `Door` sets the entity to `on` (open) or `off`. `Presence` sets `person.<name>` to `home`/`not_home`. `ManualToggle` flips `on`/`off`. | Layout carries the mapping. Binary sensors use `on`/`off` in HA. | S2, S3 use helpers that follow the same mapping. | `sim/commandResolver.ts` |
 | R-28 | Service action semantics | Inferred | `turn_on` sets `on`, `turn_off` sets `off`, `toggle` sets `off` if the state is `on`, else `on`. `lock.lock` sets `locked`, `lock.unlock` sets `unlocked`. The service's domain decides the target value. Brightness is not modelled. | Standard HA behaviour for these entity domains. | S1, S2 | `sim/actions.ts` |
 | R-29 | Write to an entity never seen before | Assumption | The entity is created with `old: null`. | Avoids silent drops. | None. | `commitWrite` |
-| R-30 | Cascade bound: 1,000 events per virtual instant | Bound | Events are counted per virtual instant across `apply` calls. The counter resets only when the clock advances to a later instant. `Advance(0)`, and `Advance("to_next_timer")` with no live timer, do not reset it. The event that would be number 1,001 at an instant is not processed. The simulator halts and reports a runaway. | REQ-S2 and 03 §3.2 ("1,000 events at the same instant"). HA has no such limit. | None (not an HA behaviour). | `sim/simulator.ts` (`drainInstant`, `advanceTo`) |
+| R-30 | Cascade bound: 1,000 events per virtual instant | Bound | Events are counted per virtual instant across `apply` calls. The counter resets only when the clock advances to a later instant. `Advance(0)`, and `Advance("to_next_timer")` with no live scheduled event (R-41), do not reset it. The event that would be number 1,001 at an instant is not processed. The simulator halts and reports a runaway. | REQ-S2 and 03 §3.2 ("1,000 events at the same instant"). HA has no such limit. | None (not an HA behaviour). | `sim/simulator.ts` (`drainInstant`, `advanceTo`) |
 | R-31 | Horizon: 24 simulated hours | Bound | Time never advances past `horizonMs` from t=0. | Termination. | None. | `sim/simulator.ts` (`advanceTo`) |
 | R-32 | Timers lost on reload or restart | Verified in HA, **not modelled** | The simulator has no reload event. | Out of scope. | None. | n/a |
 | R-33 | Absent old state with `from` set never matches | Verified (HA source) | A transition from an absent entity (`old: null`) never matches a trigger that sets `from`. | HA source: `process_state_match` with a list returns `state in set(list)`, so a `None` old state is never in it (event.py). Of the rules about absent or missing states, the source settles this one, R-09 and R-39a (except how a raised error propagates). R-29 and R-39b are not settled. | None yet. | `sim/triggers/stateTrigger.ts` |
@@ -105,6 +105,7 @@ How it is isolated and made swappable:
 | R-39a | `numeric_state` condition on missing or non-numeric values | Verified (HA source) for `unknown`/`unavailable` and for the raise. Assumption: how a raised error propagates through `and`, `or`, `not` and the top-level list. | The condition passes if and only if `classifyNumeric` returns `match` (`inRange`). `unknown` and `unavailable` give false. A non-numeric value (`error`) or a missing entity raises ConditionError in HA; the simulator treats that leaf as failed (false) and evaluation continues as for any other false leaf, so under `not` it counts as a child that is not true. Thresholds follow R-10. | HA source: `async_numeric_state` returns False without an error for `unknown` and `unavailable`, and raises ConditionError for a missing entity or a value `float()` rejects (conditions.py). The ConditionsChecker code that handles the raised error was not checked. | None yet. | `sim/conditions.ts` |
 | R-39b | `state` condition on an absent entity | Assumption | Compares against `""` and fails. | Not documented for this case. | None yet. | `sim/conditions.ts` |
 | R-40 | Numeric parsing of state strings | Verified (HA source) for the classification rules. Assumption: that `parseHaFloat` reproduces CPython `float()` for the forms listed here. | `classifyNumeric(value, above?, below?)` returns `no_match` for `null`, `unknown` and `unavailable`. A string accepted by `parseHaFloat` is compared as in R-10 (`match` or `no_match`). Anything else is `error`. `parseHaFloat` mirrors the Python `float()` grammar: surrounding whitespace, optional sign, decimal digits with single underscores between digits, optional fraction, optional exponent, and case-insensitive `nan`, `inf`, `infinity`. It rejects `""` and `"0x10"`. `"nan"` therefore matches every threshold. JS `Number()` is not used for classification, because it accepts `""` and `"0x10"`, accepts `"Infinity"` only with that exact capitalisation, and rejects `"nan"`, `"inf"` and `"1_000"`. Only ASCII digits and ASCII whitespace are accepted; CPython also accepts other Unicode decimal digits and whitespace, which are `error` here. In P0, numeric states come from sensor reports that write `String(number)`, so exotic forms are unlikely, but they are handled. | HA source: `async_numeric_state` treats `unknown` and `unavailable` as non-numeric and False without error, and raises for any other value that Python `float()` rejects (conditions.py). | None yet. | `sim/numeric.ts` (`parseHaFloat`, `classifyNumeric`) |
+| R-41 | Target of `Advance("to_next_timer")` | Assumption (Hauntproof modelling choice, not an HA fact) | The command moves the clock to the time of the next live queue entry of any kind: a `for:` wait timer, a `delay` timer, or a sensor report scheduled through the `EnvironmentPort`. With no live entry in the queue the clock stays where it is, and the per-instant count is kept (R-30). The command name `to_next_timer` is unchanged. | The explorer's "to next timer" step must also reach sensor reports scheduled by the environment model (M3). If it targeted timers only, a pending sensor report with no pending timer would leave the clock in place, so that step could never deliver the report (for example the lux report in a feedback loop). HA has no such command. | None (not an HA behaviour). | `sim/simulator.ts` (`apply`) |
 
 ### Part 3: Gaps in the fixture set
 
@@ -294,6 +295,7 @@ export function simulate(
 - Initialise the `numeric_state` armed table from the initial state store (R-09).
 - Run the event loop to quiescence per command.
 - Keep the trace append-only and ordered.
+- The `trace` and `warnings` accessors return the internal append-only arrays through readonly types, not copies; `snapshot()` and `simulate()` return copies.
 
 ### Component: Result and error types
 
@@ -325,7 +327,14 @@ export interface RunawayOutcome {
   eventsProcessed: number;
   /** Index of the last TraceStep before the halt. Use as Violation.stepIndex. */
   lastStepIndex: number;
-  /** Automations that started a run in this instant, in order of first start. */
+  /**
+   * Automations whose runs were started or restarted at this instant since the clock last
+   * advanced (across apply calls), in first-start order, without duplicates. Empty exactly when
+   * no automation started or restarted at this instant: environment events alone (EnvCommand,
+   * sensor reports, the state changes they cause, timer expiries that start no run) reached the
+   * bound. An empty list means the runaway is environment-only; the explorer (M4) should not report
+   * it as an automation-interaction (RunawayLoop) ghost. That classification is M4's decision, out of scope here.
+   */
   involvedAutomationIds: string[];
 }
 
@@ -367,7 +376,7 @@ export interface SimSnapshot {
 
 The explorer (M4) turns a `RunawayOutcome` into the `RunawayLoop` ghost (ghost class `runaway`).
 
-`internal_invariant` is returned as a value if a queue entry refers to a timer that does not exist, or if `runs.start` in `handleFire` returns `undefined` (a second live run for one automation). Both indicate an engine bug, and both halt the simulator. No exception is thrown or caught.
+`internal_invariant` is returned as a value if a queue entry refers to a timer that does not exist, if a `delay` timer fires whose run is not live, is not `waiting`, or is waiting on a different `delayTimerId` (an orphaned delay timer), or if `runs.start` in `handleFire` returns `undefined` (a second live run for one automation). All three indicate an engine bug, and all three halt the simulator. No exception is thrown or caught.
 
 ### Component: EnvironmentPort (M3 hook)
 
@@ -717,7 +726,7 @@ function advanceTo(target: TimeMs): { kind: "advanced"; horizonReached: boolean 
     const r = drainInstant();
     if (r.kind !== "drained") return r;
   }
-  moveClock(limit);                               // Advance(0) or no live timer: limit === now, no reset
+  moveClock(limit);                               // Advance(0) or no live scheduled event: limit === now, no reset
   return { kind: "advanced", horizonReached: target > bounds.horizonMs };
 }
 ```
@@ -731,13 +740,14 @@ function advanceTo(target: TimeMs): { kind: "advanced"; horizonReached: boolean 
 ```ts
 function apply(cmd: EnvCommand): ApplyResult {
   if (halted) return { ok: false, error: { code: "halted", reason: halted } };
-  const err = validate(cmd);                       // area exists for Motion and SetAmbient (unknown_area), opaque trigger valid, deltaMs >= 0
+  const err = validate(cmd);                       // area exists for Motion and SetAmbient (unknown_area), opaque trigger valid, !(deltaMs >= 0) rejected
   if (err) return { ok: false, error: err };
   const first = trace.length;
   eventsThisApply = 0;                             // per-command counters; instantCount is NOT reset here
   maxThisApply = 0;
   if (cmd.kind === "Advance") {
     emit({ channel: "env", event: { kind: "EnvCommand", command: cmd } });
+    // to_next_timer: next scheduled event of any kind (timer or sensor report), or now if none (R-41)
     const target = cmd.deltaMs === "to_next_timer" ? (queue.peekTime() ?? now) : now + cmd.deltaMs;
     const r = advanceTo(target);
     return finish(first, r);
@@ -748,7 +758,7 @@ function apply(cmd: EnvCommand): ApplyResult {
 ```
 
 **Preconditions:** none beyond a valid `EnvCommand` (invalid ones are returned as errors).
-**Postconditions:** On `ok: true` and `quiescent`, no live event exists at or before `now`. On error, the trace is unchanged. Commands are validated before any trace step is emitted, so a rejected command leaves no half-applied state. `validate` checks the area of `SetAmbient` itself, with the same rule and error shape as `resolveCommand` uses for `Motion` (`{ code: "unknown_area", area }`, looked up by `Area.id`, no layout counts as unknown), because `resolveCommand` yields no writes for `SetAmbient` and does not look at its area. `finish` builds `QuiescentOutcome` from `eventsThisApply` and `maxThisApply`.
+**Postconditions:** On `ok: true` and `quiescent`, no live event exists at or before `now`. On error, the trace is unchanged. Commands are validated before any trace step is emitted, so a rejected command leaves no half-applied state. `validate` checks the area of `SetAmbient` itself, with the same rule and error shape as `resolveCommand` uses for `Motion` (`{ code: "unknown_area", area }`, looked up by `Area.id`, no layout counts as unknown), because `resolveCommand` yields no writes for `SetAmbient` and does not look at its area. For a numeric `deltaMs`, `validate` tests `!(deltaMs >= 0)`, so `Advance(NaN)` is also rejected as `negative_advance`. `finish` builds `QuiescentOutcome` from `eventsThisApply` and `maxThisApply`.
 
 ### Dispatch
 
@@ -964,13 +974,17 @@ function onTimerFired(id: string): SimError | undefined {
                       describeWaitExpiry(rec), { kind: "TimerFired", id }, step);   // conditions at expiry (R-13)
   } else {
     const run = runs.byId(rec.runId);
-    if (run && run.status === "waiting") advanceRun(run);
+    if (run === undefined || run.status !== "waiting" || run.delayTimerId !== id) {
+      return { code: "internal_invariant", detail: `delay timer ${id} has no run waiting on it` };   // orphaned delay timer
+    }
+    delete run.delayTimerId;                     // consumed by take
+    advanceRun(run);
   }
   return undefined;
 }
 ```
 
-Because cancelled timers are removed from the queue, a `TimerFired` for an unknown id signals an engine defect, not a normal case.
+Because cancelled timers are removed from the queue, a `TimerFired` for an unknown id signals an engine defect, not a normal case. The same holds for an orphaned delay timer, whose run is not live, is not `waiting`, or is waiting on a different `delayTimerId`: a restart cancels the old run's delay timer before it stops the run (R-16), so this cannot happen from valid inputs. Both cases return `internal_invariant`, and `drainInstant` halts the simulator.
 
 ### Fire: conditions, then mode (R-12, R-14 to R-17)
 
@@ -1070,7 +1084,7 @@ function advanceRun(run: Run): void {
 
 ### Runaway involvement
 
-`startedThisInstant` records the ids of automations that started a run during the current instant, in order of first start, and is cleared only when the clock moves to a later instant (`moveClock`). Like `instantCount`, it carries across `apply` calls at the same instant. It gives M6 a candidate set for the cycle without extra tracing.
+`startedThisInstant` records the ids of automations whose run was started or restarted during the current instant, in order of first start, without duplicates (it stays empty when only environment events occur at the instant), and is cleared only when the clock moves to a later instant (`moveClock`). Like `instantCount`, it carries across `apply` calls at the same instant. It gives M6 a candidate set for the cycle without extra tracing.
 
 ## Correctness Properties
 
@@ -1104,7 +1118,7 @@ If an automation step has `runOutcome: "restarted"` for run `r1` at time `t`, th
 
 **Validates: Requirements 6.1, 6.2, 6.3, 6.5**
 
-For an automation with a `numeric_state` trigger without `for`, take the sequence of values written to that entity. Between two consecutive `automation` steps caused by that trigger there is at least one value that classifies as `no_match` (out of range, `unknown` or `unavailable`). A value that classifies as `error` does not count, because it does not re-arm the entity (R-08, R-09). Before the first such step, the entity was armed at t = 0 or some earlier value classified as `no_match`. For a trigger with `for`, a fire at time `T` implies every value written in `[T - for, T]` classifies as `match`, and the value written at `T - for` matched while the entity was armed (R-11).
+For an automation with a `numeric_state` trigger without `for`, take the sequence of values written to that entity. Between two consecutive `automation` steps caused by that trigger there is at least one value that classifies as `no_match` (out of range, `unknown` or `unavailable`). A value that classifies as `error` does not count, because it does not re-arm the entity (R-08, R-09). Before the first such step, the entity was armed at t = 0 or some earlier value classified as `no_match`. For a trigger with `for`, a fire at time `T` implies that the value written at `T - for` (the write that started the wait) classified as `match` while the entity was armed (R-11), and that every value written in the half-open window `[T - for, T)` after that start write classifies as `match`. A write at exactly `T` is not constrained, because the expiry is processed before a same-instant cancelling change (R-37). With `for: 0`, only the start write is checked. Because the store applies writes immediately (A-ORD (a)), conditions evaluated at expiry (R-13) can see a same-instant cancelling value.
 
 ### Property 6: cascade bound (PB-8, R-30)
 
@@ -1116,7 +1130,7 @@ For every virtual instant, the total number of events processed at that instant 
 
 **Validates: Requirements 10.3**
 
-For a `runaway` outcome, `lastStepIndex < trace.length`, `involvedAutomationIds` is non-empty and every id belongs to the IR.
+For a `runaway` outcome, `lastStepIndex < trace.length`, and `involvedAutomationIds` equals the ids of the automations with a `started` or `restarted` automation step at the runaway instant (since the clock last advanced, across `apply` calls), in first-start order, without duplicates, with every id belonging to the IR. The list is empty exactly when no such step exists, that is, when environment events alone (EnvCommand, sensor reports, the state changes they cause, and timer expiries that start no run) reached the bound. Example: with `cascadeBound` 1 and one `ManualToggle`, the EnvCommand uses the only allowed event and the light's `StateChanged` is refused before any trigger matches, giving `{"kind":"runaway","time":0,"eventsProcessed":1,"lastStepIndex":1,"involvedAutomationIds":[]}`. At the default bound of 1,000 an empty list needs at least 1,000 environment events at one instant with no automation starting. An empty list means the runaway is environment-only; the explorer (M4) should not report it as an automation-interaction (RunawayLoop) ghost. That classification is M4's decision and is out of scope here.
 
 ### Property 8: premature off (S2, `single`)
 
@@ -1140,7 +1154,7 @@ Automation: door `to: on`, `for: 5 s`, action: alarm helper on. Commands: `Door 
 
 **Validates: Requirements 2.6**
 
-After a restart cancels a delay set for `t + D`, `Advance("to_next_timer")` moves to the next live timer and never to `t + D` unless a live timer exists there.
+After a restart cancels a delay set for `t + D`, `Advance("to_next_timer")` moves to the next scheduled event (timer or sensor report, R-41) and never to `t + D` unless a live scheduled event exists there.
 
 ### Property 12: writes are changes
 
@@ -1294,7 +1308,7 @@ The testing-and-security rule allows only `parseAutomations` to catch unexpected
 
 ### Scenario: internal invariant failure
 
-**Condition**: a `TimerFired` for an unregistered timer, or `runs.start` in `handleFire` returning `undefined` because the automation still has a live run.
+**Condition**: a `TimerFired` for an unregistered timer, a `TimerFired` for an orphaned delay timer (its run is not live, is not `waiting`, or is waiting on a different `delayTimerId`), or `runs.start` in `handleFire` returning `undefined` because the automation still has a live run.
 **Response**: `apply` returns `{ ok: false, error: { code: "internal_invariant" } }` and the simulator halts.
 **Recovery**: this means an engine defect. A regression test is required (every bug gets one).
 
@@ -1337,7 +1351,7 @@ Files under `packages/engine/test/sim/`.
 - `actions.test.ts`: service mapping (R-28), no-change writes, unknown service warning, opaque action skip, `delay` 0.
 - `commandResolver.test.ts`: each `EnvCommand` mapping (R-27) and the `unknown_area` error.
 - `fixtures.test.ts`: S2 (`single`, `restart`) and S3 as simulated fixtures (SP-8 to SP-10). These are Hauntproof results only. The "real HA" columns stay empty until M9.
-- `cascade.test.ts`: planted zero-delay loop yields `runaway` at the 1,001st event, then `halted`. "R-30: commands at the same instant share one count": with a small `cascadeBound` (set through `bounds`), several commands applied at one instant without a time advance each stay below the bound alone but exceed it together, and the last one returns `runaway`. The test first asserts each command's own event count, so the setup is checked rather than assumed. Variants: `Advance(0)` and `Advance("to_next_timer")` with no live timer between the commands still give `runaway`; an `Advance` to a later instant between them does not.
+- `cascade.test.ts`: planted zero-delay loop yields `runaway` at the 1,001st event, then `halted`. "R-30: commands at the same instant share one count": with a small `cascadeBound` (set through `bounds`), several commands applied at one instant without a time advance each stay below the bound alone but exceed it together, and the last one returns `runaway`. The test first asserts each command's own event count, so the setup is checked rather than assumed. Variants: `Advance(0)` and `Advance("to_next_timer")` with no live scheduled event between the commands still give `runaway`; an `Advance` to a later instant between them does not.
 - `horizon.test.ts`: SP-18.
 - `simulator.validate.test.ts`: `invalid_duration` for negative and non-finite `delay` and `for:` durations (first offending one in IR order, zero accepted), and `RunTable.list()` order after a restart of a lower-index automation.
 - `trace.test.ts`: SP-16 shape and causal links on S2.
@@ -1393,7 +1407,7 @@ Every bug found later gets a regression test or property, in a `bugfix-*` spec w
 
 ## Open Items for Review
 
-1. **`Advance` with `to_next_timer` and no live timer.** The design leaves time unchanged and emits the `env` step. It does not reset the cascade count (R-30). The explorer may prefer to skip such commands.
+1. **`Advance` with `to_next_timer` and no live scheduled event (R-41).** The design leaves time unchanged and emits the `env` step. It does not reset the cascade count (R-30). The explorer may prefer to skip such commands.
 
 
 

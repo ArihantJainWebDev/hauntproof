@@ -524,9 +524,12 @@ export function createSimulator(
    *   `causedByStep`. Conditions are evaluated now, at expiry, not when the wait
    *   started (R-13, read from HA source and not yet checked against real HA).
    * - A delay resumes its run through `advanceRun`. A restart cancels the old run's
-   *   delay timer before the run is stopped (R-16), so a delay whose run is not live
-   *   and waiting on this timer does not occur; if it did, nothing is resumed and no
-   *   action of a stopped run executes (R-17, inferred).
+   *   delay timer before the run is stopped (R-16), so a delay timer whose run is not
+   *   live, is not `waiting`, or is waiting on a different `delayTimerId` (an orphaned
+   *   delay timer) does not occur from valid inputs. It is an engine defect, returned
+   *   as `internal_invariant` with a detail naming the failed condition; `drainInstant`
+   *   halts and nothing is resumed (Requirement 13.6). The timer step already emitted
+   *   stays in the append-only trace.
    */
   function onTimerFired(id: string): SimError | undefined {
     const rec = timers.take(id);
@@ -537,10 +540,24 @@ export function createSimulator(
       return handleFire(rec.automationIndex, rec.triggerIndex, describeWaitExpiry(rec), { ...event }, step);
     }
     const run = runs.byId(rec.runId);
-    if (run !== undefined && run.status === "waiting" && run.delayTimerId === id) {
-      delete run.delayTimerId; // consumed by take
-      advanceRun(run);
+    // Orphaned delay timer (Requirement 13.6): report which of the three conditions failed.
+    if (run === undefined) {
+      return { code: "internal_invariant", detail: `delay timer ${id}: run ${rec.runId} is not live` };
     }
+    if (run.status !== "waiting") {
+      return {
+        code: "internal_invariant",
+        detail: `delay timer ${id}: run ${rec.runId} is ${run.status}, not waiting`,
+      };
+    }
+    if (run.delayTimerId !== id) {
+      return {
+        code: "internal_invariant",
+        detail: `delay timer ${id}: run ${rec.runId} is waiting on delay timer ${run.delayTimerId ?? "none"}`,
+      };
+    }
+    delete run.delayTimerId; // consumed by take
+    advanceRun(run);
     return undefined;
   }
 
