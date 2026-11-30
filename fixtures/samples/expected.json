@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "status": "expected, not yet verified",
+  "houses": {
+    "hollow-house": {
+      "expectedGhosts": [
+        {
+          "id": "hollow-lux-loop",
+          "ghostClass": "poltergeist",
+          "monitorSentence": "THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 10 TIMES IN 1 minute",
+          "involvedAutomationIds": ["dark-motion-light", "bright-light-off"],
+          "mechanism": "dark-motion-light turns light.living_room on when motion is on and lux is below 50; the environment model raises sensor.living_room_lux to ambient plus the light contribution after the report interval, crossing above 300; bright-light-off turns the light off; lux falls back below 50 and the numeric_state trigger of dark-motion-light fires again. The light is expected to flip about once per report interval, which would exceed 10 flips in 1 minute.",
+          "sources": [
+            "https://community.home-assistant.io/t/i-turn-on-the-lights-when-the-luminance-lux-is-low-but-then/635267"
+          ],
+          "status": "expected, not yet verified"
+        },
+        {
+          "id": "hollow-hallway-premature-off",
+          "ghostClass": "phantom",
+          "monitorSentence": "WHILE binary_sensor.hallway_motion IS on THE HOUSE SHALL NOT light.hallway IS off FOR LONGER THAN 5 seconds",
+          "involvedAutomationIds": ["hallway-motion-light"],
+          "mechanism": "hallway-motion-light runs in single mode: on a motion on transition it turns light.hallway on, waits a fixed 1 minute delay, then turns it off. While binary_sensor.hallway_motion stays on, new motion is ignored (single mode), so the pending off still runs and the light turns off with motion still on, staying off longer than the 5 second tolerance. A shorter sequence is also expected to violate the Invariant: Motion(hallway, on) held on until the delay ends, expected as 2 commands: Motion(hallway, on), Advance(2 min). mode: restart alone is not expected to remove that sequence, because a held motion sensor makes no new on transition, so there is nothing to restart and the pending off still runs.",
+          "sources": [
+            "https://community.home-assistant.io/t/automation-modes-solved/308361",
+            "https://community.home-assistant.io/t/trying-to-create-an-automation-with-three-motion-sensors/697980/55"
+          ],
+          "status": "expected, not yet verified",
+          "expectedFixOutcomes": [
+            {
+              "template": "restart_mode",
+              "expectedReverification": "ghost persists",
+              "status": "expected, not yet verified"
+            }
+          ],
+          "notes": "A \"turn off when motion clears\" fix template is planned for M7 and does not exist yet; no expected outcome is listed for that planned template."
+        }
+      ]
+    },
+    "quiet-house": {
+      "expectedGhosts": [],
+      "assumptions": [
+        "Planned check: seed 42 with the default budget (300 runs, at most 20 commands per run, 8 second timeout). This is the planned check, not an outcome.",
+        "The Invariant sentence relies on the updated rule (D-5): a Counted_Bad_Interval needs an Entry_Step with a cause, so a light.hallway off state entered by ManualToggle or present as an initial state is not a violation. Only an automation-caused write into the forbidden state counts.",
+        "bright-light-off cannot fire while ambient is at most 600 lx: day ambient 600 plus the light.living_room contribution 350 is 950, below the 1000 lx off threshold. The 50 lx margin is a chosen number, not a measurement.",
+        "dark-motion-light has no numeric_state trigger on lux, so a fall in lux cannot start it and no lux loop forms.",
+        "These are hand-derived expectations under D-1 (explorer M4 not built yet); whether they hold is checked later by P0-13."
+      ]
+    }
+  }
+}

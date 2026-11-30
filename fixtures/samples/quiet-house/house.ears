@@ -1,0 +1,3 @@
+THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 10 TIMES IN 1 minute
+WHILE binary_sensor.hallway_motion IS on THE HOUSE SHALL NOT light.hallway IS off FOR LONGER THAN 5 seconds
+WHEN person.alex IS not_home AND person.sam IS not_home THE HOUSE SHALL lock.front_door IS locked WITHIN 2 minutes

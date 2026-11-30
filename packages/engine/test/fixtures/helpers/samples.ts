@@ -9,7 +9,7 @@ export const SAMPLES_DIR: string = fileURLToPath(
   new URL("../../../../../fixtures/samples/", import.meta.url),
 );
 
-export const HOUSES: readonly string[] = ["hollow-house"];
+export const HOUSES: readonly string[] = ["hollow-house", "quiet-house"];
 
 export interface LoadedHouse {
   readonly house: string;
