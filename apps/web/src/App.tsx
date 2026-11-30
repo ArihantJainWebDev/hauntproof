@@ -24,7 +24,7 @@ import { AssumptionsPanel } from "./components/AssumptionsPanel";
 import { Drawer } from "./components/Drawer";
 import { SampleSelector } from "./components/SampleSelector";
 import { ReplayDrawer } from "./components/ReplayDrawer";
-import { FILE_SIZE_CAP, readFileAsText } from "./import/fileGate";
+import { readFileAsText, rejectionMessage } from "./import/fileGate";
 import { sampleById, samples } from "./samples";
 import { parserService } from "./services/parser";
 
@@ -32,10 +32,9 @@ type Theme = "seance" | "daylight";
 type Route = "landing" | "investigate";
 
 const traceRows = [
-  { time: "21:00:00.000", channel: "ENV", label: "motion.living_room → on", color: "text-env-lux" },
-  { time: "21:00:00.004", channel: "AUTO", label: "Dark & motion → light on", color: "text-auto" },
-  { time: "21:00:02.004", channel: "SENSOR", label: "lux.living_room reports 362 lx", color: "text-env-lux" },
-  { time: "21:00:02.006", channel: "AUTO", label: "Too bright → light off", color: "text-ghost" },
+  { time: "21:00:00", channel: "ENV", label: "motion.living_room → on" },
+  { time: "21:00:00", channel: "AUTO", label: "Dark & motion → light on" },
+  { time: "21:00:02", channel: "SENSOR", label: "lux.living_room reports 362 lx" },
 ];
 
 function readRoute(): Route {
@@ -152,11 +151,11 @@ function TracePreview() {
         <div className="hidden w-[210px] border-l border-border pl-5 sm:block">
           <p className="eyebrow mb-4">Causal chain</p>
           <div className="space-y-4">
-            {traceRows.slice(0, 3).map((row, index) => (
-              <div className="relative pl-4" key={row.time}>
-                {index < 2 && <span className="absolute bottom-[-14px] left-[3px] top-4 w-px bg-border" />}
-                <span className={`absolute left-0 top-1 h-1.5 w-1.5 rounded-full ${index === 2 ? "bg-ghost" : "bg-accent"}`} />
-                <p className="font-mono text-[9px] text-text-3">{row.time.slice(0, 8)} · {row.channel}</p>
+            {traceRows.map((row, index) => (
+              <div className="relative pl-4" key={row.label}>
+                {index < traceRows.length - 1 && <span className="absolute bottom-[-14px] left-[3px] top-4 w-px bg-border" />}
+                <span className={`absolute left-0 top-1 h-1.5 w-1.5 rounded-full ${index === traceRows.length - 1 ? "bg-ghost" : "bg-accent"}`} />
+                <p className="font-mono text-[9px] text-text-3">{row.time} · {row.channel}</p>
                 <p className="mt-1 text-[11px] leading-4 text-text-2">{row.label}</p>
               </div>
             ))}
@@ -310,7 +309,7 @@ function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme)
   };
   const importDroppedFile = (file: File) => {
     const result = readFileAsText(file, (text) => { setYaml(text); setImportAlert(null); }, (message) => setImportAlert(message));
-    if (!result.ok) setImportAlert(result.reason === "extension" ? `${file.name} is not supported. Choose .yaml, .yml or .txt.` : `${file.name} is ${file.size.toLocaleString()} bytes. The limit is ${FILE_SIZE_CAP.toLocaleString()} bytes.`);
+    if (!result.ok) setImportAlert(rejectionMessage(file, result.reason));
   };
 
   return <div className="min-h-screen bg-bg text-text">

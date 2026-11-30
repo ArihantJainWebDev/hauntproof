@@ -26,4 +26,10 @@ export function readFileAsText(file: File, onText: (text: string) => void, onFai
   return gate;
 }
 
+export function rejectionMessage(file: Pick<File, "name" | "size">, reason: "extension" | "size") {
+  return reason === "extension"
+    ? `${file.name} is not a supported file. Choose .yaml, .yml or .txt.`
+    : `${file.name} is ${file.size.toLocaleString()} bytes. The limit is ${FILE_SIZE_CAP.toLocaleString()} bytes.`;
+}
+
 export const acceptedExtensions = ACCEPTED_EXTENSIONS.join(",");

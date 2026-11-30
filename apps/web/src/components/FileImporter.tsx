@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { FileUp } from "lucide-react";
-import { FILE_SIZE_CAP, acceptedExtensions, readFileAsText, shouldReadFile } from "../import/fileGate";
+import { acceptedExtensions, readFileAsText, rejectionMessage } from "../import/fileGate";
 
 interface FileImporterProps {
   onText: (text: string) => void;
@@ -11,22 +11,11 @@ export function FileImporter({ onText }: FileImporterProps) {
   const [alert, setAlert] = useState<string | null>(null);
 
   const readFile = (file: File) => {
-    const gate = shouldReadFile(file.name, file.size);
-    if (!gate.ok) {
-      setAlert(gate.reason === "extension"
-        ? `${file.name} is not a supported file. Choose .yaml, .yml or .txt.`
-        : `${file.name} is ${file.size.toLocaleString()} bytes. The limit is ${FILE_SIZE_CAP.toLocaleString()} bytes.`);
-      return;
-    }
     const result = readFileAsText(file, (text) => {
       onText(text);
       setAlert(null);
     }, setAlert);
-    if (!result.ok) {
-      setAlert(result.reason === "extension"
-        ? `${file.name} is not a supported file. Choose .yaml, .yml or .txt.`
-        : `${file.name} is ${file.size.toLocaleString()} bytes. The limit is ${FILE_SIZE_CAP.toLocaleString()} bytes.`);
-    }
+    if (!result.ok) setAlert(rejectionMessage(file, result.reason));
   };
 
   return <div className="flex flex-wrap items-center gap-2">

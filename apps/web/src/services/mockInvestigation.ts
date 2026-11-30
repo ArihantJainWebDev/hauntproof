@@ -1,7 +1,6 @@
 import type {
   Assumptions,
   Budget,
-  Coverage,
   EnvCommand,
   Finding,
   IR,
