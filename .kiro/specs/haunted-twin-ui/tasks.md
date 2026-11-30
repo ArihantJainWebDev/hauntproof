@@ -1,5 +1,9 @@
 # Implementation Plan: haunted-twin-ui
 
+## Status (30 Nov 2026)
+
+Not started as specified. Early previews on mock data exist on the `ui` branch: `ReplayDrawer.tsx` (state fold, playback, causal list), a static room plan from `layout.json`, and a trace timeline. The real worker integration is blocked until the explorer (M4), monitors (M5), causal annotation (M6) and fixes (M7) exist in the engine. The tasks that can be done now without the engine, and the blockers, are listed in `docs/UI_HANDOFF.md`.
+
 ## Overview
 
 Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contracts outward: public engine exports and worker protocol, service integration, trace projection, replay controls, SVG twin, causal explanation, fixes, export/share, and release gates. Do not build a second simulator in `apps/web`. Every task ends with focused validation; milestone checkpoints commit and push to `origin`, never `upstream`.

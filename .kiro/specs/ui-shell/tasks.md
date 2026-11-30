@@ -1,5 +1,25 @@
 # Implementation Plan: ui-shell
 
+## Status (30 Nov 2026)
+
+Much of the UI is already built on the `ui` branch, but no task below is fully complete: most are missing their tests, and several are missing service seams or states. The checkboxes stay unticked until each task's tests pass. The current state, the ordered list of what's left and what is blocked are in `docs/UI_HANDOFF.md`. Read that file before picking up a task.
+
+| Task | State |
+|---|---|
+| 1.1 Scaffold | Built. Missing `test/helpers/fc.ts`. |
+| 2.1 Tokens, fonts | CSS tokens and fonts built. Missing the typed `src/theme/tokens.ts` table and its test. |
+| 2.2 Theme toggle | Built, with a toggle test. Missing the contrast test. |
+| 3.1 Routing, layout | Built. Breakpoints switch at 1024 px instead of 900/1280, and there is no Sources drawer mode. |
+| 4.1 Landing | Built. Hero diverges from Req 1.9 (see handoff). Tests partial. |
+| 6.1–6.3 Editor, diagnostics, coverage | Editor, diagnostics and coverage chip/panel built. Missing `markers.ts` (opaque and approximated-mode markers), focusable markers, and properties 1 and 4. |
+| 7.1 Spec editor service | Editor only. No `SpecCheckService`, stub or mock. |
+| 8.1 File import | Built, with unit tests. Missing property 2. |
+| 8.2 Sample loader | Built. Missing the overwrite confirmation. |
+| 9.1–9.3 Investigation | Mock run, readouts and finding cards built. Missing the service interface, stub, reducer, timeout and failure states, diagnostics blob, and properties 3 and 6. |
+| 11.1 Assumptions, empty states | Built with static defaults. Missing the Forbidden_Word scan. |
+| 11.2 Persistence | Not started. |
+| 12.1–12.2 Scans, e2e | Not started. Manual dist checks only. |
+
 ## Overview
 
 Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind CSS 4, following `design.md`. Work proceeds from scaffold and tokens, through the shell and editors, to services and states, and ends with e2e, accessibility and build-output checks. Engine types in `packages/engine/src/types.ts` are used unchanged. Dependencies are added with `pnpm add --save-exact`, and the lockfile is committed. Property tests use fast-check with at least 100 runs and print the seed on failure. Every task ends with a commit and a push to `origin`. Never push to `upstream`.
