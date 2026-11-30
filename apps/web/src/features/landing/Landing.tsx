@@ -8,7 +8,7 @@ import { EarsSentence, ghostClassFor } from "./EarsSentence";
 import { LoopDiagram } from "./LoopDiagram";
 import { YamlSnippet } from "./YamlSnippet";
 
-const REPO_URL = "https://github.com/arnavsx3/hauntproof";
+const REPO_URL = "https://github.com/Dhruv-Mishra-dm/hauntproof";
 const SHARED_ENTITIES = ["light.living_room", "sensor.living_room_lux"];
 const FALLBACK_SENTENCE = "THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 3 TIMES IN 10 minutes.";
 
@@ -102,8 +102,8 @@ export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: T
                 : <button className="btn btn-secondary btn-lg" disabled title="The Hollow House sample is not in this build yet." type="button"><Play aria-hidden="true" size={15} strokeWidth={1.5} /> Investigate the Hollow House</button>}
               <a className="btn btn-secondary btn-lg" href="#/investigate"><Upload aria-hidden="true" size={15} strokeWidth={1.5} /> Bring your own automations</a>
             </div>
-            {!sample && <p className="mt-3 text-[12px] text-text-3">The Hollow House sample is not in this build yet.</p>}
-            <p className="mt-5 flex items-start gap-2 text-[13px] leading-5 text-text-3">
+            {!sample && <p className="mt-3 text-[12px] text-text-2">The Hollow House sample is not in this build yet.</p>}
+            <p className="mt-5 flex items-start gap-2 text-[13px] leading-5 text-text-2">
               <LockKeyhole aria-hidden="true" className="mt-[3px] shrink-0 text-accent" size={14} strokeWidth={1.5} />
               <span><span>Runs entirely in your browser.</span> <span>Nothing is uploaded.</span></span>
             </p>
@@ -117,7 +117,7 @@ export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: T
               <GhostGlyph className="text-ghost" kind="poltergeist" size={18} />
               How a lux loop forms in the Hollow House
             </h2>
-            <p className="text-[12px] text-text-3">An explanation built from the sample's automations, not a live result.</p>
+            <p className="text-[12px] text-text-2">An explanation built from the sample's automations, not a live result.</p>
           </div>
           <LoopDiagram sentence={loopSentence} />
         </section>
@@ -133,7 +133,7 @@ export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: T
               <div className="flex flex-row flex-wrap items-center justify-center gap-2 py-2 md:flex-col md:gap-3">
                 <span aria-hidden="true" className="hidden h-12 w-px bg-ghost/40 md:block" />
                 <Connector label="light.living_room" />
-                <span className="text-[12px] text-text-3">both touch</span>
+                <span className="text-[12px] text-text-2">both touch</span>
                 <Connector label="sensor.living_room_lux" />
                 <span aria-hidden="true" className="hidden h-12 w-px bg-ghost/40 md:block" />
               </div>
@@ -156,7 +156,7 @@ export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: T
                 </span>
                 <h3 className="text-[15px] font-semibold text-text">{stage.title}</h3>
                 <p className="mt-2 text-[13px] leading-[22px] text-text-2">{stage.body}</p>
-                <p className="mt-3 font-mono text-[11px] leading-[18px] text-text-3">{stage.detail}</p>
+                <p className="mt-3 font-mono text-[11px] leading-[18px] text-text-2">{stage.detail}</p>
               </li>
             ))}
           </ol>
@@ -173,7 +173,7 @@ export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: T
             <div className="panel overflow-hidden">
               <div className="flex h-11 items-center justify-between border-b border-border px-4">
                 <span className="text-[13px] font-semibold text-text">house.ears</span>
-                <span className="text-[12px] text-text-3">Hollow House sample</span>
+                <span className="text-[12px] text-text-2">Hollow House sample</span>
               </div>
               <ul className="divide-y divide-border">
                 {sentences.map((sentence) => {
@@ -241,7 +241,7 @@ export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: T
       </main>
 
       <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-4 px-5 py-8 text-[13px] text-text-3 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-4 px-5 py-8 text-[13px] text-text-2 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <div className="flex items-center gap-4"><Brand /><span className="hidden sm:inline">Find the ghosts that live between your automations.</span></div>
           <div className="flex items-center gap-5">
             <span>MIT licensed</span>

@@ -29,7 +29,7 @@ export function CoveragePanel({ coverage, onSelectLine }: CoveragePanelProps) {
       {missing > 0 && (
         <ul className="mt-5 flex flex-col gap-1.5">
           {coverage.unsupported.map((item, index) => (
-            <li key={`${item.automationId}-${item.reason}-${index}`}>
+            <li data-testid="coverage-item" key={`${item.automationId}-${item.reason}-${index}`}>
               <button className="flex w-full items-start gap-3 rounded-control border border-border bg-bg px-3 py-2.5 text-left transition-colors duration-[120ms] enabled:hover:border-warn" disabled={!item.range} onClick={() => item.range && onSelectLine(item.range.start.line)} type="button">
                 <span className="w-9 shrink-0 font-mono text-[11px] tabular-nums text-warn">{item.range ? `L${item.range.start.line}` : "–"}</span>
                 <span className="min-w-0">

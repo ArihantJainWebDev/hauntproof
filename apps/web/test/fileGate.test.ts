@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FILE_SIZE_CAP, shouldReadFile } from "./fileGate";
+import { FILE_SIZE_CAP, shouldReadFile } from "../src/import/fileGate";
 
 describe("shouldReadFile", () => {
   it("accepts supported extensions at the exact size cap", () => {

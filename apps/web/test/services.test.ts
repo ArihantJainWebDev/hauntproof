@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { parseAutomations } from "@hauntproof/engine";
+import { INVESTIGATION_UNAVAILABLE, investigationStub } from "../src/services/investigationStub";
+import { productionServices, selectServices } from "../src/services/select";
+import { SPEC_CHECK_UNAVAILABLE, specCheckStub } from "../src/services/specCheckStub";
+import { fixStub } from "../src/services/fixStub";
+import { MOCK_SCENARIOS, createMockInvestigationService } from "../src/services/mock/investigationMock";
+import { mockSpecDiagnostics } from "../src/services/mock/specCheckMock";
+import type { InvestigationEvent } from "../src/services/types";
+
+const BUDGET = { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 };
+const IR = parseAutomations("- id: a\n  triggers:\n    - platform: state\n      entity_id: light.a\n  actions:\n    - service: light.turn_on\n      target:\n        entity_id: light.b\n");
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.useRealTimers();
+});
+
+describe("production stubs", () => {
+  it("spec check stub returns exactly one info diagnostic", async () => {
+    expect(await specCheckStub.check("WHILE x IS on, y SHALL be on.")).toEqual([{ severity: "info", message: SPEC_CHECK_UNAVAILABLE }]);
+    expect(specCheckStub.isMock).toBe(false);
+  });
+
+  it("investigation stub is unavailable and never emits", () => {
+    vi.useFakeTimers();
+    const onEvent = vi.fn();
+    investigationStub.start(IR, "", BUDGET, onEvent);
+    vi.advanceTimersByTime(60_000);
+    expect(onEvent).not.toHaveBeenCalled();
+    expect(investigationStub.available).toBe(false);
+    expect(investigationStub.unavailableReason).toBe(INVESTIGATION_UNAVAILABLE);
+  });
+
+  it("fix stub is unavailable", () => {
+    expect(fixStub.available).toBe(false);
+    expect(fixStub.isMock).toBe(false);
+  });
+});
+
+describe("selectServices", () => {
+  it("uses the mocks outside production", async () => {
+    const services = await selectServices();
+    expect(services.specCheck.isMock).toBe(true);
+    expect(services.investigation.isMock).toBe(true);
+    expect(services.mockControls?.scenarios).toEqual(MOCK_SCENARIOS);
+  });
+
+  it("uses the stubs in production mode", async () => {
+    vi.stubEnv("MODE", "production");
+    const services = await selectServices();
+    expect(services).toBe(productionServices);
+    expect(services.investigation).toBe(investigationStub);
+    expect(services.specCheck).toBe(specCheckStub);
+    expect(services.mockControls).toBeUndefined();
+  });
+});
+
+describe("mock investigation", () => {
+  const run = (scenario: (typeof MOCK_SCENARIOS)[number]) => {
+    vi.useFakeTimers();
+    const service = createMockInvestigationService(scenario);
+    const events: InvestigationEvent[] = [];
+    const handle = service.start(IR, "", BUDGET, (event) => events.push(event));
+    return { events, handle };
+  };
+
+  it.each([
+    ["findings", "done"],
+    ["zero", "done"],
+    ["timeout", "timeout"],
+    ["failure", "failed"],
+    ["slow", "done"],
+  ] as const)("scenario %s ends with %s", (scenario, last) => {
+    const { events } = run(scenario);
+    vi.advanceTimersByTime(10_000);
+    expect(events.at(-1)?.kind).toBe(last);
+    expect(events.slice(0, -1).every((event) => event.kind === "progress")).toBe(true);
+  });
+
+  it("zero scenario returns no findings and the full bound", () => {
+    const { events } = run("zero");
+    vi.advanceTimersByTime(10_000);
+    const done = events.at(-1);
+    expect(done?.kind === "done" && done.result.findings).toEqual([]);
+    expect(done?.kind === "done" && done.result.bound.sequences).toBe(300);
+  });
+
+  it("cancel stops every later event synchronously", () => {
+    const { events, handle } = run("slow");
+    vi.advanceTimersByTime(600);
+    const seen = events.length;
+    handle.cancel();
+    vi.advanceTimersByTime(10_000);
+    expect(events.length).toBe(seen);
+  });
+});
+
+describe("mock spec check", () => {
+  it("flags only lines that do not start with a pattern keyword", () => {
+    const diagnostics = mockSpecDiagnostics("THE HOUSE SHALL NOT light.a FLIP MORE THAN 3 TIMES IN 10 minutes.\n\n  turn the lights off\nWHEN x IS on, y SHALL be on WITHIN 10 seconds.");
+    expect(diagnostics).toHaveLength(1);
+    expect(diagnostics[0].range?.start).toEqual({ line: 3, col: 3 });
+  });
+});
