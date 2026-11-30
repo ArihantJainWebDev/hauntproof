@@ -1,0 +1,16 @@
+# S2 `single` motion light, legacy Home Assistant syntax (task 17.1).
+# Same automation as s2-single.yaml, written with the pre-2024.10 keys:
+# `trigger:` / `platform:`, `action:` / `service:` and a top-level `entity_id`.
+- id: s2_motion_light
+  alias: S2 motion light
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.hall_motion
+      to: "on"
+  action:
+    - service: light.turn_on
+      entity_id: light.hall
+    - delay: "00:00:10"
+    - service: light.turn_off
+      entity_id: light.hall

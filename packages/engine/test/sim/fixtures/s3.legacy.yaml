@@ -1,0 +1,14 @@
+# S3 state trigger with `for:` reset, legacy Home Assistant syntax (task 17.1).
+# Same automation as s3.yaml, written with the pre-2024.10 keys:
+# `trigger:` / `platform:`, `action:` / `service:` and a top-level `entity_id`.
+- id: s3_door_alarm
+  alias: S3 door open for 5 s turns the alarm on
+  mode: single
+  trigger:
+    - platform: state
+      entity_id: binary_sensor.front_door
+      to: "on"
+      for: "00:00:05"
+  action:
+    - service: input_boolean.turn_on
+      entity_id: input_boolean.alarm
