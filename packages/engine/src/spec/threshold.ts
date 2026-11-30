@@ -6,20 +6,32 @@ import { isThresholdToken, type Token } from "./tokenize";
  * Threshold parsing for `ABOVE` / `BELOW` Atoms (Req 6.3, 6.5, 6.6).
  */
 
-/** Maximum integer digits in a Threshold_Token (Req 6.5). */
-export const MAX_THRESHOLD_INTEGER_DIGITS = 15;
-/** Maximum fraction digits in a Threshold_Token (Req 6.5). */
-export const MAX_THRESHOLD_FRACTION_DIGITS = 6;
+/**
+ * Max_Threshold_Digits: the most Significant_Digits a Threshold_Token may
+ * have (Req 6.5). Any decimal with at most 15 significant digits maps to a
+ * distinct double, so it prints back to an equivalent Threshold_Token.
+ */
+export const MAX_THRESHOLD_DIGITS = 15;
 
 export type ThresholdResult =
   | { ok: true; value: number }
   | { ok: false; diagnostic: Diagnostic };
 
 /**
+ * Count the Significant_Digits of a Threshold_Token: remove the sign and the
+ * `.`, strip all leading zeros, and count the digits left (trailing zeros
+ * count). `0.000001` → 1, `-2.5` → 2, `300` → 3, `1.50` → 3, `-0.0` → 0.
+ */
+export function significantDigits(text: string): number {
+  const digits = text.replace("-", "").replace(".", "");
+  return digits.replace(/^0+/, "").length;
+}
+
+/**
  * Parse a Threshold_Token (`^-?[0-9]+(\.[0-9]+)?$`) into its numeric value.
  *
  * Errors (at the Token's range) when the Token is not a Threshold_Token, or
- * has more than 15 integer digits or more than 6 fraction digits (Req 6.5).
+ * has more than MAX_THRESHOLD_DIGITS Significant_Digits (Req 6.5).
  * Negative zero (`-0`, `-0.0`, ...) is stored as `0` (Req 6.6).
  */
 export function parseThreshold(tok: Token): ThresholdResult {
@@ -34,27 +46,12 @@ export function parseThreshold(tok: Token): ThresholdResult {
     };
   }
 
-  const unsigned = text.startsWith("-") ? text.slice(1) : text;
-  const dot = unsigned.indexOf(".");
-  const intDigits = dot < 0 ? unsigned.length : dot;
-  const fracDigits = dot < 0 ? 0 : unsigned.length - dot - 1;
-
-  if (intDigits > MAX_THRESHOLD_INTEGER_DIGITS) {
+  if (significantDigits(text) > MAX_THRESHOLD_DIGITS) {
     return {
       ok: false,
-      diagnostic: err(
-        `Threshold "${text}" has ${intDigits} integer digits; at most ${MAX_THRESHOLD_INTEGER_DIGITS} are allowed.`,
-        { range: tok.range },
-      ),
-    };
-  }
-  if (fracDigits > MAX_THRESHOLD_FRACTION_DIGITS) {
-    return {
-      ok: false,
-      diagnostic: err(
-        `Threshold "${text}" has ${fracDigits} fraction digits; at most ${MAX_THRESHOLD_FRACTION_DIGITS} are allowed.`,
-        { range: tok.range },
-      ),
+      diagnostic: err(`number has too many digits (max ${MAX_THRESHOLD_DIGITS})`, {
+        range: tok.range,
+      }),
     };
   }
 

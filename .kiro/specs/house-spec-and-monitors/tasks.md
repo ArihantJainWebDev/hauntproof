@@ -105,86 +105,94 @@ Rules that apply to every task:
 - [x] 5. Checkpoint: tokenizer and parser basics
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise. This is a commit point.
 
-- [ ] 6. Validate entities and states
-  - [~] 6.1 Implement `spec/entities.ts`
+  - [x] 5.1 Apply review fixes: threshold digit limit and sentence trimming
+    - `src/spec/threshold.ts`: replace `MAX_THRESHOLD_INTEGER_DIGITS` (15) and `MAX_THRESHOLD_FRACTION_DIGITS` (6) with one `MAX_THRESHOLD_DIGITS = 15` limit on Significant_Digits (drop the sign and the `.`, strip all leading zeros, count the rest; trailing zeros count). Over the limit, return an error Diagnostic with the exact message `number has too many digits (max 15)` and the Token's range
+    - Update `test/spec/threshold.test.ts`: accept exactly 15 Significant_Digits (`123456789012345`, `0.0000001234567890123` with 13, `-12345678901234.5`) and reject 16 (`123456789012345.6`, `1234567890123456`, `1.000000000000000`) with the exact message at the Token range; replace the old 16-integer-digit and 7-fraction-digit tests accordingly (`0.0000001` with 1 Significant_Digit is now accepted); keep `300`, `-2.5`, `0.000001` accepted and the `-0` tests
+    - `src/spec/lines.ts`: in `toSentence`, trim trailing whitespace again after dropping the trailing `.`, so the Sentence text and its range never end in whitespace
+    - Add unit tests in `test/spec/lines.test.ts`: `rule .` and `rule .  # c` both give the Sentence `rule` with its end column just after the `e`; a Line ` . ` is blank
+    - Run `pnpm verify`
+    - _Requirements: 1.5, 1.7, 6.5_
+
+- [x] 6. Validate entities and states
+  - [x] 6.1 Implement `spec/entities.ts`
     - `KnownEntities` type; `validateEntity(tok, known)` returns an error Diagnostic (severity error) naming the unknown entity, with `suggestion` the closest ID by `levenshtein`, ties lexicographic, and no `suggestion` when the set is empty; `domainOf(id)`
     - Internal helper `collectKnownEntities(ir, layout?)`: trigger `entityIds`, condition `entityId` at any nesting depth, service action `entityIds`, Layout `lights[].entityId`, `luxSensors`, `motionSensors`, `doors`; sorted and de-duplicated
     - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5_
 
-  - [~] 6.2 Implement `spec/states.ts`
+  - [x] 6.2 Implement `spec/states.ts`
     - `FIXED_STATE_DOMAINS` table from the design (plus `unknown` and `unavailable` for every fixed domain)
     - `validateState(entityId, stateTok)`: case-sensitive Valid_State check for fixed domains, error at the state Token listing the Valid_States with the closest one as `suggestion` (ties lexicographic); any State_Token for other domains
     - `requireNumericDomain(entityId, opTok)`: error at the `ABOVE`/`BELOW` Token stating that the entity has no numeric state
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-  - [~] 6.3 Write unit tests for entity validation in `test/spec/entities.test.ts`
+  - [x] 6.3 Write unit tests for entity validation in `test/spec/entities.test.ts`
     - Unknown `light.livng` suggests `light.living`; a tie picks the lexicographically smallest; empty Known_Entities gives no `suggestion`; severity is `error`; `collectKnownEntities` on a small IR and Layout includes nested condition entities and is sorted and de-duplicated
     - _Requirements: 9.1, 9.2, 9.3, 9.5_
 
-  - [~] 6.4 Write unit tests for state validation in `test/spec/states.test.ts`
+  - [x] 6.4 Write unit tests for state validation in `test/spec/states.test.ts`
     - `light` with `on`, `off`, `unknown`, `unavailable` accepted; `On` rejected (case-sensitive) with `on` as `suggestion`; `lock` with `open` lists `locked`, `unlocked`, `unknown`, `unavailable`; `sensor` and `input_number` accept any State_Token; `ABOVE` on `light.hall` rejected at the `ABOVE` Token; `ABOVE` on `sensor.lux` accepted
     - _Requirements: 10.1, 10.2, 10.3, 10.4_
 
-- [ ] 7. Implement `parseHouseSpec`
-  - [~] 7.1 Implement `spec/parseHouseSpec.ts`
+- [x] 7. Implement `parseHouseSpec`
+  - [x] 7.1 Implement `spec/parseHouseSpec.ts`
     - Size cap first: `new TextEncoder().encode(text).length > 65_536` returns zero monitors and one error Diagnostic naming the 64 KB limit and the actual byte count, before tokenizing
     - For each Line: `toSentence`, skip blank, `tokenize`, `parseSentence`, then validate every entity (one Diagnostic per unknown Token), every state and every numeric atom; a Sentence with any error Diagnostic adds no Monitor; a clean Sentence adds one Monitor in Line order with `sentence` set to the Sentence text and `range` covering it
     - Pure and deterministic; no network, file or environment access
     - This file is not listed in the design's module table; it holds the orchestration the design's flowchart assigns to `parseHouseSpec`
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 9.2, 9.4_
 
-  - [~] 7.2 Write unit tests for `parseHouseSpec` in `test/spec/parseHouseSpec.test.ts`
+  - [x] 7.2 Write unit tests for `parseHouseSpec` in `test/spec/parseHouseSpec.test.ts`
     - The three worked examples end to end with Known_Entities, including `sentence` and `range`; empty text and comment-only text give zero monitors and zero error Diagnostics; a bad Sentence between two good ones gives two monitors in Line order
     - A Sentence with two unknown entities gives two Diagnostics and no Monitor; size cap at exactly 65,536 bytes (no size-cap Diagnostic) and 65,537 bytes (zero monitors, one Diagnostic naming 65536 and 65537), measured with multi-byte characters as well
     - _Requirements: 1.1, 1.5, 1.6, 1.7, 1.8, 1.9, 9.2, 9.4_
 
-  - [~] 7.3 Write property test for totality in `test/spec/parseHouseSpec.total.property.test.ts`
+  - [x] 7.3 Write property test for totality in `test/spec/parseHouseSpec.total.property.test.ts`
     - **Property 4: Parser is total and never throws**
     - Generate arbitrary strings, mixtures of valid and corrupted Sentences, and arbitrary Known_Entities; assert a `HouseSpec` is returned without throwing, every Diagnostic has a non-empty `message`, and the monitor count equals the number of Sentences with no error Diagnostic
     - **Validates: Requirements 1.1, 1.3, 1.7, 1.8, 21.5**
 
-  - [~] 7.4 Write property test for determinism in `test/spec/parseHouseSpec.determinism.property.test.ts`
+  - [x] 7.4 Write property test for determinism in `test/spec/parseHouseSpec.determinism.property.test.ts`
     - **Property 5: Parser determinism**
     - Parsing the same text and Known_Entities twice gives deeply equal `HouseSpec` values
     - **Validates: Requirements 1.4**
 
-  - [~] 7.5 Write property test for the size cap in `test/spec/sizeCap.property.test.ts`
+  - [x] 7.5 Write property test for the size cap in `test/spec/sizeCap.property.test.ts`
     - **Property 6: Size cap boundary**
     - Generate strings with UTF-8 length near 65,536 (ASCII and multi-byte fillers); at most 65,536 bytes never yields the size-cap Diagnostic; more yields zero monitors and exactly one error Diagnostic naming the limit and the actual byte count
     - **Validates: Requirements 1.9**
 
-- [ ] 8. Implement the Pretty_Printer and round-trip properties
-  - [~] 8.1 Implement `spec/print.ts`
+- [x] 8. Implement the Pretty_Printer and round-trip properties
+  - [x] 8.1 Implement `spec/print.ts`
     - `printMonitor(m)`: canonical Sentence per pattern from `grammar.ts`, upper-case Keywords, single spaces, `TIMES` after the flip count, no trailing period
-    - Duration with the largest unit that divides it exactly (hours, minutes, seconds), singular for 1 and plural otherwise; threshold in plain decimal without an exponent (at most 6 fraction digits, no trailing zeros)
+    - Duration with the largest unit that divides it exactly (hours, minutes, seconds), singular for 1 and plural otherwise; threshold in plain decimal without an exponent, written from the digits of `String(value)` (no trailing zeros; `1.234567890123e-7` prints as `0.0000001234567890123`)
     - _Requirements: 11.1, 11.2, 11.3_
 
-  - [~] 8.2 Create spec generators in `test/spec/helpers/specGen.ts`
-    - fast-check arbitraries for valid `Monitor` values of all three kinds over a given Known_Entities set, with whole-second durations, valid states per domain and thresholds within the digit limits
+  - [x] 8.2 Create spec generators in `test/spec/helpers/specGen.ts`
+    - fast-check arbitraries for valid `Monitor` values of all three kinds over a given Known_Entities set, with whole-second durations, valid states per domain and thresholds within 15 significant digits
     - An arbitrary for valid surface-form Sentences: varied Keyword case, extra spaces and tabs, singular or plural units, optional trailing period, optional trailing Comment
     - A helper `stripMeta(m)` that removes `range` and `sentence`
     - _Requirements: 11.4, 11.5, 11.6_
 
-  - [~] 8.3 Write unit tests for the printer in `test/spec/print.test.ts`
+  - [x] 8.3 Write unit tests for the printer in `test/spec/print.test.ts`
     - Printing the three worked Monitors gives the canonical Sentences; 3,600,000 ms prints `1 hour`, 7,200,000 `2 hours`, 90,000 `90 seconds`, 60,000 `1 minute`; thresholds `0.000001`, `-2.5`, `300` print without exponent
     - _Requirements: 11.1, 11.2, 11.3_
 
-  - [~] 8.4 Write property test for the Monitor round trip in `test/spec/roundtrip.property.test.ts`
+  - [x] 8.4 Write property test for the Monitor round trip in `test/spec/roundtrip.property.test.ts`
     - **Property 1: Monitor → print → parse round trip**
     - Using `specGen`, `parseHouseSpec(printMonitor(m), known)` gives exactly one Monitor equal to `m` after `stripMeta`
     - **Validates: Requirements 11.1, 11.2, 11.3, 11.4, 11.7**
 
-  - [~] 8.5 Write property test for surface-form stability in `test/spec/surfaceForm.property.test.ts`
+  - [x] 8.5 Write property test for surface-form stability in `test/spec/surfaceForm.property.test.ts`
     - **Property 2: Surface-form parse → print → parse stability**
     - Parse a generated surface-form Sentence, print each Monitor, parse again; the Monitors are equal after `stripMeta`
     - **Validates: Requirements 11.5, 11.7, 2.2, 2.3, 2.5, 7.2**
 
-  - [~] 8.6 Write property test for print idempotence in `test/spec/printIdempotence.property.test.ts`
+  - [x] 8.6 Write property test for print idempotence in `test/spec/printIdempotence.property.test.ts`
     - **Property 3: Print idempotence**
     - `printMonitor` then parse then `printMonitor` gives the same text as the first `printMonitor`
     - **Validates: Requirements 11.6, 11.7**
 
-- [~] 9. Checkpoint: parser, validation and printer
+- [x] 9. Checkpoint: parser, validation and printer
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 10. Implement runner primitives
@@ -357,7 +365,7 @@ Rules that apply to every task:
     { "id": 2, "tasks": ["2.3", "2.4", "3.3", "3.4", "4.2"] },
     { "id": 3, "tasks": ["4.3", "4.5"] },
     { "id": 4, "tasks": ["4.4", "4.6"] },
-    { "id": 5, "tasks": ["5"] },
+    { "id": 5, "tasks": ["5.1"] },
     { "id": 6, "tasks": ["6.1", "6.2", "8.1", "8.2"] },
     { "id": 7, "tasks": ["6.3", "6.4", "7.1", "8.3"] },
     { "id": 8, "tasks": ["7.2", "7.3", "7.4", "7.5", "8.4", "8.5", "8.6"] },

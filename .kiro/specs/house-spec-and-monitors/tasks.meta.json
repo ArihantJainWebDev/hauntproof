@@ -1,5 +1,30 @@
 {
-  "pbtResults": {},
+  "pbtResults": {
+    "7.3 Write property test for totality in `test/spec/parseHouseSpec.total.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041866771
+    },
+    "8.4 Write property test for the Monitor round trip in `test/spec/roundtrip.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041868724
+    },
+    "7.4 Write property test for determinism in `test/spec/parseHouseSpec.determinism.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041876189
+    },
+    "7.5 Write property test for the size cap in `test/spec/sizeCap.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041867771
+    },
+    "8.5 Write property test for surface-form stability in `test/spec/surfaceForm.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041869778
+    },
+    "8.6 Write property test for print idempotence in `test/spec/printIdempotence.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796041870375
+    }
+  },
   "executionHistory": {
     "1.1 Implement `spec/diagnostics.ts` and `spec/range.ts`": [
       {
@@ -312,6 +337,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035964881
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796040882113
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041000635
       }
     ],
     "6.2 Implement `spec/states.ts`": [
@@ -319,6 +354,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035965047
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796040883391
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041001429
       }
     ],
     "6.3 Write unit tests for entity validation in `test/spec/entities.test.ts`": [
@@ -326,6 +371,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035965223
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041255656
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041411819
       }
     ],
     "6.4 Write unit tests for state validation in `test/spec/states.test.ts`": [
@@ -333,6 +388,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035965443
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041258230
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041413190
       }
     ],
     "7.1 Implement `spec/parseHouseSpec.ts`": [
@@ -340,6 +405,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035965621
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041258774
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041415756
       }
     ],
     "7.2 Write unit tests for `parseHouseSpec` in `test/spec/parseHouseSpec.test.ts`": [
@@ -347,6 +422,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035965763
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041424818
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041601378
       }
     ],
     "7.3 Write property test for totality in `test/spec/parseHouseSpec.total.property.test.ts`": [
@@ -354,6 +439,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035965922
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041425878
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041602824
       }
     ],
     "7.4 Write property test for determinism in `test/spec/parseHouseSpec.determinism.property.test.ts`": [
@@ -361,6 +456,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035966059
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041427867
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041605077
       }
     ],
     "7.5 Write property test for the size cap in `test/spec/sizeCap.property.test.ts`": [
@@ -368,6 +473,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035966200
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041429139
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041607256
       }
     ],
     "8.1 Implement `spec/print.ts`": [
@@ -375,6 +490,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035966379
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796040884196
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041002903
       }
     ],
     "8.2 Create spec generators in `test/spec/helpers/specGen.ts`": [
@@ -382,6 +507,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035966514
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041008718
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041248399
       }
     ],
     "8.3 Write unit tests for the printer in `test/spec/print.test.ts`": [
@@ -389,6 +524,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035966720
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041260538
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041414349
       }
     ],
     "8.4 Write property test for the Monitor round trip in `test/spec/roundtrip.property.test.ts`": [
@@ -396,6 +541,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035966933
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041430190
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041608030
       }
     ],
     "8.5 Write property test for surface-form stability in `test/spec/surfaceForm.property.test.ts`": [
@@ -403,6 +558,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035967098
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041615581
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041703036
       }
     ],
     "8.6 Write property test for print idempotence in `test/spec/printIdempotence.property.test.ts`": [
@@ -410,6 +575,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035967259
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041616778
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041701487
       }
     ],
     "9. Checkpoint: parser, validation and printer": [
@@ -417,6 +592,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035967415
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041715908
+      },
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041906093
       }
     ],
     "10.1 Implement `spec/number.ts`": [
@@ -669,6 +854,39 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796037064063
+      }
+    ],
+    "5.1 Apply review fixes: threshold digit limit and sentence trimming": [
+      {
+        "executionId": "ff2e893a-71cb-4f8f-9bf7-9a139131e10a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796040452284
+      },
+      {
+        "executionId": "ff2e893a-71cb-4f8f-9bf7-9a139131e10a",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796040604132
+      }
+    ],
+    "6. Validate entities and states": [
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041413457
+      }
+    ],
+    "7. Implement `parseHouseSpec`": [
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041607435
+      }
+    ],
+    "8. Implement the Pretty_Printer and round-trip properties": [
+      {
+        "executionId": "18908abf-1c1f-43bb-b71f-4bb44192a02f",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796041703209
       }
     ]
   }

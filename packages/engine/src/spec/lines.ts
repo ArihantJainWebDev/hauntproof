@@ -5,8 +5,9 @@
  * A Comment runs from the first `#` to the end of its Line (P0 has no
  * quoted values, so every `#` starts a Comment).
  * A Sentence is the Line with its Comment removed, leading and trailing
- * whitespace trimmed, and one optional trailing `.` dropped. A Line whose
- * Sentence is empty is blank.
+ * whitespace trimmed, one optional trailing `.` dropped, and trailing
+ * whitespace trimmed again, so a Sentence never starts or ends with
+ * whitespace. A Line whose Sentence is empty is blank.
  *
  * Columns are 1-based and count UTF-16 code units (Req 2.1).
  */
@@ -50,7 +51,8 @@ export function toSentence(line: Line): LineSentence {
   const leading = content.length - content.trimStart().length;
   let sentence = content.trim();
   if (sentence.endsWith(".")) {
-    sentence = sentence.slice(0, -1);
+    // Req 1.7: trim again so `rule .` gives `rule`, never `rule `.
+    sentence = sentence.slice(0, -1).trimEnd();
   }
   if (sentence.length === 0) {
     return { blank: true, lineNo: line.lineNo };
