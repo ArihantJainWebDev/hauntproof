@@ -74,6 +74,16 @@ Create hooks through the IDE Agent Hooks panel and commit the generated JSON. Sc
 - `verify-before-stop` (`Stop`): `pnpm typecheck && pnpm lint`
 - `guard-secrets-and-kiro` (`PreToolUse`, `write`): `node scripts/guard.mjs`. Blocks writes of `.env*`, AWS/HA token patterns, and `.gitignore` edits that add `.kiro`.
 
+## Frontend validation gates
+
+- `pnpm -F @hauntproof/web test` runs Vitest in a deterministic jsdom environment; property failures print `{seed, path}`.
+- `pnpm -F @hauntproof/web build` creates the production bundle; `build:test` is the labelled mock build used by shell tests.
+- A production asset scan fails on `HP_MOCK_MARKER`, mock scenario names, forbidden claims, inline script bodies, `innerHTML`, `dangerouslySetInnerHTML`, audio, skull glyphs, gradients, `backdrop-filter`, text shadows, infinite animation, and unapproved network URLs.
+- Playwright checks the keyboard workflow, focus return, reduced motion, both themes, 375/900/1280/1920 widths, no horizontal overflow, CSP, same-origin requests only, and no requests after load.
+- axe checks every shipped state. A finding is not complete until its text causal chain contains the information shown in the SVG twin.
+- Web-worker integration tests verify cancellation, stale-message rejection, deterministic replay, timeout bounds, and that YAML/spec/results never cross a network boundary.
+- Do not fill performance numbers in docs until the benchmark command has produced them. A mocked shell result is labelled and cannot appear in a production build.
+
 ## Security
 
 | Area | Control |

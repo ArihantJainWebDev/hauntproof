@@ -156,3 +156,14 @@ Also keep:
 | MCP | ha-mcp use for the agreement scenarios |
 | PBT | Property list, failures caught, the counterfactual property |
 | Powers | Only if used. Otherwise say "not used" rather than inventing a use. |
+
+## 9. Frontend planning contract
+
+The frontend is planned as two explicit specs rather than one overloaded UI milestone:
+
+- `ui-shell` is M8a. It owns the Tailwind design system, landing, responsive workspace, parser/spec editors, ingestion, honest run states, findings, coverage, assumptions, themes, persistence, CSP, and the browser test harness. It may use labelled development/test mocks, but its production state is an honest unavailable engine state until M8b is connected.
+- `haunted-twin-ui` is M8b. It owns the versioned worker protocol, real investigation adapter, trace projection, SVG twin, replay controls, causal chain, fix/re-verification drawer, export, share fragment, and their release gates. It must never create a parallel simulator in the browser.
+
+The frontend uses React + Vite + Tailwind CSS 4 through the official Vite plugin. Tailwind utilities consume the typed theme tokens and CSS variables from `05`; they are not a second palette. `frontend-engineering.md` governs feature boundaries, service injection, worker messages, typed reducers, focus management, no-network behaviour, and production mock exclusion.
+
+Frontend integration gates are ordered: M8a shell gates first; engine worker and public type exports next; trace projection and replay; then twin, fixes, export/share, and final E2E. A visual placeholder may be shown only for a feature whose service is not connected, and it must be labelled as such. No screenshot, mock finding, fabricated progress, or unmeasured performance number can satisfy an acceptance criterion.

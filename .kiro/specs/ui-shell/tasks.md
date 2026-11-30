@@ -2,13 +2,13 @@
 
 ## Overview
 
-Build the M8a web shell in `apps/web` with Vite, React and TypeScript, following `design.md`. Work proceeds from scaffold and tokens, through the shell and editors, to services and states, and ends with e2e, accessibility and build-output checks. Engine types in `packages/engine/src/types.ts` are used unchanged. Dependencies are added with `pnpm add --save-exact`, and the lockfile is committed. Property tests use fast-check with at least 100 runs and print the seed on failure. Every task ends with a commit and a push to `origin`. Never push to `upstream`.
+Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind CSS 4, following `design.md`. Work proceeds from scaffold and tokens, through the shell and editors, to services and states, and ends with e2e, accessibility and build-output checks. Engine types in `packages/engine/src/types.ts` are used unchanged. Dependencies are added with `pnpm add --save-exact`, and the lockfile is committed. Property tests use fast-check with at least 100 runs and print the seed on failure. Every task ends with a commit and a push to `origin`. Never push to `upstream`.
 
 ## Tasks
 
 - [ ] 1. Scaffold apps/web
   - [ ] 1.1 Create the Vite + React + TS app and pin dependencies
-    - In `apps/web`, run `pnpm add --save-exact react react-dom lucide-react @fontsource/instrument-serif @fontsource/inter @fontsource/jetbrains-mono` and `pnpm add --save-exact -D vite @vitejs/plugin-react typescript @types/react @types/react-dom vitest jsdom @testing-library/react @testing-library/user-event fast-check @playwright/test @axe-core/playwright`; add `@hauntproof/engine` as `workspace:*`
+    - In `apps/web`, run `pnpm add --save-exact react react-dom lucide-react @fontsource/instrument-serif @fontsource/inter @fontsource/jetbrains-mono` and `pnpm add --save-exact -D vite @vitejs/plugin-react @tailwindcss/vite tailwindcss typescript @types/react @types/react-dom vitest jsdom @testing-library/react @testing-library/user-event fast-check @playwright/test @axe-core/playwright`; add `@hauntproof/engine` as `workspace:*`
     - Add `index.html`, `vite.config.ts`, `tsconfig.json` (strict), `vitest.config.ts` (jsdom), `src/main.tsx` and `src/App.tsx`; add scripts `dev`, `build`, `build:test` (`vite build --mode test`), `preview`, `test` (`vitest --run`), `typecheck` and `e2e`
     - Add `test/helpers/fc.ts` (≥100 runs, seed printed on failure) and one smoke render test
     - Extend the root `typecheck` script so it also runs `pnpm -F @hauntproof/web typecheck`; confirm root `pnpm test` and `pnpm typecheck` pass
@@ -16,10 +16,10 @@ Build the M8a web shell in `apps/web` with Vite, React and TypeScript, following
     - _Requirements: 4.6, 7.13, 8.3_
 
 - [ ] 2. Tokens, fonts and themes
-  - [ ] 2.1 Token table, CSS and fonts
-    - Write `src/theme/tokens.ts` with both Themes from doc 05 §2.1 and `src/styles/tokens.css` (`[data-theme="seance"]`, `[data-theme="daylight"]`); add a test that the CSS values equal the table
+  - [ ] 2.1 Tailwind token table, CSS and fonts
+    - Write `src/theme/tokens.ts` with both Themes from doc 05 §2.1 and `src/styles/index.css` with `@import "tailwindcss"`, semantic `@theme inline` mappings, `[data-theme="seance"]`, `[data-theme="daylight"]`, and the reduced-motion layer; add a test that the CSS values equal the table and that all semantic utilities resolve from variables
     - Import the three fonts from `@fontsource/*` in `fonts.css` (self-hosted woff2), and make sure the OFL licence files are copied into `dist/`
-    - Add base styles: 2 px `--accent` focus ring, 120 ms ease-out transitions, and a reduced-motion override setting transitions and animations to none
+    - Configure `@tailwindcss/vite` in `vite.config.ts`; add base styles: 2 px `--accent` focus ring, 120 ms ease-out transitions, and a reduced-motion override setting transitions and animations to none. Add a built-CSS scan for gradients, backdrop blur, text shadows, infinite animation, and unapproved shadow values
     - _Requirements: 12.1, 13.1, 13.8, 13.9, 15.2_
   - [ ] 2.2 Theme toggle, boot script and contrast test
     - Add `public/theme-boot.js` (external, sets `data-theme` before paint, try/catch around `localStorage`), `useTheme` and a Theme_Toggle with `aria-pressed` on both options
@@ -142,7 +142,7 @@ Build the M8a web shell in `apps/web` with Vite, React and TypeScript, following
     - Add a `docs/KIRO_JOURNAL.md` entry written only from real command outputs
     - Commit and push to `origin` (never `upstream`)
 
-- [ ] 13. Final checkpoint - Ensure all tests pass
+- [ ] 13. Final checkpoint - Ensure all tests pass and the Tailwind build is clean
   - Run `pnpm test`, `pnpm typecheck`, both builds and `pnpm -F @hauntproof/web e2e`; fix failures; ask the user if questions arise
   - Commit and push to `origin` (never `upstream`)
 

@@ -56,7 +56,7 @@ v2 wins because its weaknesses could be fixed by **removing** things. Last Out's
 | Temporal simulator (modes, `for:`, delays) | Breadth-first search for exhaustiveness, 3D, SARIF output, the 5th ghost (order-permutation "Doppelgänger") | **Fork your real day (P1).** Seed exploration from the user's recorded history (HA history export or REST API), then branch into futures. This answers the community's "test against recorded history" requests. |
 | Digital twin with Daylight and Séance modes | LLM fix generation | **Deterministic fix templates** per ghost class (add a guard condition, add hysteresis, add a cooldown), each re-verified by the engine. |
 | Ghost personas | "Proves your home is safe" language | **Evidence comes from outside the team:** (a) differential agreement with real HA in Docker on scripted scenarios, and (b) a reproducible benchmark against an LLM reviewer on the same interaction-bug set. |
-| Kiro breadth: specs, property-based testing, hooks, steering, MCP, custom agents | 9 steering files and 8 specs | Consolidate to **5 steering files, 4 specs plus bugfix specs, 5 hooks, 2 agents** |
+| Kiro breadth: specs, property-based testing, hooks, steering, MCP, custom agents | Over-fragmented specs and steering that obscure the actual path | **Keep one steering file per concern and explicit M8a/M8b frontend specs** so the UI can be polished without pretending the engine is complete. |
 
 ### The improved version in one paragraph
 

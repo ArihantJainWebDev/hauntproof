@@ -17,7 +17,7 @@ Constraints:
 
 Process constraints (recorded for the tasks phase, not product behaviour):
 - After each task or chunk of related changes, commit and push to the `origin` remote. Never push to `upstream`.
-- Add dependencies with pinned exact versions at install time (`pnpm add --save-exact`) and commit the lockfile. Keep the dependency set minimal (React and React DOM, a bundler, test tooling; no CodeMirror in M8a per Decision 1; `comlink` arrives in M8b).
+- Add dependencies with pinned exact versions at install time (`pnpm add --save-exact`) and commit the lockfile. The web package uses React, React DOM, Vite, Tailwind CSS 4 with `@tailwindcss/vite`, Lucide React, self-hosted Fontsource fonts, and the test tooling. No CodeMirror in M8a per Decision 1; `comlink` arrives in M8b.
 - Tests: Vitest unit tests for components and logic; fast-check property tests where a universal property exists, printing the seed on failure; Playwright (Chromium) e2e for the shell flow and the network assertion; an axe scan; a keyboard-only run; a reduced-motion snapshot; a viewport sweep at 375, 900, 1280 and 1920 px.
 - At the end of the session, add an entry to `docs/KIRO_JOURNAL.md` written only from real outputs.
 
@@ -322,3 +322,7 @@ The open questions from the first draft are resolved as follows.
 
 - **Requirement 12.7 (contrast).** The token table shows that `--text-3` also falls below 4.5:1 in `daylight` (`#7A808A` on `#F7F7F5` is about 3.7:1). `--text-3` is therefore used only for large or bold text in both Themes.
 - **Requirement 13.2 (Instrument Serif budget).** Finding_Card titles are set in Instrument Serif (Requirement 9.3). The Findings_List counts as one display element however many cards it holds, so a screen still uses at most 3 kinds of Instrument Serif element.
+
+## Tailwind implementation boundary
+
+The Web_App SHALL use Tailwind CSS 4 through the official Vite plugin. Tailwind utilities SHALL consume the typed token table and CSS variables from the UI design specification; Tailwind SHALL NOT introduce a second palette or permit user data to become a class name. The Web_App SHALL use semantic utilities for layout and component states, with custom CSS limited to synchronized editor gutters, native controls, SVG geometry, and browser behaviours that utilities cannot express clearly. The built-CSS scan SHALL continue to reject gradients, backdrop blur, text shadows, infinite animation and unapproved shadows. This styling choice does not change the M8a/M8b product boundary.

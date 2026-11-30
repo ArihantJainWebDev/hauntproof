@@ -4,7 +4,7 @@
 
 M8a / P0-09: the first Hauntproof web app in `apps/web`. It delivers the Landing and Workspace screens, the textarea editors with real `parseAutomations` diagnostics, the coverage chip and panel, run controls and findings over a replaceable Investigation_Service, the Séance / Daylight themes, and the browser security rules. The engine beyond the Parser does not exist yet. The app therefore uses mocks only in development and test builds and honest "not available" stubs in the Production_Build. M8b swaps in the Web Worker engine behind the same interfaces.
 
-Key decisions (from requirements, Decisions 1–6): textarea editors, Parser on the main thread behind `ParserService`, no mocks in production, hash routing with no router dependency, read-only layout text, fonts self-hosted from pinned `@fontsource/*` packages.
+Key decisions (from requirements, Decisions 1–7): textarea editors, Parser on the main thread behind `ParserService`, no mocks in production, hash routing with no router dependency, read-only layout text, fonts self-hosted from pinned `@fontsource/*` packages, and Tailwind CSS 4 through the official Vite plugin with semantic CSS-variable tokens.
 
 ## Architecture
 
@@ -12,7 +12,7 @@ Key decisions (from requirements, Decisions 1–6): textarea editors, Parser on 
 |---|---|---|
 | Bundler | Vite (React plugin) | Static output, `import.meta.env.MODE` for build flags, tree-shakes mock modules |
 | UI | React + React DOM, TypeScript strict | Stack in `architecture-and-tech.md` |
-| Styling | Plain CSS with custom properties per Theme | No CSS-in-JS dependency; the built CSS can be scanned for Banned_Styles |
+| Styling | Tailwind CSS 4 via the official Vite plugin, with custom properties per Theme | Semantic utilities keep components consistent; the small custom CSS surface remains scannable for Banned_Styles |
 | Icons | `lucide-react` (16/20 px, stroke 1.5) plus hand-drawn ghost glyph components | Req 13.5 |
 | Unit / property tests | Vitest (jsdom), `@testing-library/react`, fast-check via a shared `test/helpers/fc.ts` (≥100 runs, seed printed) | Same runner as the engine |
 | E2E | Playwright (Chromium), `@axe-core/playwright` | Req 15, 16 |
@@ -49,8 +49,8 @@ apps/web/
   public/theme-boot.js
   src/
     main.tsx  App.tsx  route.ts
-    styles/tokens.css  base.css  fonts.css  components.css
-    theme/tokens.ts (token table as data, used by the contrast test)  useTheme.ts
+    styles/index.css  styles/fonts.css  styles/allowlisted.css
+    theme/tokens.ts (token table as data, used by contrast and Tailwind token tests)  useTheme.ts
     services/types.ts  select.ts  ServicesContext.tsx
     services/parser.ts  specCheckStub.ts  investigationStub.ts
     services/mock/specCheckMock.ts  investigationMock.ts  fixtures.ts   (dev/test only)
@@ -94,6 +94,10 @@ Pure helpers (property-testable):
 
 Editor: `CodeEditor` is a `<textarea>` with a line-number gutter. A scroll-synced `<div>` renders line numbers and marker buttons as text nodes. `jumpTo(line, col)` computes the offset, calls `setSelectionRange` and focuses the textarea (Req 3.4, 10.5). Drop and paste go to `useFileImport`. Text never goes through `innerHTML` (Req 3.10, 16.6).
 
+### Tailwind token boundary
+
+`src/theme/tokens.ts` is the typed source of truth. `src/styles/index.css` imports Tailwind, maps the token variables through `@theme inline`, defines the `seance` and `daylight` variables, and owns reduced-motion behaviour. Components use semantic names such as `bg-bg`, `text-text`, `border-border`, `font-display`, and `font-mono` rather than literal colours. `allowlisted.css` is limited to the editor gutter, SVG geometry, native controls, and browser behaviours that cannot be expressed clearly with utilities. A build scan covers both generated and custom CSS.
+
 ### Visual identity: a forensic lab at night
 
 - **Séance (default):** the near-black `--bg`, hairline `--border` panels and 10 px radii. The only saturated colour is `--ghost` for evidence, `--accent` for focus and the primary action, and `--warn` for approximations. Séance in M8a only switches colours (P0-Lite); floorplan dimming arrives in M8b.
@@ -101,7 +105,7 @@ Editor: `CodeEditor` is a `<textarea>` with a line-number gutter. A scroll-synce
 - **Run_Controls as instrument readout:** labelled values (`SEQUENCES`, `ELAPSED`, `BUDGET`, `SEED`) in 12/16 Inter caps labels over JetBrains Mono `tabular-nums` values. Values change only when a progress event arrives. There is no bar, percentage or spinner.
 - **Ghost_Glyphs:** 20 px, 1.5-stroke, `currentColor` line SVGs: two curved arrows, a door outline, an infinity sign, and a clock with a slash. Each has `aria-hidden` next to its text label.
 - **Typography:** Instrument Serif for the landing title, Finding_Card titles and one pane heading at most (≤3 kinds per screen). Inter 14/20 for UI text. JetBrains Mono 13/20 for code, IDs and numbers.
-- **Not used:** gradients, backdrop blur, text shadow, infinite animation, extra box-shadows, skulls, particles and audio. Transitions are `120ms ease-out`, and `@media (prefers-reduced-motion: reduce)` sets them to `none`.
+- **Tailwind implementation:** the token table is the source of truth; generated utilities are semantic and user data never enters class names. The production scan covers Tailwind output and the allow-listed CSS surface.
 
 ## Data Models
 
@@ -110,7 +114,7 @@ Editor: `CodeEditor` is a `<textarea>` with a line-number gutter. A scroll-synce
 - **SampleFixture:** `{ id, name, yaml, spec, layout: string | null }`. It is built by `import.meta.glob("../../../fixtures/samples/*/{automations.yaml,house.ears,layout.json}", { query: "?raw", eager: true })`. The list is empty until P0-11 adds fixtures, and `hollow-house` is present only if its folder exists (Req 1.4–1.5, 5.4).
 - **GutterMarker:** `{ line: number, severity: "error" | "warning" | "info", label: string, source: "parser" | "spec" | "coverage", mock: boolean }`.
 - **RunState:** `idle | running{sequences, elapsedMs} | done{result} | timeout{bound, assumptions} | failed{message}`. It is held by a `useInvestigation` reducer, so cancelling returns to `idle` synchronously (Req 7.7).
-- **TokenTable:** `Record<Theme, Record<TokenName, hex>>`. This one table generates `tokens.css` through a tiny build-time check test, so the CSS and the contrast test cannot drift apart (Req 12.1, 12.7).
+- **TokenTable:** `Record<Theme, Record<TokenName, hex>>`. The CSS entry maps this table to theme variables and Tailwind semantic utilities; tests ensure the CSS values, contrast checks, and generated utility names cannot drift apart (Req 12.1, 12.7).
 
 ## Correctness Properties
 

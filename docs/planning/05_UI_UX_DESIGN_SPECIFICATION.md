@@ -49,7 +49,7 @@ The default theme is dark. Daylight is a full light theme. Contrast was checked 
 
 | Role | Font | Size / line height | Notes |
 |---|---|---|---|
-| Display (landing title, ghost names) | **Instrument Serif** (Google Fonts) | 40/44, 28/32 | Restrained gothic touch. Use for at most 3 elements per screen. |
+| Display (landing title, ghost names) | **Instrument Serif** (self-hosted Fontsource package) | 40/44, 28/32 | Restrained gothic touch. Use for at most 3 elements per screen. |
 | UI text | **Inter** | 14/20 body, 13/18 dense, 12/16 meta | Tabular numerals for times |
 | Code / entity IDs / YAML | **JetBrains Mono** | 13/20 | Entity IDs are always in mono |
 
@@ -79,6 +79,15 @@ The default theme is dark. Daylight is a full light theme. Contrast was checked 
 | Reduced motion | With `prefers-reduced-motion`, replay becomes step-by-step with no tweening, and the auras become static fills. |
 | Forbidden | Ambient particles and looping decorative animation |
 
+## 2.7 Frontend styling implementation
+
+The implementation uses React + Vite + Tailwind CSS 4 through the official Vite plugin. Tailwind is a rendering layer, not a second design system:
+
+- `src/theme/tokens.ts` is the typed source of truth for both themes. `src/styles/index.css` maps those values into CSS variables and semantic Tailwind names such as `bg-bg`, `text-text`, `border-border`, `font-display`, and `font-mono`.
+- Components use semantic utilities and typed variant recipes. Literal colours, arbitrary user-derived classes, remote font utilities, and `prose` defaults are not allowed.
+- A small allow-list of custom CSS covers editor gutter synchronisation, native controls, SVG geometry, and browser behaviours that are materially clearer than utilities. The built-CSS scan applies to Tailwind output and those custom rules.
+- Tailwind preflight is explicitly tested against buttons, textareas, focus rings, drawers, tabs, and reduced motion. The visual tokens, not preflight defaults, define the product.
+- M8a's textarea editor and M8b's optional lazy CodeMirror editor share the same typed editor interface, so changing editor technology cannot change diagnostics or keyboard behaviour.
 ### 2.6 Component inventory and states
 
 Every interactive component has **default, hover, focus-visible (2 px `--accent` ring), active, disabled and loading** states.
@@ -87,7 +96,7 @@ Every interactive component has **default, hover, focus-visible (2 px `--accent`
 |---|---|
 | Button | primary, secondary, ghost, danger; a keyboard shortcut hint is shown on hover |
 | Chip | status: ok / warn / ghost / info |
-| Code editor | YAML + spec (CodeMirror 6, or a textarea with a gutter in P0-Lite); inline diagnostics with line markers |
+| Code editor | M8a textarea with a gutter; optional lazy CodeMirror 6 only after the shell gate; inline diagnostics with line markers |
 | Finding card | ghost class glyph, title, spec sentence, involved automations, "Replay" / "Fix" |
 | Timeline | ticks = trace events; colour by channel; keyboard ←/→ steps, Home/End |
 | Causal step row | `[time] [channel icon] event → effect`, with a "why" expander showing the matched trigger |
@@ -100,7 +109,7 @@ Every interactive component has **default, hover, focus-visible (2 px `--accent`
 
 ### Screen 0: Landing (`/`)
 
-- **Hero:** "Find the ghosts that live between your automations." (Instrument Serif), with a 6-second silent loop of a real replay (lux loop) recorded from the product.
+- **Hero:** "Find the ghosts that live between your automations." (Instrument Serif). In M8a, the replay area is a static labelled placeholder. In M8b, it may show a 6-second silent loop only after a real replay recording exists and the source is recorded in the journal.
 - **Two primary actions:**
   - **Investigate the Hollow House** (sample)
   - **Bring your own automations**

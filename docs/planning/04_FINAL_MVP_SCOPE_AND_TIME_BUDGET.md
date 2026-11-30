@@ -18,7 +18,7 @@ Submission work (≈16 h) is budgeted separately and is never cut.
 
 | ID | Feature | Hours | Depends on | Complexity | Test effort | Risk | Judging benefit |
 |---|---|---|---|---|---|---|---|
-| P0-01 | Repo foundation: public GitHub repo, MIT/Apache license, pnpm workspace, CI, `/.kiro` skeleton, 5 steering files, spec drafts | 4 | none | Low | Low | Low | Stage One gate, Kiro |
+| P0-01 | Repo foundation: public GitHub repo, MIT/Apache license, pnpm workspace, CI, `/.kiro` skeleton, 7 steering files, spec drafts | 4 | none | Low | Low | Low | Stage One gate, Kiro |
 | P0-02 | Parser + IR + both syntaxes + custom-tag stubs + diagnostics + coverage | 6 | 01 | Med | Med (PBT round-trip) | Med | Technical credibility |
 | P0-03 | Temporal simulator: event queue, event-jump clock, `state`/`numeric_state` (+`for`), conditions subset, actions subset, `delay`, modes `single`/`restart`, cascade bound | 13 | 02 | **High** | **High** (semantics fixtures + PBT determinism) | **High** | Core innovation |
 | P0-04 | Environment model: lux per area, light contributions, sensor report interval and deadband, assumptions object | 4 | 03 | Med | Med (counterfactual test) | Med | **Frankenstein centrepiece** |
@@ -26,15 +26,15 @@ Submission work (≈16 h) is budgeted separately and is never cut.
 | P0-06 | Explorer: fast-check `commands`/`modelRun`, budget/timeout, seed + replay path, shrinking, local-minimality check | 7 | 03, 04, 05 | Med-High | Med | Med | Core innovation |
 | P0-07 | Counterexample causal annotation (which trigger matched, why) | 4 | 06 | Med | Low | Low | Design, Presentation |
 | P0-08 | Fix templates (restart, hysteresis, `for:`) + re-verification + bound statement + regression detection | 5 | 06, 04 | Med | Med | Med | Impact, Innovation |
-| P0-09 | UI shell: landing, workspace layout, YAML/spec editors with diagnostics, sample loader, run controls, findings list, coverage chip, empty and error states | 6 | 02, 05 | Med | Low | Low | Design |
+| P0-09 | UI shell and design system: React + Vite + Tailwind, landing, responsive workspace, YAML/spec editors with diagnostics, sample/file loader, run states, findings, coverage, assumptions, empty/error states, persistence and frontend test harness | 8 | 02, 05 | Med | Med | Med | Design, credibility, judge walkthrough |
 | P0-10 | Haunted twin: SVG floorplan, timeline scrubber, causal-chain panel, spec-violation highlight, Daylight/Séance modes | 9 | 07, 09 | Med-High | Med (Playwright) | Med | **Design + Presentation** |
 | P0-11 | Sample houses: Hollow (with linked forum provenance) + Quiet control + **pre-registered benchmark bug set** (authored, not yet run) | 3 | 02 | Low | Low | Low | Evidence integrity |
 | P0-12 | **HA agreement harness**: Docker HA, config with `input_*` helpers + template lux sensor, scenario driver (WebSocket capture), 3 scenarios (S1 lux loop, S2 `single` vs `restart`, S3 `for:` reset), agreement report | 7 | 03, 04 | Med | Med | **Med-High** | Technical credibility |
 | P0-13 | E2E (1 full flow) + golden regression of sample-house findings | 2 | 10, 11 | Low | n/a | Low | Reliability |
 | P0-14 | Static deploy + README (related work, limits, assumptions, disclosure) | 3 | all | Low | Low | Low | Required |
-| | **P0 total** | **79 h** | | | | | |
-| | Contingency 18% | **14 h** | | | | | |
-| | **P0 with contingency** | **93 h** | | | | | Fits **Scenario A only** (96 h) |
+| | **P0 total** | **81 h** | | | | | |
+| | Contingency 18% | **15 h** | | | | | |
+| | **P0 with contingency** | **96 h** | | | | | Fits **Scenario A only** (96 h), with no slack |
 
 ## 2. P1: High value. Start only when the P0 acceptance tests pass.
 
@@ -113,3 +113,14 @@ Expectation: **P1-1 and P1-2 fit only if P0 lands early.** Kiro speed-ups are po
 | P0-02, 03, 04, 06, 08, 12 (≈42 h) | P0-01 (shared), 05, 07, 09, 10, 11, 13, 14 (≈37 h) |
 
 Integration points that need synchronous work are in `08`.
+
+## 7. Frontend execution plan
+
+The frontend is deliberately split so polish does not hide missing engine behaviour:
+
+| Phase | Spec | What is built | Hard gate |
+|---|---|---|---|
+| M8a | `.kiro/specs/ui-shell` | React + Vite + Tailwind token system, landing, responsive workspace, textarea editors, real parser diagnostics, sample/file ingestion, honest run states, findings, coverage, assumptions, themes, persistence, CSP and browser test harness | Production build has no mocks; keyboard, axe, reduced-motion, viewport, CSP and no-network checks pass |
+| M8b | `.kiro/specs/haunted-twin-ui` | Versioned worker protocol, real investigation adapter, trace projection, SVG floorplan, causal replay, timeline, fix/re-verification drawer, Markdown/YAML/JSON export, URL-fragment share links | A real `InvestigationResult` can be selected, replayed, explained in text, bounded re-verified where connected, and exported |
+
+Tailwind is pinned as an implementation dependency through `@tailwindcss/vite`. Its semantic utilities consume the existing token table; it does not replace the design system or allow user data into class names. M8a uses the simpler textarea editor and M8b may lazy-load CodeMirror only after the shell gate. No performance figure is considered a result until a reproducible benchmark produces it.

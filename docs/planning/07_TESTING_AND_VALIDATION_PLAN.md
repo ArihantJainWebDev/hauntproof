@@ -151,3 +151,12 @@ Git timestamps serve as the evidence.
 - [ ] YouTube video public, < 3:00, project working in the first 15 s, a spec/hook/steering file shown on screen
 - [ ] Devpost: category Frankenstein; "Kiro" in Built With; Kiro write-up mapped to the rules' questions; URL; repo; video; bonus fields only if eligible
 - [ ] Submitted by Fri 4 Dec 10:00 PT
+
+## 2.5 Frontend phase gates
+
+Frontend validation is split at the same boundary as the implementation specs:
+
+- **M8a shell gate:** production and test builds, Tailwind token/contrast checks, parser diagnostics, labelled mock exclusion, keyboard shell flow, axe on landing/workspace states, reduced-motion behaviour, 375/900/1280/1920 viewport sweep, CSP, same-origin assets only, and no requests after load.
+- **M8b twin gate:** worker protocol lifecycle, cancellation and stale-message tests; deterministic trace projection; keyboard replay and focus return; SVG/text evidence parity; fix outcome wording including the `for:` regression; export/share schema and size checks; axe and no-network checks across replay, fix, timeout, missing-layout, and failure states.
+
+The M8a test build may use labelled mocks. The M8b production gate must consume a real worker result. A screenshot, precomputed result, or passing mock flow does not satisfy the deployed-build acceptance test.

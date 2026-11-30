@@ -11,7 +11,7 @@ Source: docs/planning/03, 04 (P0-01), 08 (M0).
 pnpm workspace (from 08 M0):
 
 - `packages/engine`: `@hauntproof/engine`
-- `apps/web`: React + SVG web app
+- `apps/web`: React + Vite + Tailwind CSS + SVG web app
 - `validation`: HA agreement harness (dev-time only, not shipped)
 - `bench`: AI-reviewer benchmark scripts (P1, separate from the product)
 
@@ -32,7 +32,7 @@ YAML → ① Parser (IR) → ② Temporal simulator ⇄ ③ Environment model �
 
 ## Stack
 
-`yaml` (eemeli, `parseDocument` + `LineCounter`), `zod`, `fast-check` (`fc.commands` + `fc.modelRun`), React, CodeMirror 6 (lazy-loaded; textarea with gutter in P0-Lite), `comlink`, Vitest, Playwright. Minimal dependency set, versions pinned, lockfile committed, `pnpm audit` in CI.
+`yaml` (eemeli, `parseDocument` + `LineCounter`), `zod`, `fast-check` (`fc.commands` + `fc.modelRun`), React, Vite, Tailwind CSS 4 through the official Vite plugin, Lucide React, self-hosted Fontsource fonts, CodeMirror 6 (lazy-loaded after the P0-Lite textarea editor), `comlink`, Vitest, Testing Library and Playwright. Minimal dependency set, versions pinned, lockfile committed, `pnpm audit` in CI. Tailwind utilities are mapped to the design tokens; component-specific CSS is allowed only for editor gutters, SVG geometry, and browser APIs that utilities cannot express.
 
 ## Parser
 
@@ -111,3 +111,21 @@ Re-verification: replay the stored counterexample on the patched IR, run fresh s
 ## Runtime
 
 Fully client-side. No backend, no MCP, no network calls at runtime. Static deploy.
+
+## Frontend architecture
+
+The browser product is a static React + Vite application in `apps/web`. It has no backend, accounts, runtime MCP connection, analytics, or external font/script origin.
+
+- `src/app` owns routing, providers, error boundaries, and global state composition.
+- `src/features` owns user-visible workflows: landing, source ingestion, investigation, replay, findings, fixes, verification, and export.
+- `src/components` contains reusable presentational primitives. Components receive typed data and callbacks; they do not import engine implementations directly.
+- `src/services` contains the parser, house-spec, investigation-worker, fix, export, and share-link adapters. Each adapter has an interface and a production implementation or an explicit unavailable state.
+- `src/worker` is the only browser boundary that starts the engine worker. Messages are discriminated unions, versioned, serializable, cancellable, and contain no functions or DOM values.
+- `src/state` owns reducers and URL/local-storage persistence. Persistence is optional and never required to investigate.
+- `src/styles` owns Tailwind entry CSS, theme variables, font-face imports, and the small allow-listed CSS surface. Tailwind's generated utilities are not a reason to bypass the token system.
+
+Tailwind is a rendering tool, not a design source of truth. The token table in `src/theme/tokens.ts` and the matching CSS variables define colour, type, spacing, radius, and motion. Use semantic utilities such as `bg-bg`, `text-text`, `border-border`, `text-ghost`, and `font-mono`; do not use arbitrary colour literals in JSX. Keep the `seance` and `daylight` themes on the root `data-theme` attribute so the same component tree renders both modes.
+
+M8a may use a textarea with a synchronized line-number gutter. M8b may lazy-load CodeMirror only after the shell is stable. The rest of the UI must not depend on a particular editor implementation.
+
+The engine package re-exports frozen UI-facing types from its public entry point. The web package consumes those types through `@hauntproof/engine`, never through a relative import into `packages/engine/src`.
