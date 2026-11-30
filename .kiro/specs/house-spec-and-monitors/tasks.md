@@ -287,50 +287,50 @@ Rules that apply to every task:
 - [x] 13. Checkpoint: runner and evaluators
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 14. Reference monitor and runner properties
-  - [~] 14.1 Implement the Reference_Monitor in `test/spec/helpers/reference.ts`
+- [x] 14. Reference monitor and runner properties
+  - [x] 14.1 Implement the Reference_Monitor in `test/spec/helpers/reference.ts`
     - Recompute Violations from the definitions of Requirements 12 to 16 with no incremental state: rebuild the full State_Timeline, check every TraceStep and every Deadline against the Observation_Time, apply the same Stability-entity skip for oscillation, and sort as the runner does
     - Use its own small helpers (finite-number check, flip checks) written from the requirement text, not imports of the evaluator files
     - _Requirements: 19.1_
 
-  - [~] 14.2 Create trace generators in `test/spec/helpers/traceGen.ts`
+  - [x] 14.2 Create trace generators in `test/spec/helpers/traceGen.ts`
     - Arbitraries for Traces over a small entity set with contiguous indices and non-decreasing times, Monitor lists of all three kinds, Initial_States and Observation_Times
     - Bias toward same-instant steps, steps exactly at a Deadline, Flips exactly at a window edge, `unknown`, `unavailable`, `nan`, `inf` and other non-numeric states, threshold-equal values, Observation_Times past a Deadline with no new step, Stimulus_Steps, steps with and without `cause`, and flapping entities with and without a `Stability` Monitor
     - An arbitrary for splitting a Trace into contiguous chunks with per-chunk Observation_Times
     - _Requirements: 19.3_
 
-  - [~] 14.3 Write property test for reference agreement in `test/spec/reference.property.test.ts`
+  - [x] 14.3 Write property test for reference agreement in `test/spec/reference.property.test.ts`
     - **Property 8: Monitors agree with the brute-force reference (PB-12)**
     - `runMonitors` and the Reference_Monitor return equal Violation lists for generated inputs
     - **Validates: Requirements 19.1, 19.2, 19.3, 19.4, 12, 13, 14, 15, 16**
 
-  - [~] 14.4 Write property test for chunking independence in `test/spec/chunking.property.test.ts`
+  - [x] 14.4 Write property test for chunking independence in `test/spec/chunking.property.test.ts`
     - **Property 9: Online vs batch / chunking independence**
     - For every generated split (including single-step chunks and the whole Trace), the online runner and `runMonitors` return deeply equal, identically sorted results; running the same inputs twice gives deeply equal results
     - **Validates: Requirements 17.2, 17.3, 17.5, 17.8, 17.9, 19.4**
 
-  - [~] 14.5 Write property test for ordering rejection in `test/spec/ordering.property.test.ts`
+  - [x] 14.5 Write property test for ordering rejection in `test/spec/ordering.property.test.ts`
     - **Property 10: Runner rejects bad ordering without losing state**
     - After a valid prefix, a bad step or Observation_Time returns `kind: "error"` with a non-empty message, does not throw, and `current()` equals its value before the bad call
     - **Validates: Requirements 17.7**
 
-  - [~] 14.6 Write property test for violation uniqueness in `test/spec/uniqueness.property.test.ts`
+  - [x] 14.6 Write property test for violation uniqueness in `test/spec/uniqueness.property.test.ts`
     - **Property 11: At most one violation per monitor and per oscillation entity**
     - At most one Violation per spec Monitor and per oscillation entity; the list is sorted by time, step index and monitor order; `first` is the head
     - **Validates: Requirements 13.3, 14.8, 15.7, 16.6, 17.5, 17.6**
 
-  - [~] 14.7 Write property test for the oscillation skip in `test/spec/oscillationSkip.property.test.ts`
+  - [x] 14.7 Write property test for the oscillation skip in `test/spec/oscillationSkip.property.test.ts`
     - **Property 12: No oscillation violation for an entity with a Stability monitor**
     - With oscillation enabled, no oscillation Violation names a `Stability` entity; the oscillation Violations for other entities equal those for the same inputs with all `Stability` Monitors removed
     - **Validates: Requirements 16.1, 16.7**
 
-- [ ] 15. Public API, documented examples and engineering checks
-  - [~] 15.1 Wire the public API in `spec/index.ts`
+- [x] 15. Public API, documented examples and engineering checks
+  - [x] 15.1 Wire the public API in `spec/index.ts`
     - Re-export `parseHouseSpec`, `printMonitor`, `runMonitors`, `createMonitorRunner`, `ghostClassOf`, `OSCILLATION_MAX_FLIPS`, `OSCILLATION_WINDOW_MS` and the types `KnownEntities`, `MonitorOptions`, `MonitorResult`, `FeedResult`, `MonitorRunner`; no logic
     - The design also re-exports these from `packages/engine/src/index.ts`, which is outside `src/spec/`. Ask the user before making that one-line edit; if declined, leave `src/index.ts` unchanged
     - _Requirements: 16.3, 17.1, 17.3, 18.2_
 
-  - [~] 15.2 Write the 02 §6 example and demo-loop tests in `test/spec/examples.test.ts`
+  - [x] 15.2 Write the 02 §6 example and demo-loop tests in `test/spec/examples.test.ts`
     - Import through `src/spec/index.ts`; parse each example Sentence with `parseHouseSpec`, then run handmade Traces
     - Stability: 4 Automation_Flips of `light.living` within 10 minutes report at the fourth; 3 report none
     - Invariant (S2 `single` timeline: motion on 0 s, off 3 s, on 7 s, light off 10 s): Observation_Time 16 s reports `time` 15,000; 15 s reports none
@@ -338,13 +338,13 @@ Rules that apply to every task:
     - Demo loop: `light.living` flipping 5 times in 60 s by automation with no outside event gives exactly one oscillation Violation with an empty spec; exactly one `Stability` Violation and no oscillation one with `THE HOUSE SHALL NOT light.living FLIP MORE THAN 3 TIMES IN 10 minutes`; a `Stability` Monitor with a high `maxFlips` that never fires still suppresses the oscillation Violation; `ghostClassOf` gives `poltergeist`, `phantom` and `unmet_response`
     - _Requirements: 16.7, 18.1, 18.2, 20.1, 20.2, 20.3_
 
-  - [~] 15.3 Write the source-scan test in `test/spec/sourceScan.test.ts`
+  - [x] 15.3 Write the source-scan test in `test/spec/sourceScan.test.ts`
     - Read every `.ts` file under `packages/engine/src/spec/` recursively as text and assert no `try`, `catch`, `throw`, `Date.now`, `Math.random`, `fetch`, `XMLHttpRequest`, `WebSocket`, `process.`, `require(` or `node:` import
     - Every import path resolves inside `src/spec/` or to `src/types.ts`; none resolves into `src/sim/` or `src/parse/`
     - No string literal contains the word `safe` as a whole word (case-insensitive, so `MAX_SAFE_INTEGER` does not match)
     - _Requirements: 1.2, 18.3, 21.1, 21.2, 21.3, 21.4_
 
-- [~] 16. Final checkpoint
+- [x] 16. Final checkpoint
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

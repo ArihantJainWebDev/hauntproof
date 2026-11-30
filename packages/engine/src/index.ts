@@ -21,4 +21,21 @@ export type {
   SimulatorOptions,
   SimWarning,
 } from "./sim";
+export {
+  collectKnownEntities,
+  createMonitorRunner,
+  ghostClassOf,
+  OSCILLATION_MAX_FLIPS,
+  OSCILLATION_WINDOW_MS,
+  parseHouseSpec,
+  printMonitor,
+  runMonitors,
+} from "./spec";
+export type {
+  FeedResult,
+  KnownEntities,
+  MonitorOptions,
+  MonitorResult,
+  MonitorRunner,
+} from "./spec";
 export type * from "./types";
