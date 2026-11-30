@@ -229,7 +229,7 @@ export function commandArbitraries(t: CommandTargets): Array<fc.Arbitrary<EnvCmd
 export function commandsArbitrary(t: CommandTargets, maxCommands: number, replayPath?: string): fc.Arbitrary<Iterable<EnvCmd>>;
 ```
 
-`commandArbitraries` returns a single-element array holding one weighted `fc.oneof` (X-01), so the kind weights apply. Kinds without targets are left out. Deltas come from `fc.constantFrom(...ADVANCE_DELTAS)`, targets from `fc.constantFrom(...targets)` and booleans from `fc.boolean()`.
+`commandArbitraries` returns a single-element array holding one weighted `fc.oneof` (X-01), so the kind weights apply. The oneof is built from an exported `weightedKinds(targets)` list of `{ kind, weight }`, so a test can check the weights exactly instead of measuring sampled frequencies. Kinds without targets are left out. Deltas come from `fc.constantFrom(...ADVANCE_DELTAS)`, targets from `fc.constantFrom(...targets)` and booleans from `fc.boolean()`.
 
 ### Loop check (`src/explore/loopCheck.ts`)
 
@@ -510,7 +510,9 @@ Same with `environmentEnabled: false`: no finding; `bound.sequences === 300`.
 Lux_Loop_House with `for: "00:02:00"` on the too-bright trigger and the sentence `THE HOUSE SHALL NOT light.living FLIP MORE THAN 10 TIMES IN 1 minute`: a finding for `light.living` whose violation satisfies `isLoopCheckViolation`; `runMonitors` with the parsed sentence on that finding's trace reports no violation for `light.living`.
 
 ### Property 4: Loop_Check unit cases (Req 10, 14.8), example and PBT
-Hand-built traces: 5 flips from 2+ runs with gaps from 1 ms to 10 hours are reported at the 5th flip; a Stimulus_Step after the 4th flip resets; 5 flips from one run are not reported; flips without a `cause` are not counted; `Advance` steps do not reset; an entity is reported once. PBT: on random traces, the Loop_Check agrees with a brute-force reference that recounts from the last stimulus at every step.
+Hand-built traces: 5 flips from 2+ runs with gaps from 1 ms to 10 hours are reported at the 5th flip; a Stimulus_Step after the 4th flip resets; 5 flips from one run are not reported; flips without a `cause` are not counted; `Advance` steps do not reset; an entity is reported once. PBT: on random traces (`size: "max"`, writes weighted toward one entity), the Loop_Check agrees with a brute-force reference that recounts from the last stimulus at every step. The cases where the check fires are covered by fixed example traces checked against the same reference; the generated count is logged only.
+
+**Rule for every property in this design** (testing-and-security steering): no test asserts that a random generator produced at least one case of something. Such a case gets a fixed example test, and generator counts are logged with `console.info` for information only.
 
 ### Property 5: findings are unique per key, chain is minimal (Req 8.1, 8.7, 14.14), example and PBT
 No two findings share a key. Lux-loop `involvedAutomationIds` are exactly the two lux-loop automations; on a house that adds an automation writing `switch.fan` during the counterexample, that automation is absent.
@@ -519,7 +521,7 @@ No two findings share a key. Lux-loop `involvedAutomationIds` are exactly the tw
 For generated distractor houses with a planted lux loop: every stored counterexample with `locallyMinimal: true` loses its key when any single command is removed (checked with `executeRun`).
 
 ### Property 7: planted ghost found (PB-9, Req 14.10), PBT, outer numRuns 10
-For generated distractor houses (from the simulator's `houseArb`, on its own Areas) plus one planted lux loop in a separate Area, or one planted `single`-mode premature-off automation with its `WHILE … SHALL be on` sentence: `explore` with the default budget finds the planted key.
+For generated distractor houses (from the simulator's `houseArb`, on its own Areas) plus one planted lux loop in a separate Area, or one planted `single`-mode premature-off automation with its `WHILE … SHALL be on` sentence: `explore` with the default budget finds the planted key. Two fixed example houses (one per planted ghost, seed 42) are also checked, and the count of cases with distractor findings is logged only.
 
 ### Property 8: determinism (PB-3, Req 12.1, 14.11), PBT, outer numRuns 10
 Two `explore` calls with the same inputs and no clock give deep-equal results.
@@ -544,7 +546,7 @@ For generated houses, every command the arbitrary produces is accepted by `creat
 |---|---|
 | `defaults.test.ts` | `DEFAULT_BUDGET`, `ADVANCE_DELTAS`, `ENGINE_VERSION` equals `package.json`, `resolveBudget` defaults and each invalid field. |
 | `targets.test.ts` | X-11 for layouts with and without sensors, doors, lights, persons and opaque triggers. |
-| `commands.property.test.ts` | Property 12, weights (a statistics check over many samples), `toString` forms. |
+| `commands.property.test.ts` | Property 12; the exported `weightedKinds(targets)` list checked exactly; `toString` forms; sampled kind frequencies logged only. |
 | `seeds.test.ts` | `segmentSeed`: seed 0 is the base, values are 32-bit signed integers, distinct for k = 0..1000. |
 | `loopCheck.test.ts`, `loopCheck.property.test.ts` | Property 4. |
 | `keys.test.ts` | Every row of the key table. |
@@ -557,7 +559,7 @@ For generated houses, every command the arbitrary produces is accepted by `creat
 | `replay.test.ts` | Property 11. |
 | `explore.planted.property.test.ts` | Properties 6, 7. |
 | `explore.determinism.property.test.ts` | Property 8. |
-| `mwp6.test.ts` | `describe.skip("pending P0-11", …)`: Hollow House both P0 ghosts with seed 42 within 10 s (timed in the test with `performance.now`, which test code may use); Quiet House 0 findings. |
+| `mwp6.test.ts` | Hollow House (on `main`): both P0 ghosts with seed 42 within 10 s (timed in the test with `performance.now`, which test code may use). Quiet House: `describe.skip("pending P0-11", …)` until its fixture is on `main`, then 0 findings. |
 | `purity.test.ts` | Static scan of `src/explore/` (Requirement 12.4): banned tokens, and exactly one `try`, in `replay.ts`. Reuses `test/env/helpers/stripComments.ts`. |
 | `claims.test.ts` | No forbidden word in any string literal of `src/explore/` or in titles and sentences the explorer produces. |
 
