@@ -62,11 +62,16 @@ HA documents no ordering for cascades. Our assumption:
 - Its `StateChanged` event is enqueued FIFO at the current instant.
 - Triggered runs start in queue order.
 
-A-ORD is tested against real HA (scenarios S1–S3). Any mismatch is reported, not hidden.
+Two separate assumptions, not part of A-ORD:
+
+- **A-ORD-2:** a run executes inline (synchronously) up to its first `delay`.
+- **A-ORD-3:** when one event matches several triggers, runs start in IR order (automation index, then trigger index).
+
+S1–S3 test end-to-end timing that depends on A-ORD, not A-ORD itself (same-instant order is not observable at the ±1 s real-HA tolerance). Any mismatch is reported, not hidden.
 
 ## Termination bounds
 
-- Cascade bound: 1,000 events at the same instant, reported as a `RunawayLoop` ghost.
+- Cascade bound: 1,000 events at the same virtual instant, counted across commands, reset when the clock advances. Reported as a `RunawayLoop` ghost.
 - Horizon bound: 24 simulated hours per run.
 
 ## Environment model

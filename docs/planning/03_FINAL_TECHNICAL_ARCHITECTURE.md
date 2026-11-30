@@ -116,7 +116,7 @@ Static analysis cannot produce this. An LLM cannot produce it. A single-automati
 | Trigger | Semantics |
 |---|---|
 | `state` with `to`/`from` | Fires on a matching transition. Attribute-only changes are ignored when from/to is set. |
-| `state` + `for` | A pending wait starts on a matching transition and is cancelled by any non-matching change before expiry. With a `to` list, moving to another listed state restarts the timer. **Single-state "leave and return" restart is an inference, to be validated** (HA scenario S3). |
+| `state` + `for` | A wait starts on each matching transition. With `to` set (or neither `from` nor `to`), the wait is cancelled by any change away from the state that started it. With only `from` set, the wait continues until the entity returns to the state it left. Moving to another listed `to` state restarts the timer only if that transition also matches `from` (or `from` is unset); with `from: x, to: [a, b]`, a → b cancels the wait and starts none. Single-state "leave and return" restart is settled by HA source; HA scenario S3 checks it against real HA. Source: [state.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/components/homeassistant/triggers/state.py) and [event.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/helpers/event.py) at commit e8ded26 (`dev`). |
 | `numeric_state` | **Fires only on crossing** from not-matching to matching. "It does not keep firing while the value stays on the same side." With `for`, the value must stay in range for the duration. |
 | Setting a state to its current value | Produces no state-change event. |
 
@@ -124,7 +124,7 @@ Static analysis cannot produce this. An LLM cannot produce it. A single-automati
 
 **Mode semantics (HA docs [V]):**
 - `single`: a new trigger while running is ignored, and logged as "Already running".
-- `restart`: stops the current run, *including a running `delay`*, then starts a new run **only if the conditions pass**.
+- `restart`: conditions are checked first. If they fail, the current run continues and nothing else happens. If they pass, the current run is stopped, *including a running `delay`*, and a new run starts. Source: `AutomationEntity.async_trigger` in [entity.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/components/automation/entity.py) checks conditions before `Script.async_run` in [script.py](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/helpers/script.py) applies the mode (home-assistant/core `dev`, commit e8ded26, read 2026-11-30).
 
 **Cascade ordering (undocumented in HA [V]) — our assumption A-ORD:**
 - Each action's state change is applied immediately.
