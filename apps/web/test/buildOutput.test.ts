@@ -100,6 +100,12 @@ describe("production build output", () => {
     expect(fonts.some((f) => f.includes("jetbrains-mono"))).toBe(true);
   });
 
+  it("ships the OFL licence of every self-hosted font", () => {
+    const licences = read("production", /licenses\/.*-OFL\.txt$/);
+    expect(licences.map((f) => f.file.split("/").pop()).sort()).toEqual(["instrument-serif-OFL.txt", "inter-OFL.txt", "jetbrains-mono-OFL.txt"]);
+    for (const { text } of licences) expect(text).toContain("SIL Open Font License");
+  });
+
   it("JS contains only allow-listed URLs, no audio and no forbidden claim", () => {
     const offenders: string[] = [];
     for (const { file, text } of read("production", /\.js$/)) {

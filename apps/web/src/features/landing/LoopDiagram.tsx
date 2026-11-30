@@ -164,7 +164,7 @@ export function LoopDiagram({ sentence }: { sentence: string }) {
         <div className="flex gap-3 border-t border-border bg-bg px-5 py-4 lg:rounded-br-panel">
           <GhostGlyph className="mt-0.5 shrink-0 text-ghost" kind="poltergeist" />
           <div className="min-w-0">
-            <p className="flex items-center gap-2 text-[13px] font-medium text-text">Poltergeist <span className="text-text-2">·</span> <span className="text-text-2">back to step 2, every 4 seconds</span> <RotateCcw aria-hidden="true" className="text-ghost" size={13} strokeWidth={1.5} /></p>
+            <p className="flex items-center gap-2 text-[13px] font-medium text-text">Poltergeist <span className="text-text-2">·</span> <span className="text-text-2">back to step 2, every 4 seconds</span> <RotateCcw aria-hidden="true" className="text-ghost" size={16} strokeWidth={1.5} /></p>
             <p className="mt-1 font-mono text-[11px] leading-[18px] text-text-2">violates: {sentence}</p>
           </div>
         </div>

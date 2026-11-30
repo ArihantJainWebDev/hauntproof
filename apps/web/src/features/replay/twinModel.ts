@@ -1,0 +1,68 @@
+import type { Assumptions, Finding, TraceStep } from "@hauntproof/engine";
+
+/**
+ * Pure facts the twin draws for the selected step. Each one comes from the
+ * recorded trace; nothing here simulates.
+ */
+export interface ActiveEdge {
+  automationId: string;
+  /** Entity whose change or report caused the run, when the trace records it. */
+  fromEntityId: string | null;
+  /** Entity the run changed. */
+  toEntityId: string;
+}
+
+export interface CycleEvidence {
+  entityId: string;
+  flips: number;
+  /** Present for a Stability rule: the allowed flips and window. */
+  limit: { maxFlips: number; windowMs: number } | null;
+}
+
+/** Entity a step is about: its effect, or the sensor that reported. */
+export function stepEntity(step: TraceStep | undefined): string | null {
+  if (!step) return null;
+  if (step.effect) return step.effect.entityId;
+  if (step.event.kind === "SensorReport" || step.event.kind === "StateChanged") return step.event.entityId;
+  return null;
+}
+
+export function activeEdge(trace: readonly TraceStep[], index: number): ActiveEdge | null {
+  const step = trace[index];
+  if (!step?.cause || !step.effect) return null;
+  const causedBy = step.cause.causedByStep;
+  const from = causedBy !== undefined && causedBy >= 0 && causedBy < index ? stepEntity(trace[causedBy]) : null;
+  return { automationId: step.cause.automationId, fromEntityId: from, toEntityId: step.effect.entityId };
+}
+
+/**
+ * Flip count shown on the twin. Only for a Stability rule or the built-in
+ * oscillation monitor, which are the monitors that count flips.
+ */
+export function cycleEvidence(finding: Finding | null, trace: readonly TraceStep[], index: number): CycleEvidence | null {
+  if (!finding) return null;
+  const monitor = finding.violation.monitor;
+  let entityId: string | null = null;
+  let limit: CycleEvidence["limit"] = null;
+  if (monitor === "oscillation") entityId = trace[finding.violation.stepIndex]?.effect?.entityId ?? null;
+  else if (monitor !== "runaway_loop" && monitor.kind === "Stability") {
+    entityId = monitor.entityId;
+    limit = { maxFlips: monitor.maxFlips, windowMs: monitor.windowMs };
+  }
+  if (!entityId) return null;
+  let flips = 0;
+  for (const step of trace.slice(0, index + 1)) {
+    if (step.effect?.entityId === entityId && step.effect.old !== null && step.effect.old !== step.effect.new) flips += 1;
+  }
+  return { entityId, flips, limit };
+}
+
+/** Bounded aura opacity from modelled lux relative to daylight ambient. Null when lux is not reported. */
+export function auraOpacity(lux: number | null, assumptions: Assumptions | null): number | null {
+  if (lux === null || !Number.isFinite(lux)) return null;
+  const daylight = assumptions?.ambientLux.day ?? 600;
+  const ratio = daylight > 0 ? Math.max(0, lux) / daylight : 0;
+  return Math.round(Math.min(0.4, 0.04 + ratio * 0.36) * 1000) / 1000;
+}
+
+export const formatSeconds = (ms: number) => `${(ms / 1000).toFixed(3)} s`;

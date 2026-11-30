@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -35,8 +37,25 @@ function productionCsp(): Plugin {
   };
 }
 
+/** Self-hosted fonts ship with their SIL Open Font License files, as OFL 1.1 requires. */
+const FONT_PACKAGES = ["@fontsource/inter", "@fontsource/instrument-serif", "@fontsource/jetbrains-mono"];
+
+function fontLicences(): Plugin {
+  const require = createRequire(import.meta.url);
+  return {
+    name: "hauntproof-font-licences",
+    apply: "build",
+    generateBundle() {
+      for (const name of FONT_PACKAGES) {
+        const licence = require.resolve(`${name}/LICENSE`);
+        this.emitFile({ type: "asset", fileName: `licenses/${name.replace("@fontsource/", "")}-OFL.txt`, source: readFileSync(licence, "utf8") });
+      }
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), productionCsp()],
+  plugins: [react(), tailwindcss(), productionCsp(), fontLicences()],
   server: {
     port: 5173,
   },

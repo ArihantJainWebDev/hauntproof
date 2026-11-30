@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, LockKeyhole, Play, Upload } from "lucide-reac
 import { Brand } from "../../components/Brand";
 import { GHOST_LABEL, GhostGlyph } from "../../components/GhostGlyph";
 import { ThemeToggle, type Theme } from "../../components/ThemeToggle";
-import { samples } from "../../samples";
+import { samples as bundledSamples, type SampleFixture } from "../../samples";
 import { EarsSentence, ghostClassFor } from "./EarsSentence";
 import { LoopDiagram } from "./LoopDiagram";
 import { YamlSnippet } from "./YamlSnippet";
@@ -59,8 +59,16 @@ function Connector({ label }: { label: string }) {
   );
 }
 
-export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => void }) {
-  const sample = samples.find((item) => item.id === "hollow-house") ?? samples[0];
+interface LandingProps {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+  /** Injected for tests; defaults to the fixtures bundled in this build. */
+  samples?: SampleFixture[];
+}
+
+export function Landing({ theme, setTheme, samples = bundledSamples }: LandingProps) {
+  // Only the Hollow House enables this action (Req 1.4, 1.5); another sample is not a stand-in.
+  const sample = samples.find((item) => item.id === "hollow-house");
   const blocks = sample ? automationBlocks(sample.yaml) : [];
   const sentences = sample ? sample.spec.split("\n").map((line) => line.trim()).filter(Boolean) : [];
   const loopSentence = sentences.find((line) => line.includes("FLIP MORE THAN")) ?? FALLBACK_SENTENCE;
@@ -74,7 +82,7 @@ export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: T
             <a className="btn btn-ghost btn-sm" href="#how">How it works</a>
             <a className="btn btn-ghost btn-sm" href="#rules">House rules</a>
             <a className="btn btn-ghost btn-sm" href="#limits">Limits</a>
-            <a className="btn btn-ghost btn-sm" href={REPO_URL} rel="noreferrer" target="_blank">GitHub <ArrowUpRight aria-hidden="true" size={14} strokeWidth={1.5} /></a>
+            <a className="btn btn-ghost btn-sm" href={REPO_URL} rel="noreferrer" target="_blank">GitHub <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.5} /></a>
           </nav>
           <ThemeToggle setTheme={setTheme} theme={theme} />
         </div>
@@ -98,13 +106,13 @@ export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: T
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row lg:flex-col">
               {sample
-                ? <a className="btn btn-primary btn-lg" href={`#/investigate?sample=${sample.id}`}><Play aria-hidden="true" fill="currentColor" size={15} strokeWidth={1.5} /> Investigate the {sample.name}</a>
-                : <button className="btn btn-secondary btn-lg" disabled title="The Hollow House sample is not in this build yet." type="button"><Play aria-hidden="true" size={15} strokeWidth={1.5} /> Investigate the Hollow House</button>}
-              <a className="btn btn-secondary btn-lg" href="#/investigate"><Upload aria-hidden="true" size={15} strokeWidth={1.5} /> Bring your own automations</a>
+                ? <a className="btn btn-primary btn-lg" href={`#/investigate?sample=${sample.id}`}><Play aria-hidden="true" fill="currentColor" size={16} strokeWidth={1.5} /> Investigate the {sample.name}</a>
+                : <button className="btn btn-secondary btn-lg" disabled title="The Hollow House sample is not in this build yet." type="button"><Play aria-hidden="true" size={16} strokeWidth={1.5} /> Investigate the Hollow House</button>}
+              <a className="btn btn-secondary btn-lg" href="#/investigate"><Upload aria-hidden="true" size={16} strokeWidth={1.5} /> Bring your own automations</a>
             </div>
             {!sample && <p className="mt-3 text-[12px] text-text-2">The Hollow House sample is not in this build yet.</p>}
             <p className="mt-5 flex items-start gap-2 text-[13px] leading-5 text-text-2">
-              <LockKeyhole aria-hidden="true" className="mt-[3px] shrink-0 text-accent" size={14} strokeWidth={1.5} />
+              <LockKeyhole aria-hidden="true" className="mt-[3px] shrink-0 text-accent" size={16} strokeWidth={1.5} />
               <span><span>Runs entirely in your browser.</span> <span>Nothing is uploaded.</span></span>
             </p>
           </div>
@@ -245,7 +253,7 @@ export function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: T
           <div className="flex items-center gap-4"><Brand /><span className="hidden sm:inline">Find the ghosts that live between your automations.</span></div>
           <div className="flex items-center gap-5">
             <span>MIT licensed</span>
-            <a className="flex items-center gap-1 text-text-2 transition-colors duration-[120ms] hover:text-text" href={REPO_URL} rel="noreferrer" target="_blank">Source <ArrowUpRight aria-hidden="true" size={13} strokeWidth={1.5} /></a>
+            <a className="flex items-center gap-1 text-text-2 transition-colors duration-[120ms] hover:text-text" href={REPO_URL} rel="noreferrer" target="_blank">Source <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.5} /></a>
           </div>
         </div>
       </footer>

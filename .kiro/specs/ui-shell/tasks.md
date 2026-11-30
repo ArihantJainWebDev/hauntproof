@@ -7,10 +7,10 @@ A box is ticked only when every sub-item and its tests pass. The ordered list of
 | Task | State |
 |---|---|
 | 1.1 Scaffold | Done. `test/helpers/fc.ts` (≥100 runs, prints `seed` and `path`, replay with `FC_SEED`/`FC_PATH`). |
-| 2.1 Tokens, fonts | Typed `src/theme/tokens.ts`, CSS-matches-table test, built-CSS banned-style scan done. Open: the OFL licence files are not yet copied into `dist/`. |
+| 2.1 Tokens, fonts | Done. A Vite plugin copies each `@fontsource/*` OFL licence to `dist/licenses/`, checked by the build scan. |
 | 2.2 Theme toggle | Done, with the contrast test over `TEXT_PAIRS`. |
 | 3.1 Routing, layout | Done: ≥1280 px three panes, 900–1279 px Sources drawer, <900 px tabs. |
-| 4.1 Landing | Built. Open: hero vs Req 1.9 (see handoff), and unit tests with an injected samples list (Landing still imports the bundled list). |
+| 4.1 Landing | Built, with `test/landing.test.tsx` on an injected samples list. Only the Hollow House enables its action now (it used to fall back to the first sample). Icons are 16 px (Req 13.5). Open: hero vs Req 1.9 needs a decision (see handoff). |
 | 6.1–6.3 Editor, diagnostics, coverage | Done, with properties 1 and 4 and focusable per-line gutter markers. |
 | 7.1 Spec editor service | Done. |
 | 8.1 File import | Done, with property 2 and the `onerror` test. |
@@ -37,8 +37,8 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 4.6, 7.13, 8.3_
 
-- [ ] 2. Tokens, fonts and themes
-  - [ ] 2.1 Tailwind token table, CSS and fonts
+- [x] 2. Tokens, fonts and themes
+  - [x] 2.1 Tailwind token table, CSS and fonts
     - Write `src/theme/tokens.ts` with both Themes from doc 05 §2.1 and `src/styles/index.css` with `@import "tailwindcss"`, semantic `@theme inline` mappings, `[data-theme="seance"]`, `[data-theme="daylight"]`, and the reduced-motion layer; add a test that the CSS values equal the table and that all semantic utilities resolve from variables
     - Import the three fonts from `@fontsource/*` in `fonts.css` (self-hosted woff2), and make sure the OFL licence files are copied into `dist/`
     - Configure `@tailwindcss/vite` in `vite.config.ts`; add base styles: 2 px `--accent` focus ring, 120 ms ease-out transitions, and a reduced-motion override setting transitions and animations to none. Add a built-CSS scan for gradients, backdrop blur, text shadows, infinite animation, and unapproved shadow values

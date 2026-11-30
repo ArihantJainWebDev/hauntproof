@@ -54,20 +54,20 @@ Rules that apply to every task:
 - [x] 2. Checkpoint: pure helpers
   - Run `pnpm -F engine test`, then `pnpm verify` from the repository root. Ensure the engine tests pass; report the known `apps/web` locale failure without fixing it. Ask the user if questions arise.
 
-- [ ] 3. Build the model and wire it into the engine
-  - [ ] 3.1 Implement `src/env/model.ts`
+- [x] 3. Build the model and wire it into the engine
+  - [x] 3.1 Implement `src/env/model.ts`
     - `createEnvironmentModel(layout, assumptions)`: run `validateEnvironmentInputs` (also when disabled) and return `{ ok: false, error }` on failure; build `contributions` in Layout order with `defaulted`; read `environmentEnabled` once
     - Disabled: return `{ enabled: false, contributions }` with no hook properties (D-4)
     - Enabled: build `AreaRuntime[]`, `areaIndexById` (first occurrence, D-1) and `lightAreas` (ascending Area indexes, D-7); implement `onEnvCommand` (only `SetAmbient`, unknown Area ignored), `onStateChanged` (only lights of the layout) and `recompute` exactly as the design's pseudocode: `areaLux` through `ctx.getState` (D-3), skip undefined, skip unchanged (D-2), cancel the pending handle, deadband against `reportedValue(ctx.getState(sensor))`, schedule at `ctx.now + reportIntervalMs`, skipping a sensor repeated in one Area
     - Doc comment states that each simulator needs a fresh model and the same `Layout` as `SimulatorOptions.layout`
     - _Requirements: 1.1, 1.2, 1.5, 1.6, 1.8, 2.1, 2.2, 2.5, 2.6, 2.7, 2.9, 3.1 to 3.7, 4.1 to 4.4, 5.1, 5.3, 6.1, 6.3, 7.1 to 7.3, 8.1, 8.3_
-  - [ ] 3.2 Implement `src/env/index.ts`
+  - [x] 3.2 Implement `src/env/index.ts`
     - Export `createEnvironmentModel`, `areaLux`, `effectiveContribution`, `DEFAULT_ASSUMPTIONS` and the types `CreateEnvironmentResult`, `EnvError`, `EnvironmentModel`, `LightContribution`; keep `reportedValue` and `validateEnvironmentInputs` internal
     - _Requirements: 8.2_
-  - [ ] 3.3 Re-export the environment API from `packages/engine/src/index.ts`
+  - [x] 3.3 Re-export the environment API from `packages/engine/src/index.ts`
     - Add the value and type re-exports from `./env`; no other change to the file
     - _Requirements: 8.2_
-  - [ ] 3.4 Write unit tests for the model in `test/env/model.test.ts`
+  - [x] 3.4 Write unit tests for the model in `test/env/model.test.ts`
     - Factory: returns errors from validation, also when disabled; `contributions` lists every light with `defaulted` set correctly; the disabled model has `enabled: false` and neither hook property
     - Scenarios on `createSimulator` with a one-Area layout: first `SetAmbient` with sensor `unknown` reports the ambient value after the interval; `SetAmbient` with lights already on includes them (Req 5.3); a light change before any `SetAmbient` schedules nothing; no schedule call before the first hook (Req 5.1)
     - Deadband: difference exactly `deadbandLux` reports, `deadbandLux - 0.001` does not; the baseline is the sensor's state (an `initialStates` value), not the last computed lux
@@ -77,58 +77,59 @@ Rules that apply to every task:
     - Area isolation: a light change in Area A does not touch Area B's sensors; a light shared by two Areas schedules for both, each with its own contribution
     - A `SetAmbient` hook call for an Area unknown to the model (called directly on the port with a stub context) does nothing and does not throw
     - _Requirements: 1.1, 1.3, 1.4, 1.6, 2.1, 2.5, 2.6, 2.7, 3.2 to 3.7, 4.1 to 4.4, 5.1, 5.3, 6.1, 8.3_
-  - [ ] 3.5 Write the public-surface test in `test/env/exports.test.ts`
+  - [x] 3.5 Write the public-surface test in `test/env/exports.test.ts`
     - Imports from `../../src/index` resolve `createEnvironmentModel`, `areaLux`, `effectiveContribution` and `DEFAULT_ASSUMPTIONS`; type-only imports of the four types compile; a model from the public factory is accepted as `SimulatorOptions.environment` by `createSimulator`
     - _Requirements: 8.1, 8.2_
-  - [ ] 3.6 Write the static scan in `test/env/purity.test.ts`
+  - [x] 3.6 Write the static scan in `test/env/purity.test.ts`
     - Using the comment-stripping approach of `test/sim/purity.test.ts`, scan every file in `src/env/` for `Date.now`, `Math.random`, `performance`, `window`, `document`, `fetch`, `XMLHttpRequest`, `WebSocket`, `throw`, `try`, `catch` and `TraceStep`; assert that no file other than `lux.ts` contains `ambientLux[`
     - Assert that `src/env/` imports only from `../types`, `../sim` and files in `src/env/`
     - _Requirements: 2.9, 2.10, 7.1_
 
-- [ ] 4. Build the test helpers
-  - [ ] 4.1 Implement `test/env/helpers/luxLoopHouse.ts`
+- [x] 4. Build the test helpers
+  - [x] 4.1 Implement `test/env/helpers/luxLoopHouse.ts`
     - The Lux_Loop_House IR from inline YAML through `parseAutomations` (automation A: motion `to: on` or lux `below: 50`, conditions motion `on` and lux `below: 50`, `light.turn_on`; automation B: lux `above: 300`, `light.turn_off`), its one-Area layout (`light.living` 350 lx, `sensor.living_lux`, `binary_sensor.living_motion`), and the command lists for Properties 1 to 3
     - _Requirements: 9.1, 9.2, 9.3_
-  - [ ] 4.2 Implement `test/env/helpers/recordingPort.ts`
+  - [x] 4.2 Implement `test/env/helpers/recordingPort.ts`
     - Wraps an `EnvironmentModel`; passes a proxy `EnvContext` that forwards every call unchanged and logs each `scheduleSensorReport` (`now`, `at`, `entityId`, `value`, `handle`, the hook and its trigger, every layout light's state, the Area levels from `SetAmbient` commands seen) and each `cancelSensorReport` (`now`, `handle`)
     - _Requirements: 9.6, 9.7, 9.8_
-  - [ ] 4.3 Implement `test/env/helpers/reconstruct.ts`
+  - [x] 4.3 Implement `test/env/helpers/reconstruct.ts`
     - `reconstructLux(trace, initialStates, area, T, assumptions)`: the level of the last `SetAmbient` env step for the Area with time `< T`; each light's `effect.new` from its last state step with time `< T`, else its initial state; result from `areaLux`
     - _Requirements: 9.10_
-  - [ ] 4.4 Implement `test/env/helpers/envHouse.ts`
-    - `envHouseArb`: `houseArb` with a varied layout (contributions from `{0, 3, 5, 120, 350, 351.5}` or omitted, an optional second light per Area, an optional light shared by two Areas, an optional second lux sensor) and pools recomputed with `poolsOf`; `assumptionsArb` over `reportIntervalMs` `{0, 1, 500, 2000, 5000}`, `deadbandLux` `{0, 5, 50}` and ambient levels around the defaults; a combined arbitrary with seed and `commandsArb`
+  - [x] 4.4 Implement `test/env/helpers/envHouse.ts`
+    - `envHouseArb`: `houseArb` with a varied layout (contributions from `{0, 3, 5, 120, 350, 351.5}` or omitted, an optional second light per Area, an optional light shared by two Areas, an added lux sensor for most Areas without one, an optional second lux sensor) and pools recomputed with `poolsOf`; `assumptionsArb` over `reportIntervalMs` `{0, 1, 500, 2000, 5000}`, `deadbandLux` `{0, 5, 50}` and ambient levels around the defaults; `envRunArb` combining them with a seed and a `SetAmbient` prefix plus `commandsArb`
+    - `delayEqualsIntervalRunArb`: a one-Area house with `light.turn_on`, `delay` equal to the report interval, `light.turn_off`, so a light state step precedes a `SensorReport` at the same instant
     - _Requirements: 9.4 to 9.10_
-  - [ ] 4.5 Write sanity tests for the helpers in `test/env/helpers.sanity.test.ts`
+  - [x] 4.5 Write sanity tests for the helpers in `test/env/helpers.sanity.test.ts`
     - A run wrapped by the recording port has a trace deep-equal to the unwrapped run; `reconstructLux` on a hand-built trace gives the expected values, including a light step with time `T` that it must ignore; `envHouseArb` produces valid model inputs (`createEnvironmentModel` succeeds) and, over 100 samples, at least one shared light, one omitted contribution, one Area with two sensors and runs with at least one `SensorReport` step, with the observed counts logged
     - _Requirements: 9.4 to 9.10_
 
-- [ ] 5. Checkpoint: model wired and helpers ready
+- [x] 5. Checkpoint: model wired and helpers ready
   - Run `pnpm -F engine test`, then `pnpm verify` from the repository root. Ensure the engine tests pass; report the known `apps/web` locale failure without fixing it. Ask the user if questions arise.
 
-- [ ] 6. Write the correctness properties
-  - [ ] 6.1 Write the counterfactual tests in `test/env/counterfactual.test.ts`
+- [x] 6. Write the correctness properties
+  - [x] 6.1 Write the counterfactual tests in `test/env/counterfactual.test.ts`
     - Property 2: with the environment enabled, `simulate` on the Lux_Loop_House gives more than `OSCILLATION_MAX_FLIPS` Automation_Flips of `light.living` within `OSCILLATION_WINDOW_MS` with no stimulus step between the first and last (using `isAutomationFlip` and `isStimulusStep`), and the built-in oscillation evaluator reports `light.living`
     - Property 3: with `environmentEnabled: false`, at most one Automation_Flip of `light.living`, no `SensorReport` step, and no oscillation report for `light.living`
     - Tagged `Feature: environment-model, Property 2: ...` and `Property 3: ...`
     - _Requirements: 6.1, 9.2, 9.3_
-  - [ ] 6.2 Write property test for the report interval in `test/env/mwp5a.property.test.ts`
+  - [x] 6.2 Write property test for the report interval in `test/env/mwp5a.property.test.ts`
     - Property 1 as in the design, over levels, contributions `>= deadbandLux`, intervals `>= 1` and extra delays before the toggle
     - _Requirements: 3.2, 9.1_
-  - [ ] 6.3 Write property test for disabled equals absent in `test/env/disabled.property.test.ts`
+  - [x] 6.3 Write property test for disabled equals absent in `test/env/disabled.property.test.ts`
     - Property 4 over `envHouseArb`, `assumptionsArb` with `environmentEnabled: false`, seeds and commands: deep-equal `trace`, `warnings`, `finalState` and `last`
     - _Requirements: 6.2, 9.4_
-  - [ ] 6.4 Write property test for determinism in `test/env/determinism.property.test.ts`
+  - [x] 6.4 Write property test for determinism in `test/env/determinism.property.test.ts`
     - Property 5: two `simulate` runs with fresh enabled models give deep-equal results; log how many runs had at least one `SensorReport` step
     - _Requirements: 7.4, 9.5_
-  - [ ] 6.5 Write property tests for reports in `test/env/reports.property.test.ts`
+  - [x] 6.5 Write property tests for reports in `test/env/reports.property.test.ts`
     - Property 6: each logged schedule value equals `areaLux` on the logged inputs, and `at === now + reportIntervalMs`
-    - Property 7: when a report for a sensor is scheduled, every earlier handle for it has been cancelled or delivered; consecutive `SensorReport` values of a sensor differ by at least `deadbandLux`, and the first differs from a numeric initial state by at least `deadbandLux`
+    - Property 7, on `envRunArb` and on `delayEqualsIntervalRunArb`: when a report for a sensor is scheduled, every earlier handle for it has been cancelled or delivered; consecutive `SensorReport` values of a sensor differ by at least `deadbandLux`, and the first differs from a numeric initial state by at least `deadbandLux`
     - Property 8: on layouts with two or more Areas sharing no light, each schedule call during a hook for Area `a` names only sensors of `a`
     - Property 9: Areas with no `SetAmbient` in the command list have no `SensorReport` step
     - _Requirements: 2.5, 2.6, 3.3, 4.1 to 4.3, 5.1, 9.6, 9.7, 9.8, 9.9_
-  - [ ] 6.6 Write property test for trace reconstruction in `test/env/reconstruct.property.test.ts`
-    - Property 10 over runs with `reportIntervalMs >= 1`: every `SensorReport` value is strictly equal to `reconstructLux` for its sensor's Area at its time, with initial states read from `sim.snapshot().states` before the first command; log how many reports were checked and how many had a same-instant light step before them
+  - [x] 6.6 Write property test for trace reconstruction in `test/env/reconstruct.property.test.ts`
+    - Property 10 over runs with `reportIntervalMs >= 1`, on `envRunArb` and on `delayEqualsIntervalRunArb`: every `SensorReport` value is strictly equal to `reconstructLux` for its sensor's Area at its time, with initial states read from `sim.snapshot().states` before the first command; log how many reports were checked and how many had a same-instant light step before them, and assert that the second generator reached that case
     - _Requirements: 2.9, 9.10_
 
-- [ ] 7. Final checkpoint
+- [x] 7. Final checkpoint
   - Run `pnpm -F engine test`, then `pnpm verify` from the repository root. Ensure the engine tests pass; report the known `apps/web` locale failure without fixing it. Ask the user if questions arise.

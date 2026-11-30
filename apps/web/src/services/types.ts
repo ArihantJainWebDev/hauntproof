@@ -7,6 +7,7 @@ import type {
   FixResult,
   IR,
   InvestigationResult,
+  Layout,
 } from "@hauntproof/engine";
 
 /** Wraps `parseAutomations`. The parser never throws, so callers add no catch. */
@@ -14,9 +15,15 @@ export interface ParserService {
   parse(text: string): IR;
 }
 
-/** House-spec checking (M5 replaces the stub without touching the editor components). */
+/** What a house spec is checked against: entity IDs must exist in the IR or the layout. */
+export interface SpecCheckContext {
+  ir: IR;
+  layout: Layout | null;
+}
+
+/** House-spec checking. The production adapter runs the EARS engine (M5). */
 export interface SpecCheckService {
-  check(text: string): Promise<Diagnostic[]>;
+  check(text: string, context: SpecCheckContext): Promise<Diagnostic[]>;
   /** True when every diagnostic this service returns is scripted mock data. */
   isMock: boolean;
 }
