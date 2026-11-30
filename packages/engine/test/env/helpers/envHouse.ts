@@ -31,7 +31,7 @@ function lightEntry(entityId: string, contributionLux: number | undefined): Ligh
   return (contributionLux === undefined ? { entityId } : { entityId, contributionLux }) as LightEntry;
 }
 
-interface AreaVariation {
+export interface AreaVariation {
   contribution: number | undefined;
   second: { contribution: number | undefined } | undefined;
   /** Adds `sensor.<id>_lux` to an Area that has none (3 in 4), so most Areas report. */
@@ -46,7 +46,8 @@ const areaVariationArb: fc.Arbitrary<AreaVariation> = fc.record({
   secondSensor: fc.boolean(),
 });
 
-function varyLayout(
+/** Applies one variation per Area; exported so fixed examples build the same cases. */
+export function varyLayout(
   layout: Layout,
   variations: readonly AreaVariation[],
   shared: readonly [number | undefined, number | undefined] | undefined,
@@ -140,7 +141,53 @@ const LEVELS = ["dark", "dusk", "day"] as const;
  * report interval, then turns it off. The delay timer is queued before the report the
  * light change schedules, so at the due instant the light-off state step lands in the
  * trace before the SensorReport step (design, "Same-instant behaviour and the trace").
- * Used to make Properties 7 and 10 reach that ordering often.
+ * Shared by `delayEqualsIntervalRunArb` and the fixed examples.
+ */
+export function delayEqualsIntervalHouse(
+  intervalMs: number,
+  mode: "single" | "restart",
+  contribution: number,
+): GeneratedHouse {
+  const layout: Layout = {
+    areas: [
+      {
+        id: "living",
+        name: "living",
+        lights: [{ entityId: "light.living", contributionLux: contribution }],
+        luxSensors: ["sensor.living_lux"],
+        motionSensors: ["binary_sensor.living_motion"],
+        doors: [],
+      },
+    ],
+  };
+  return {
+    ir: {
+      automations: [
+        {
+          id: "a0",
+          mode,
+          triggers: [{ kind: "state", entityIds: ["binary_sensor.living_motion"], to: ["on"] }],
+          conditions: [],
+          actions: [
+            { kind: "service", service: "light.turn_on", entityIds: ["light.living"] },
+            { kind: "delay", duration: intervalMs },
+            { kind: "service", service: "light.turn_off", entityIds: ["light.living"] },
+          ],
+        },
+      ],
+      coverage: { supported: 4, total: 4, unsupported: [] },
+      diagnostics: [],
+    },
+    layout,
+    initialStates: {},
+    pools: poolsOf(layout, [], []),
+    opaqueTriggers: [],
+  };
+}
+
+/**
+ * Random runs on `delayEqualsIntervalHouse`, used to make Properties 7 and 10 reach the
+ * same-instant ordering often.
  */
 export function delayEqualsIntervalRunArb(): fc.Arbitrary<EnvRun> {
   return fc
@@ -152,41 +199,7 @@ export function delayEqualsIntervalRunArb(): fc.Arbitrary<EnvRun> {
       seed: simSeedArb,
     })
     .chain(({ intervalMs, deadbandLux, mode, contribution, seed }) => {
-      const layout: Layout = {
-        areas: [
-          {
-            id: "living",
-            name: "living",
-            lights: [{ entityId: "light.living", contributionLux: contribution }],
-            luxSensors: ["sensor.living_lux"],
-            motionSensors: ["binary_sensor.living_motion"],
-            doors: [],
-          },
-        ],
-      };
-      const house: GeneratedHouse = {
-        ir: {
-          automations: [
-            {
-              id: "a0",
-              mode,
-              triggers: [{ kind: "state", entityIds: ["binary_sensor.living_motion"], to: ["on"] }],
-              conditions: [],
-              actions: [
-                { kind: "service", service: "light.turn_on", entityIds: ["light.living"] },
-                { kind: "delay", duration: intervalMs },
-                { kind: "service", service: "light.turn_off", entityIds: ["light.living"] },
-              ],
-            },
-          ],
-          coverage: { supported: 4, total: 4, unsupported: [] },
-          diagnostics: [],
-        },
-        layout,
-        initialStates: {},
-        pools: poolsOf(layout, [], []),
-        opaqueTriggers: [],
-      };
+      const house = delayEqualsIntervalHouse(intervalMs, mode, contribution);
       const command: fc.Arbitrary<EnvCommand> = fc.oneof(
         { arbitrary: fc.boolean().map((on): EnvCommand => ({ kind: "Motion", area: "living", on })), weight: 3 },
         {

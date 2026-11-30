@@ -10,6 +10,7 @@ import { createEnvironmentModel } from "../../src/env/model";
 import { createSimulator } from "../../src/sim";
 import { fcConfig } from "../helpers/fc";
 import { delayEqualsIntervalRunArb, envRunArb, type EnvRun } from "./helpers/envHouse";
+import { delayEqualsIntervalRun, luxLoopRun } from "./helpers/fixedRuns";
 import { reconstructLux } from "./helpers/reconstruct";
 
 interface Counts {
@@ -58,7 +59,12 @@ describe("Feature: environment-model, Property 10: reconstruction from the trace
       fc.property(delayEqualsIntervalRunArb(), (run) => checkRun(run, counts)),
       fcConfig,
     );
-    console.log(`Property 10 (delay = interval): ${JSON.stringify(counts)}`);
+    console.info(`Property 10 (delay = interval, information only): ${JSON.stringify(counts)}`);
+  });
+
+  it("fixed example: delay equal to the interval puts a same-instant light step before a report", () => {
+    const counts: Counts = { runs: 0, reports: 0, sameInstantLightStepBefore: 0 };
+    checkRun(delayEqualsIntervalRun(), counts);
     expect(counts.sameInstantLightStepBefore).toBeGreaterThan(0);
   });
 
@@ -68,7 +74,12 @@ describe("Feature: environment-model, Property 10: reconstruction from the trace
       fc.property(envRunArb({ minIntervalMs: 1 }), (run) => checkRun(run, counts)),
       fcConfig,
     );
-    console.log(`Property 10 (generated houses): ${JSON.stringify(counts)}`);
+    console.info(`Property 10 (generated houses, information only): ${JSON.stringify(counts)}`);
+  });
+
+  it("fixed example: every report of the Lux_Loop_House run matches the reconstruction", () => {
+    const counts: Counts = { runs: 0, reports: 0, sameInstantLightStepBefore: 0 };
+    checkRun(luxLoopRun(), counts);
     expect(counts.reports).toBeGreaterThan(0);
   });
 });
