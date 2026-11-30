@@ -13,22 +13,24 @@
  * inside one Area is not an error; the model reports to it once.
  */
 
-import type { AmbientLevel, Assumptions, Layout } from "../types";
+import type { Assumptions, Layout } from "../types";
 import type { EnvError } from "./types";
-
-const LEVELS: readonly AmbientLevel[] = ["dark", "dusk", "day"];
 
 function isValidParameter(value: number): boolean {
   return Number.isFinite(value) && value >= 0;
 }
 
 export function validateEnvironmentInputs(layout: Layout, assumptions: Assumptions): EnvError | undefined {
+  // Ambient levels are read by name, not indexed by level: only lux.ts indexes
+  // ambientLux by a level (Req 2.9, checked by test/env/purity.test.ts).
   const scalars: Array<[string, number]> = [
     ["assumptions.reportIntervalMs", assumptions.reportIntervalMs],
     ["assumptions.deadbandLux", assumptions.deadbandLux],
     ["assumptions.defaultLightContributionLux", assumptions.defaultLightContributionLux],
+    ["assumptions.ambientLux.dark", assumptions.ambientLux.dark],
+    ["assumptions.ambientLux.dusk", assumptions.ambientLux.dusk],
+    ["assumptions.ambientLux.day", assumptions.ambientLux.day],
   ];
-  for (const level of LEVELS) scalars.push([`assumptions.ambientLux.${level}`, assumptions.ambientLux[level]]);
   for (const [path, value] of scalars) {
     if (!isValidParameter(value)) return { code: "invalid_parameter", path, value };
   }

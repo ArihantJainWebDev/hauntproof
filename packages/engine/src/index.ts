@@ -1,3 +1,5 @@
+export { areaLux, createEnvironmentModel, DEFAULT_ASSUMPTIONS, effectiveContribution } from "./env";
+export type { CreateEnvironmentResult, EnvError, EnvironmentModel, LightContribution } from "./env";
 export { parseAutomations } from "./parse";
 export {
   AOrdFifo,
