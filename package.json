@@ -5,7 +5,7 @@
     "license": "MIT",
     "scripts": {
         "test": "pnpm -r --if-present test",
-        "typecheck": "tsc --noEmit --strict"
+        "typecheck": "tsc --noEmit --strict && corepack pnpm --filter @hauntproof/web typecheck"
     },
     "devDependencies": {
         "typescript": "7.0.2"
