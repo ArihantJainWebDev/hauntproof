@@ -1,0 +1,3 @@
+THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 3 TIMES IN 10 minutes.
+WHILE binary_sensor.living_room_motion IS on, light.living_room SHALL be on.
+WHEN binary_sensor.entry_motion IS on, light.entry SHALL be on WITHIN 10 seconds.

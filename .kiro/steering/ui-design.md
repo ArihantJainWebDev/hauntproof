@@ -115,3 +115,21 @@ No horizontal page scroll at any width.
 | Main thread | Interactions < 100 ms; engine always in the Web Worker |
 | Investigation (Hollow House, default budget, mid-range laptop) | < 10 s, measured and published |
 | Replay | 60 fps on a mid-range laptop |
+
+## Tailwind implementation rules
+
+The UI uses Tailwind CSS 4 with the official Vite plugin. Tailwind does not replace the design system: the token table above remains the source of truth and is exposed as CSS custom properties for both themes.
+
+- The stylesheet entry imports Tailwind, defines the semantic `@theme` mappings, and defines only the two root theme variable sets. Do not introduce a second colour palette in a Tailwind config.
+- Prefer semantic utilities (`bg-bg`, `bg-surface`, `text-text`, `text-text-2`, `border-border`, `font-display`, `font-sans`, `font-mono`) over arbitrary values. Literal colours in JSX are a review failure.
+- Use component recipes for repeated patterns such as buttons, chips, panes, evidence cards, drawers, and editor rows. Keep variants typed and explicit; do not build class names from untrusted user text.
+- Use CSS modules or a local stylesheet only for the textarea/gutter scroll relationship, SVG geometry, native range input details, and other cases where utility classes would make behaviour less clear. Those exceptions remain subject to the built-CSS banned-style scan.
+- Tailwind preflight must be reviewed against textarea, button, focus, and reduced-motion requirements. Every interactive component still needs default, hover, focus-visible, active, disabled, and loading states.
+- Do not use Tailwind arbitrary `url()` values, remote font utilities, `prose` defaults, gradients, backdrop blur, text shadows, infinite animations, or unbounded z-index values.
+- Purge/content scanning must cover only tracked source files. User YAML, house specs, entity IDs, and imported strings are never used to generate classes.
+
+## Frontend phase boundary
+
+M8a is the polished shell: landing, responsive workspace, real parser diagnostics, file/sample ingestion, honest run states, findings, coverage, assumptions, themes, persistence, and the complete accessibility/security gate. M8a placeholders are visibly static and never imply that replay, fixes, export, or the real engine already work.
+
+M8b is the haunted twin: worker integration, SVG floorplan, causal replay, timeline, fix/re-verify, exports, and share links. The shell contracts must let M8b replace services without rewriting the screen components.

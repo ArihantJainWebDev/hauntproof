@@ -66,7 +66,7 @@ The brief says "the previously researched deadline was December 1, 2026, at 12:0
 **Consequence:**
 - The audit's v2 estimate of about 107 build hours does **not** fit any scenario once 15–20% contingency is applied.
 - Scope is reduced in `04`:
-  - **P0 is about 79 h of build plus 14 h (18%) contingency, about 93 h in total.** That fits Scenario A only.
+  - **P0 is about 81 h of build plus 15 h (18%) contingency, about 96 h in total.** That fills Scenario A; the frontend split gives no slack, so M8a must gate M8b rather than masking incomplete work.
   - Scenarios B and C get a defined **P0-Lite** of about 44 h of build plus contingency.
 
 ## 3. Contradictions between previous reports, and how they are resolved

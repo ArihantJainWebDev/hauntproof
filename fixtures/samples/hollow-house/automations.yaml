@@ -1,0 +1,46 @@
+- id: dark-motion-light
+  alias: Dark & motion → light on
+  mode: single
+  triggers:
+    - platform: state
+      entity_id: binary_sensor.living_room_motion
+      to: "on"
+    - platform: numeric_state
+      entity_id: sensor.living_room_lux
+      below: 50
+  conditions:
+    - condition: state
+      entity_id: binary_sensor.living_room_motion
+      state: "on"
+  actions:
+    - service: light.turn_on
+      target:
+        entity_id: light.living_room
+
+- id: bright-light-off
+  alias: Too bright → light off
+  mode: single
+  triggers:
+    - platform: numeric_state
+      entity_id: sensor.living_room_lux
+      above: 300
+  actions:
+    - service: light.turn_off
+      target:
+        entity_id: light.living_room
+
+- id: entry-light
+  alias: Entry motion → entry light
+  mode: restart
+  triggers:
+    - platform: state
+      entity_id: binary_sensor.entry_motion
+      to: "on"
+  actions:
+    - service: light.turn_on
+      target:
+        entity_id: light.entry
+    - delay: "00:00:10"
+    - service: light.turn_off
+      target:
+        entity_id: light.entry

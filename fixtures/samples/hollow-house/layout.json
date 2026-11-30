@@ -1,0 +1,20 @@
+{
+  "areas": [
+    {
+      "id": "living_room",
+      "name": "Living room",
+      "lights": [{ "entityId": "light.living_room", "contributionLux": 350 }],
+      "luxSensors": ["sensor.living_room_lux"],
+      "motionSensors": ["binary_sensor.living_room_motion"],
+      "doors": []
+    },
+    {
+      "id": "entry",
+      "name": "Entry",
+      "lights": [{ "entityId": "light.entry", "contributionLux": 180 }],
+      "luxSensors": [],
+      "motionSensors": ["binary_sensor.entry_motion"],
+      "doors": ["binary_sensor.front_door"]
+    }
+  ]
+}
