@@ -15,7 +15,7 @@ import { SampleSelector } from "../../components/SampleSelector";
 import { ThemeToggle, type Theme } from "../../components/ThemeToggle";
 import { readFileAsText, rejectionMessage } from "../../import/fileGate";
 import { parseLayout, sampleById, samples } from "../../samples";
-import { parserService } from "../../services/parser";
+import { useServices } from "../../services/ServicesContext";
 import { FindingCard, caseNumber } from "./FindingCard";
 import { Floorplan } from "./Floorplan";
 
@@ -23,7 +23,6 @@ type Tab = "twin" | "findings" | "sources";
 type RunState = "idle" | "running" | "done";
 
 const BUDGET: Budget = { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 };
-const IS_PRODUCTION = import.meta.env.MODE === "production";
 
 function readSampleId() {
   const query = window.location.hash.split("?")[1] ?? "";
@@ -58,6 +57,7 @@ function Readout({ label, value, live = false }: { label: string; value: string;
 }
 
 export function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => void }) {
+  const { parser: parserService, investigation: investigationService } = useServices();
   const initialSample = sampleById(readSampleId());
   const [yaml, setYaml] = useState(initialSample?.yaml ?? "");
   const [spec, setSpec] = useState(initialSample?.spec ?? "");
@@ -85,19 +85,18 @@ export function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme:
   const layout = useMemo(() => parseLayout(sample?.layout), [sample]);
   const ruleCount = spec.split("\n").filter((line) => line.trim()).length;
   const hasAutomations = yamlIr.automations.length > 0;
-  const canRun = yaml.trim().length > 0 && hasAutomations && !IS_PRODUCTION;
-  const isMock = !IS_PRODUCTION;
+  const canRun = yaml.trim().length > 0 && hasAutomations && investigationService.available;
+  const isMock = investigationService.isMock;
   const findings = runState === "done" ? investigation?.findings ?? [] : [];
   const firstFinding = findings[0] ?? null;
   const hauntedArea = firstFinding?.counterexample.trace.find((step) => step.lux)?.lux?.area ?? null;
 
-  const startInvestigation = async () => {
+  const startInvestigation = () => {
     if (!canRun || runState === "running") return;
     setRunState("running");
     setInvestigation(null);
     setProgress({ sequences: 0, elapsedMs: 0 });
-    const mock = await import("../../services/mockInvestigation");
-    cancelRun.current = mock.startMockInvestigation(yamlIr, BUDGET, (event) => {
+    cancelRun.current = investigationService.start(yamlIr, spec, BUDGET, (event) => {
       if (event.kind === "progress") setProgress({ sequences: event.sequences, elapsedMs: event.elapsedMs });
       if (event.kind === "done") {
         setInvestigation(event.result);
@@ -138,8 +137,8 @@ export function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme:
     if (!result.ok) setImportAlert(rejectionMessage(file, result.reason));
   };
 
-  const statusLine = IS_PRODUCTION
-    ? "The investigation engine is not connected in this build yet."
+  const statusLine = !investigationService.available
+    ? investigationService.unavailableReason ?? "The investigation engine is not available."
     : !yaml.trim()
       ? "Paste or import automations to begin."
       : !hasAutomations
@@ -275,7 +274,7 @@ export function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme:
               {runState === "done" && <span className={`chip h-6 ${findings.length ? "border-ghost/40 text-ghost" : "text-ok"}`}>{findings.length} ghost{findings.length === 1 ? "" : "s"}</span>}
             </div>
             <div aria-live="polite" className="flex flex-col gap-3 px-4 pb-4">
-              {findings.map((finding, index) => <FindingCard finding={finding} index={index} isMock={investigation?.engineVersion === "mock-ui-preview"} key={finding.id} onReplay={() => setReplaying(finding)} />)}
+              {findings.map((finding, index) => <FindingCard finding={finding} index={index} isMock={investigationService.isMock} key={finding.id} onReplay={() => setReplaying(finding)} />)}
               {runState !== "done" && <p className="rounded-[8px] border border-dashed border-border px-3 py-6 text-center text-[13px] text-text-3">No ghosts yet. Hold a séance to look for them.</p>}
               {runState === "done" && investigation && findings.length === 0 && (
                 <p className="text-[13px] leading-5 text-text-2">No ghosts found in {investigation.bound.sequences} sequences of ≤{investigation.bound.maxCommands} events. That's a bound, not a blessing. <button className="text-accent underline-offset-2 hover:underline" onClick={() => setDrawer("assumptions")} type="button">See assumptions</button></p>

@@ -1,0 +1,67 @@
+import type {
+  Assumptions,
+  Budget,
+  Diagnostic,
+  ExploredBound,
+  Finding,
+  FixResult,
+  IR,
+  InvestigationResult,
+} from "@hauntproof/engine";
+
+/** Wraps `parseAutomations`. The parser never throws, so callers add no catch. */
+export interface ParserService {
+  parse(text: string): IR;
+}
+
+/** House-spec checking (M5 replaces the stub without touching the editor components). */
+export interface SpecCheckService {
+  check(text: string): Promise<Diagnostic[]>;
+  /** True when every diagnostic this service returns is scripted mock data. */
+  isMock: boolean;
+}
+
+export type InvestigationEvent =
+  | { kind: "progress"; sequences: number; elapsedMs: number }
+  | { kind: "done"; result: InvestigationResult }
+  | { kind: "timeout"; bound: ExploredBound; assumptions: Assumptions }
+  | { kind: "failed"; message: string };
+
+export interface InvestigationHandle {
+  cancel(): void;
+}
+
+export interface InvestigationService {
+  available: boolean;
+  /** Visible reason shown next to the disabled séance button when `available` is false. */
+  unavailableReason?: string;
+  isMock: boolean;
+  engineVersion: string;
+  start(ir: IR, spec: string, budget: Budget, onEvent: (event: InvestigationEvent) => void): InvestigationHandle;
+}
+
+/** Produces fix proposals with their bounded re-verification for one finding (M7 / M8b). */
+export interface FixService {
+  available: boolean;
+  unavailableReason?: string;
+  isMock: boolean;
+  propose(finding: Finding, ir: IR, spec: string, budget: Budget): Promise<FixResult[]>;
+}
+
+/**
+ * Development-only controls for the scripted mock investigation. Absent in the
+ * production build, so the scenario names never reach production assets.
+ */
+export interface MockControls {
+  scenarios: readonly string[];
+  getScenario(): string;
+  setScenario(scenario: string): void;
+}
+
+export interface Services {
+  parser: ParserService;
+  specCheck: SpecCheckService;
+  investigation: InvestigationService;
+  fix: FixService;
+  mockControls?: MockControls;
+}
