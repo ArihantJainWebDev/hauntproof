@@ -6,7 +6,7 @@ import type { CausalLink, Monitor, TraceStep } from "../../src/types";
 
 /**
  * The 02 §6 examples and the demo loop on handmade Traces
- * (Req 16.7, 18.1, 18.2, 20.1–20.3). Every Sentence goes through
+ * (Req 16.7, 18.1, 18.2, 20.1–20.4). Every Sentence goes through
  * `parseHouseSpec`; every TraceStep is built by hand.
  */
 
@@ -123,6 +123,36 @@ describe("Invariant example on the S2 single timeline (Req 20.2)", () => {
   });
 });
 
+describe("Invariant example: manual off versus automation off (Req 20.4)", () => {
+  const initial = { "binary_sensor.hall_motion": "off", "light.hall": "on" };
+
+  /** A `ManualToggle` of `light.hall` from on to off: no `cause`. */
+  const manualOff: TraceStep = {
+    index: 1,
+    time: 10_000,
+    channel: "env",
+    event: { kind: "EnvCommand", command: { kind: "ManualToggle", light: "light.hall" } },
+    effect: { entityId: "light.hall", old: "on", new: "off" },
+  };
+
+  it("reports none at Observation_Time 60 s when TraceStep 1 has no cause (ManualToggle)", () => {
+    const monitors = [parseOne(INVARIANT)];
+    const trace = [motion(0, 0, "off", "on"), manualOff];
+    expect(runMonitors(monitors, trace, initial, undefined, 60_000).violations).toEqual([]);
+  });
+
+  it("reports one Violation at 15,000 with stepIndex 1 when TraceStep 1 has a cause", () => {
+    const monitors = [parseOne(INVARIANT)];
+    const trace = [motion(0, 0, "off", "on"), stateStep(1, 10_000, "light.hall", "on", "off", true)];
+    const res = runMonitors(monitors, trace, initial, undefined, 60_000);
+    expect(res.violations).toHaveLength(1);
+    expect(res.first?.monitor).toEqual(monitors[0]);
+    expect(res.first?.sentence).toBe(INVARIANT);
+    expect(res.first?.time).toBe(15_000);
+    expect(res.first?.stepIndex).toBe(1);
+  });
+});
+
 describe("Response example (Req 20.3)", () => {
   const initial = { "group.family": "home", "lock.front_door": "unlocked" };
   const leave = stateStep(0, 0, "group.family", "home", "not_home", false);
@@ -176,10 +206,11 @@ describe("Demo loop: light.living flapping by automation (Req 16.7, 18.1, 18.2)"
   it("ghostClassOf gives poltergeist, phantom and unmet_response", () => {
     const osc = runMonitors([], trace, initial).first;
     const stab = runMonitors([parseOne(STABILITY)], trace, initial).first;
+    // The light is turned off by an automation (with `cause`) while motion is on.
     const inv = runMonitors(
       [parseOne(INVARIANT)],
-      [motion(0, 0, "off", "on")],
-      { "binary_sensor.hall_motion": "off", "light.hall": "off" },
+      [motion(0, 0, "off", "on"), stateStep(1, 0, "light.hall", "on", "off", true)],
+      { "binary_sensor.hall_motion": "off", "light.hall": "on" },
       undefined,
       5001,
     ).first;

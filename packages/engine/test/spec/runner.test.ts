@@ -49,7 +49,11 @@ function timerStep(index: number, time: number): TraceStep {
   return { index, time, channel: "timer", event: { kind: "TimerFired", id: `t${index}` } };
 }
 
-/** Invariant that is bad from the Initial_States below (guard on, door unlocked). */
+/**
+ * Invariant over the Initial_States below (guard on, door locked). It becomes a
+ * Counted_Bad_Interval only once an automation step with `cause` unlocks the
+ * door (`unlock`); a door unlocked by the Initial_States never counts (Req 14.2, 14.10).
+ */
 function invariant(toleranceMs: number, sentence = "WHILE sensor.guard IS on, lock.door SHALL NOT be unlocked"): Monitor {
   return {
     kind: "Invariant",
@@ -81,16 +85,23 @@ function stability(entityId: string, maxFlips: number): Monitor {
   };
 }
 
-const BAD_INITIAL: Record<string, string> = {
+const INITIAL: Record<string, string> = {
   "sensor.guard": "on",
-  "lock.door": "unlocked",
+  "lock.door": "locked",
   "switch.t": "off",
   "light.r": "off",
 };
 
-/** Five Automation_Flips of `entityId` at 0, 1000, …, 4000 (oscillation fires at index 4). */
+/** An automation step (with `cause`) that unlocks the door, opening a Counted_Bad_Interval. */
+function unlock(index: number, time: number): TraceStep {
+  return stateStep(index, time, "lock.door", "locked", "unlocked", true);
+}
+
+/** Five Automation_Flips of `entityId` at 0, 1000, …, 4000 (oscillation fires at the fifth, index from + 4). */
 function flap(from = 0, entityId: string = LIVING): TraceStep[] {
-  return [0, 1000, 2000, 3000, 4000].map((t, i) => autoFlip(from + i, t, entityId));
+  return [0, 1000, 2000, 3000, 4000].map((t, i) =>
+    stateStep(from + i, t, entityId, i % 2 === 0 ? "off" : "on", i % 2 === 0 ? "on" : "off", true),
+  );
 }
 
 describe("createMonitorRunner ordering errors (Req 17.7)", () => {
@@ -141,8 +152,8 @@ describe("createMonitorRunner ordering errors (Req 17.7)", () => {
 
   it("does not throw, keeps earlier Violations and applies nothing of a rejected feed", () => {
     const monitors = [invariant(100)];
-    const r = createMonitorRunner(monitors, BAD_INITIAL);
-    const ok = r.feed([timerStep(0, 50)], 200);
+    const r = createMonitorRunner(monitors, INITIAL);
+    const ok = r.feed([unlock(0, 50)], 200);
     expect(ok.kind).toBe("ok");
     const before = r.current();
     expect(before.violations).toHaveLength(1);
@@ -176,43 +187,43 @@ describe("createMonitorRunner ordering errors (Req 17.7)", () => {
 
 describe("Violation ordering and first (Req 17.5, 17.6)", () => {
   it("returns no Violations and first undefined when nothing is violated", () => {
-    const res = runMonitors([response(1000)], [timerStep(0, 0)], BAD_INITIAL);
+    const res = runMonitors([response(1000), invariant(0)], [timerStep(0, 0)], INITIAL, undefined, 10_000);
     expect(res).toEqual({ violations: [], first: undefined });
   });
 
   it("sorts by time regardless of Monitor list order", () => {
     const resp = response(1000);
     const inv = invariant(200);
-    const trace = [stateStep(0, 0, "switch.t", "off", "on"), timerStep(1, 500)];
-    const res = runMonitors([resp, inv], trace, BAD_INITIAL, undefined, 2000);
+    const trace = [unlock(0, 0), stateStep(1, 0, "switch.t", "off", "on"), timerStep(2, 500)];
+    const res = runMonitors([resp, inv], trace, INITIAL, undefined, 2000);
     expect(res.violations.map((v) => [v.monitor, v.time, v.stepIndex])).toEqual([
-      [inv, 200, 0],
-      [resp, 1000, 1],
+      [inv, 200, 1],
+      [resp, 1000, 2],
     ]);
     expect(res.first).toBe(res.violations[0]);
   });
 
   it("sorts by step index at equal time, before monitor order", () => {
     const inv = invariant(4000);
-    // Oscillation fires at index 4 (t 4000); the Invariant's last step at or before 4000 is index 5.
-    const trace = [...flap(), timerStep(5, 4000)];
-    const res = runMonitors([inv], trace, BAD_INITIAL, undefined, 5000);
+    // Oscillation fires at index 5 (t 4000); the Invariant's last step at or before 4000 is index 6.
+    const trace = [unlock(0, 0), ...flap(1), timerStep(6, 4000)];
+    const res = runMonitors([inv], trace, INITIAL, undefined, 5000);
     expect(res.violations.map((v) => [typeof v.monitor === "string" ? v.monitor : v.monitor.kind, v.time, v.stepIndex])).toEqual([
-      ["oscillation", 4000, 4],
-      ["Invariant", 4000, 5],
+      ["oscillation", 4000, 5],
+      ["Invariant", 4000, 6],
     ]);
   });
 
   it("puts spec Monitors in list order, then oscillation, at equal time and step index", () => {
     const a = invariant(4000, "A");
     const b = invariant(4000, "B");
-    const res = runMonitors([b, a], flap(), BAD_INITIAL, undefined, 5000);
+    const res = runMonitors([b, a], [unlock(0, 0), ...flap(1)], INITIAL, undefined, 5000);
     expect(res.violations.map((v) => v.sentence)).toEqual([
       "B",
       "A",
       expect.stringContaining(LIVING),
     ]);
-    expect(res.violations.every((v) => v.time === 4000 && v.stepIndex === 4)).toBe(true);
+    expect(res.violations.every((v) => v.time === 4000 && v.stepIndex === 5)).toBe(true);
     expect(res.first?.sentence).toBe("B");
   });
 
@@ -234,20 +245,23 @@ describe("runMonitors default Observation_Time (Req 17.4)", () => {
   it("uses the last step's time when none is given", () => {
     // Window opened at t 0 with Deadline 1000; the last step is at 1000, so not yet exceeded.
     const trace = [stateStep(0, 0, "switch.t", "off", "on"), timerStep(1, 1000)];
-    expect(runMonitors([response(1000)], trace, BAD_INITIAL).violations).toEqual([]);
+    expect(runMonitors([response(1000)], trace, INITIAL).violations).toEqual([]);
     // An Observation_Time just past the Deadline reports it.
-    const res = runMonitors([response(1000)], trace, BAD_INITIAL, undefined, 1001);
+    const res = runMonitors([response(1000)], trace, INITIAL, undefined, 1001);
     expect(res.violations.map((v) => [v.time, v.stepIndex])).toEqual([[1000, 1]]);
     // A default below the last step's time would be an ordering error and lose this Violation.
     const inv = invariant(500);
-    expect(runMonitors([inv], [timerStep(0, 1000)], BAD_INITIAL).violations).toHaveLength(1);
+    expect(runMonitors([inv], [unlock(0, 0), timerStep(1, 1000)], INITIAL).violations).toHaveLength(1);
   });
 
   it("uses 0 for an empty Trace", () => {
-    const inv = invariant(0);
-    expect(runMonitors([inv], [], BAD_INITIAL).violations).toEqual([]);
-    const res = runMonitors([inv], [], BAD_INITIAL, undefined, 1);
-    expect(res.violations).toEqual([{ monitor: inv, sentence: inv.sentence, time: 0, stepIndex: -1 }]);
+    // With no TraceStep no Monitor can be violated (an Invariant needs an Entry_Step
+    // with `cause`), so the default must equal an explicit Observation_Time of 0 and
+    // must not be an ordering error that throws or loses state.
+    const monitors = [invariant(0), response(0), stability(LIVING, 1)];
+    const res = runMonitors(monitors, [], INITIAL);
+    expect(res).toEqual({ violations: [], first: undefined });
+    expect(res).toEqual(runMonitors(monitors, [], INITIAL, undefined, 0));
   });
 });
 
@@ -291,8 +305,8 @@ describe("Violation.monitor and sentence (Req 18.1)", () => {
     const stab = stability(LIVING, 2);
     const inv = invariant(100);
     const resp = response(500);
-    const trace = [...flap(), stateStep(5, 4000, "switch.t", "off", "on")];
-    const res = runMonitors([stab, inv, resp], trace, BAD_INITIAL, undefined, 10_000);
+    const trace = [unlock(0, 0), ...flap(1), stateStep(6, 4000, "switch.t", "off", "on")];
+    const res = runMonitors([stab, inv, resp], trace, INITIAL, undefined, 10_000);
     expect(res.violations).toHaveLength(3);
     for (const m of [stab, inv, resp]) {
       const v = res.violations.find((x) => typeof x.monitor !== "string" && x.monitor.kind === m.kind);
@@ -306,16 +320,18 @@ describe("online feed equals runMonitors (Req 17.3)", () => {
   it("chunked feeds give the same result as one batch run", () => {
     const monitors = [invariant(2500), response(1500), stability(HALL, 10)];
     const trace: TraceStep[] = [
-      ...flap(0, LIVING),
-      stateStep(5, 4500, "switch.t", "off", "on"),
-      autoFlip(6, 5000, HALL),
-      stateStep(7, 5200, "lock.door", "unlocked", "locked"),
-      timerStep(8, 7000),
+      unlock(0, 0),
+      ...flap(1, LIVING),
+      stateStep(6, 4500, "switch.t", "off", "on"),
+      stateStep(7, 5000, HALL, "off", "on", true),
+      stateStep(8, 5200, "lock.door", "unlocked", "locked"),
+      timerStep(9, 7000),
     ];
-    const batch = runMonitors(monitors, trace, BAD_INITIAL, undefined, 9000);
+    const batch = runMonitors(monitors, trace, INITIAL, undefined, 9000);
     expect(batch.violations.length).toBeGreaterThan(0);
+    expect(batch.violations.some((v) => typeof v.monitor !== "string" && v.monitor.kind === "Invariant")).toBe(true);
 
-    const r = createMonitorRunner(monitors, BAD_INITIAL);
+    const r = createMonitorRunner(monitors, INITIAL);
     const chunks = [trace.slice(0, 2), trace.slice(2, 2), trace.slice(2, 6), trace.slice(6)];
     for (const chunk of chunks) {
       const last = chunk[chunk.length - 1];

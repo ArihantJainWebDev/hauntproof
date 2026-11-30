@@ -35,7 +35,7 @@ function refAtom(atom: SpecAtom, states: Record<string, string>): boolean {
 }
 
 /** SpecCondition = conjunction of its Atoms (Req 12.9). */
-function refCondition(cond: SpecCondition, states: Record<string, string>): boolean {
+export function refCondition(cond: SpecCondition, states: Record<string, string>): boolean {
   for (const atom of cond) if (!refAtom(atom, states)) return false;
   return true;
 }
@@ -69,7 +69,7 @@ function refIsStimulus(step: TraceStep): boolean {
  * Full State_Timeline (Req 12.2): entry 0 is Initial_States (time 0); entry i + 1
  * is the state map after trace[i] (time trace[i].time).
  */
-function refTimeline(
+export function refTimeline(
   trace: TraceStep[],
   initialStates: Record<string, string>,
 ): Array<{ time: number; states: Record<string, string> }> {
@@ -113,7 +113,33 @@ function refStability(
   return undefined;
 }
 
-/** Invariant (Req 14): earliest-Deadline bad interval that is bad past s + toleranceMs. */
+/**
+ * Entry_Step of a Bad_Interval whose first Trace_Position is timeline position
+ * `p` (Glossary; Req 14.9). Position 0 is the Initial_States, so an interval
+ * starting there has no Entry_Step. Otherwise the Start_Step is trace[p − 1];
+ * scan backwards from it for the largest-index TraceStep j after which
+ * `forbidden.entityId` is in `forbidden.state` (timeline[j + 1]) and before which
+ * it was not (timeline[j]). Returns the step index, or −1 when there is none.
+ */
+function refEntryStep(
+  m: Extract<Monitor, { kind: "Invariant" }>,
+  timeline: Array<{ time: number; states: Record<string, string> }>,
+  p: number,
+): number {
+  const { entityId, state } = m.forbidden;
+  for (let j = p - 1; j >= 0; j--) {
+    const after = refInState(timeline[j + 1]!.states, entityId, state);
+    const before = refInState(timeline[j]!.states, entityId, state);
+    if (after && !before) return j;
+  }
+  return -1;
+}
+
+/**
+ * Invariant (Req 14): earliest-Deadline Counted_Bad_Interval that is bad past
+ * s + toleranceMs. A Bad_Interval counts only when its Entry_Step exists and has
+ * a `cause` (Req 14.9–14.12).
+ */
 function refInvariant(
   m: Extract<Monitor, { kind: "Invariant" }>,
   trace: TraceStep[],
@@ -126,6 +152,9 @@ function refInvariant(
   for (let p = 0; p < timeline.length; p++) {
     // A bad interval starts at p when p is bad and p − 1 is not (or p is the initial position).
     if (!bad(p) || (p > 0 && bad(p - 1))) continue;
+    // Counted_Bad_Interval check (Req 14.9, 14.10): Entry_Step must exist and have a cause.
+    const entry = refEntryStep(m, timeline, p);
+    if (entry < 0 || trace[entry]!.cause === undefined) continue;
     const s = timeline[p]!.time;
     const deadline = s + m.toleranceMs;
     // Interval end: time of the first later position that is not bad, else Observation_Time.

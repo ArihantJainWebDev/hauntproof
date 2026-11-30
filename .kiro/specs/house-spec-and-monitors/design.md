@@ -132,7 +132,7 @@ Module layout under `packages/engine/src/spec/`:
 | `timeline.ts` | `applyEffect(states, step)` returns the next `Record<string,string>` (structurally; the runner keeps a mutable working copy internally but never mutates the caller's input). `flipOf(step, entityId)` and `isAutomationFlip(step)` implement Flip and Automation_Flip (Glossary): `effect` present, `effect.old !== null`, `effect.new !== effect.old`; automation-caused iff `step.cause` present. `isStimulusStep(step)`: channel `env` and `EnvCommand.kind !== "Advance"`. |
 | `evalCondition.ts` | `evalCondition(cond, states)`: conjunction of atoms (Req 12.9); `IS`/`IS NOT` with absent-state semantics (Req 12.4), numeric atoms via `number.ts` with the strict finite rule (Req 12.5–12.7). |
 | `monitors/stability.ts` | Incremental `Stability` evaluator (Req 13). |
-| `monitors/invariant.ts` | Incremental `Invariant` evaluator (Req 14). |
+| `monitors/invariant.ts` | Incremental `Invariant` evaluator (Req 14), counting only Counted_Bad_Intervals (Req 14.9–14.12). |
 | `monitors/response.ts` | Incremental `Response` evaluator (Req 15). |
 | `monitors/oscillation.ts` | Incremental Oscillation evaluator (Req 16) and the `OSCILLATION_MAX_FLIPS` / `OSCILLATION_WINDOW_MS` constants. Takes a `skip: ReadonlySet<string>` at construction and ignores every Automation_Flip of an entity in it (Req 16.1, 16.7). |
 | `runner.ts` | `createMonitorRunner` and `runMonitors`: owns the State_Timeline, the per-monitor evaluators, order/time validation (Req 17.7), and violation sorting (Req 17.5). At construction it builds `stabilityEntities`, the set of `entityId` values of every `Stability` monitor in the list, and passes it to the Oscillation evaluator as `skip` (Req 16.7). |
@@ -201,6 +201,24 @@ Why this guarantees the round trip: an IEEE 754 double has 53 bits of mantissa, 
 
 The integer part is at most 15 digits, so `String(value)` never uses a positive exponent; small values such as `1.234567890123e-7` use a negative exponent, and `print.ts` expands it. Tokens with more than about 300 leading fraction zeros fall in the subnormal range or underflow to 0. For those, `parse(print(value))` still returns the same number, but the printed digits may differ from the written ones. The generators stay in the normal range.
 
+### Design decision: Invariant counts only automation-entered forbidden states
+
+Status: accepted (teammate decision, matches the FLIP rule).
+
+Context: the first version reported an Invariant whenever the guard and the forbidden state held together for longer than `toleranceMs`, including from time 0 when the Initial_States were already bad, and when a person or a sensor set the forbidden state. Hauntproof looks for misbehaving automations. A light that a person switches off while motion is on, or a light that is already off when the run starts, is not an automation's fault. The FLIP rule already counts only Automation_Flips (Req 13.1, 13.4).
+
+Decision: a Bad_Interval produces a Violation only when it is a Counted_Bad_Interval, meaning its Entry_Step (the most recent Forbidden_Entry_Step at or before the interval's Start_Step) exists and has a `cause` (Req 14.9). Initial_States count as "no cause" (Req 14.2, 14.10). The Deadline, `time` and `stepIndex` rules of Req 14.4–14.8 are unchanged and apply to Counted_Bad_Intervals only.
+
+The entry is defined by the State_Timeline changing into `forbidden.state` (from another value or absent), not by `effect.old`, and a write of `forbidden.state` to an entity already in it is not an entry. Because the entity stays in `forbidden.state` for the whole interval, its Entry_Step is unique and fixed when the interval opens.
+
+Consequences:
+- An Invariant can no longer be violated from time 0 through the Initial_States. The old "bad from time 0" example (Initial_States bad, Observation_Time past `toleranceMs`, Violation with `stepIndex` −1) now reports nothing.
+- A guard that becomes true later, while an automation set the forbidden state earlier and it has stayed since, still counts, with `s` = the time of the guard's TraceStep (Req 14.11).
+- A Counted_Bad_Interval starts at or after its Entry_Step, whose time is at most `s`, so `stepIndex` −1 of Req 14.4 can no longer occur for an Invariant. The rule text is kept unchanged.
+- An Invariant on an entity changed only by sensors, the environment or by hand can't be violated (Req 14.12), in the same way as a FLIP rule on a sensor. This is disclosed in `.kiro/steering/limitations.md`.
+
+Alternatives considered: (a) keep counting every Bad_Interval. Rejected by the teammate: it reports manual actions and starting conditions as ghosts. (b) Use the most recent write of `forbidden.entityId`, including writes that keep the value. Rejected: an automation re-writing `off` to a light a person already turned off would turn a manual state into a violation, and the attribution could change in the middle of an interval.
+
 ## Monitor Semantics (key algorithms)
 
 These restate Requirements 13–16 as the incremental algorithm each evaluator runs. The Reference_Monitor (tests, Req 19) recomputes the same definitions from scratch over the full timeline without incremental state.
@@ -215,12 +233,34 @@ Keep the list of times of Automation_Flips of `entityId` seen so far. On each Au
 
 ### Invariant (Req 14)
 
-"Bad" at a position means `guard` is true and `forbidden.entityId` is in `forbidden.state` (Req 14.1). Track the current bad interval's start time `s` (or none). Initial bad state opens the interval at time 0 (Req 14.2). When a step makes it become bad, open at that step's time; when a step makes it stop being bad, close the interval (Req 14.3). While an interval is open with start `s`, its Deadline is `s + toleranceMs`:
-- On a step with `time > s + toleranceMs` while still bad, or on an `onObservation(now)` with `now > s + toleranceMs` while still bad, report a violation with `time = s + toleranceMs` and `stepIndex` = index of the last TraceStep with `time <= s + toleranceMs`, or `−1` when there is no such step (Req 14.4, 14.7).
-- A bad interval that closes at a time `<= s + toleranceMs` reports nothing (Req 14.5).
-- An open interval whose Deadline is `>= now` reports nothing — end of trace is not a violation (Req 14.6).
+"Bad" at a Trace_Position means `guard` is true and `forbidden.entityId` is in `forbidden.state` (Req 14.1). Only Counted_Bad_Intervals can produce a violation (Req 14.9; see "Design decision: Invariant counts only automation-entered forbidden states").
 
-At most one violation per Invariant, the one with the earliest Deadline (Req 14.8); since intervals are processed in time order and the first qualifying Deadline is kept, that is the earliest.
+Accumulator, besides the violation and the index of the last step seen:
+- `inForbidden`: whether `forbidden.entityId` is in `forbidden.state` at the last Trace_Position. Initialised from the Initial_States (an absent entity is not in it).
+- `entryHasCause`: whether the most recent Forbidden_Entry_Step had a `cause`. Initialised to `false`, because Initial_States count as no cause (Req 14.2, 14.10).
+- `open`: the current Bad_Interval as `{ s, counted }`, or none. When the Initial_States are bad, `open = { s: 0, counted: false }` (Req 14.2).
+
+On each step, with `states` the State_Timeline after the step's effect:
+1. Deadline check for the open interval, as before, but only when `open.counted` is true (see the list below).
+2. Entry tracking: `nowIn = states[forbidden.entityId] === forbidden.state`. If `!inForbidden && nowIn`, this step is a Forbidden_Entry_Step: set `entryHasCause = step.cause !== undefined`. Then set `inForbidden = nowIn`. A step that writes `forbidden.state` while `inForbidden` is already true leaves `entryHasCause` unchanged (Req 14.10). The check uses the State_Timeline, not `effect.old`, so an entry from an absent state counts and the Initial_States need no TraceStep.
+3. Interval tracking: `nowBad = evalCondition(guard, states) && nowIn`. If the Invariant becomes bad, open `{ s: step.time, counted: entryHasCause }`; if it stops being bad, close the interval (Req 14.3). When the guard becomes true while the forbidden state was entered earlier by a step with `cause`, `entryHasCause` is still `true`, so the interval counts (Req 14.11).
+
+Because `entryHasCause` changes only at a Forbidden_Entry_Step and none occurs inside a Bad_Interval, `counted` read at opening equals the Entry_Step's `cause` for the whole interval. The accumulator holds only plain values, so chunking independence (Req 17.8) is unaffected.
+
+While a counted interval is open with start `s`, its Deadline is `s + toleranceMs` (unchanged rules):
+- On a step with `time > s + toleranceMs` while still bad, or on an `onObservation(now)` with `now > s + toleranceMs` while still bad, report a violation with `time = s + toleranceMs` and `stepIndex` = index of the last TraceStep with `time <= s + toleranceMs`, or `−1` when there is no such step (Req 14.4, 14.7). For a counted interval the Entry_Step itself has `time <= s`, so `−1` does not occur in practice.
+- A counted interval that closes at a time `<= s + toleranceMs` reports nothing (Req 14.5).
+- An open counted interval whose Deadline is `>= now` reports nothing — end of trace is not a violation (Req 14.6).
+- An interval with `counted: false` never reports, however long it stays open (Req 14.10, 14.12).
+
+At most one violation per Invariant, the one with the earliest Deadline among Counted_Bad_Intervals (Req 14.8); since intervals are processed in time order and the first qualifying Deadline is kept, that is the earliest.
+
+Examples (the Invariant of Req 4.2, `toleranceMs` 5,000):
+- Initial_States motion `on`, light `off`, no steps, Observation_Time 60 s: Bad_Interval from 0, not counted, no violation.
+- Motion `on` at 0 s; light `on` → `off` at 10 s without `cause` (`ManualToggle`); Observation_Time 60 s: no violation (Req 20.4).
+- Same, but the 10 s step has a `cause` (delayed `turn_off`): violation at `time` 15,000, `stepIndex` 1 (Req 20.4).
+- Light turned `off` by an automation at 2 s while motion is `off`; motion `on` at 4 s; Observation_Time 10 s: counted interval from 4 s, violation at `time` 9,000 (Req 14.11).
+- Initial_States motion `on`, light `on`; light turned `off` by hand at 2 s, then an automation writes `off` again at 3 s; Observation_Time 60 s: the 3 s step is not a Forbidden_Entry_Step, so no violation (Req 14.10).
 
 ### Response (Req 15)
 
@@ -259,7 +299,14 @@ For every other entity with at least one Automation_Flip, keep the sequence of i
 - Entity validation and suggestions, including empty Known_Entities (Req 9).
 - State/domain validation and numeric-on-fixed-domain rejection, case sensitivity (Req 10).
 - Size cap boundary at exactly 65,536 vs one byte over (Req 1.9).
-- The three handmade-timeline examples of Req 20 (Stability at 4th flip vs none at 3; Invariant S2 timeline at 16 s vs none at 15 s; Response satisfied vs violation at 120,000 ms + 1 ms).
+- The handmade-timeline examples of Req 20 (Stability at 4th flip vs none at 3; Invariant S2 timeline, with the light turned off by an automation step with `cause`, at 16 s vs none at 15 s; Response satisfied vs violation at 120,000 ms + 1 ms; Req 20.4 below).
+- Invariant counts only automation-entered forbidden states (Req 14.2, 14.9–14.12, 20.4), in `test/spec/invariant.test.ts` and `test/spec/examples.test.ts`:
+  - A `ManualToggle`-style step (no `cause`) turning `light.hall` off while motion is on gives no violation at Observation_Time 60 s.
+  - An automation's delayed `turn_off` (with `cause`) at 10 s while motion is on gives a violation with `time` 15,000 and `stepIndex` 1 (s + `toleranceMs`).
+  - Initial_States with the forbidden state and a true guard give no violation, however late the Observation_Time; this replaces the old "bad from time 0, `stepIndex` −1" case.
+  - The guard becoming true after an automation set the forbidden state gives a violation at the guard step's time plus `toleranceMs`.
+  - An automation re-writing `forbidden.state` to an entity already in it after a manual entry gives no violation.
+- Runner tests that relied on an Invariant being violated from the Initial_States (ordering, `first`, default Observation_Time, error recovery in `test/spec/runner.test.ts`) make the forbidden state come from a TraceStep with `cause` instead.
 - Ghost classification for each monitor kind and `"oscillation"`/`"runaway_loop"` (Req 18.2).
 - Oscillation sentence text contains the entity ID and both constants (Req 16.5), constants exported (Req 16.3).
 - Demo loop with and without a FLIP rule: `light.living` flipping 5 times in 60 s by automation with no outside event reports exactly one oscillation Violation when the spec is empty, and exactly one Violation (the `Stability` one, no oscillation one) when the spec has `THE HOUSE SHALL NOT light.living FLIP MORE THAN 3 TIMES IN 10 minutes`; a `Stability` monitor with a high `maxFlips` that never fires still suppresses the oscillation Violation (Req 16.7).
@@ -321,7 +368,9 @@ For all state strings, `parseFiniteNumberState` returns a number exactly when th
 
 For all generated Traces over a small entity set, generated Monitor lists of all three kinds, generated Initial_States and generated Observation_Times, `runMonitors` and the Reference_Monitor return equal Violation lists. The generator produces same-instant steps, steps exactly at a Deadline, Flips exactly at a window edge, `unknown`/`unavailable`/`nan`/infinity/other non-numeric states, threshold-equal numeric values, Observation_Times that pass a Deadline with no new TraceStep, Stimulus_Steps, steps with and without `cause`, and flapping entities both with and without a `Stability` monitor. The Reference_Monitor applies the same skip as the runner: it computes the set of `Stability` entity IDs from the Monitor list and checks oscillation only for the other entities (Req 16.7).
 
-**Validates: Requirements 19.1, 19.2, 19.3, 13, 14, 15, 16, 12**
+The Reference_Monitor applies the Counted_Bad_Interval rule without an incremental flag (Req 19.5): it lists every Bad_Interval from the full State_Timeline, and for one whose Start_Step has index j it scans the steps j, j−1, …, 0 for the first one after which `forbidden.entityId` is in `forbidden.state` and before which it was not. The interval counts only when that step exists and has a `cause`; an interval that begins at the Initial_States position never counts. Its helpers are written from the text of Req 14.9–14.12, not imported or copied from `monitors/invariant.ts`. The generator also produces forbidden-state entries with and without `cause`, already-bad Initial_States, re-writes of `forbidden.state` to an entity already in it (with and without `cause`), and guards that become true after the forbidden state was entered (Req 19.6).
+
+**Validates: Requirements 19.1, 19.2, 19.3, 19.5, 19.6, 13, 14, 15, 16, 12**
 
 ### Property 9: Online vs batch / chunking independence
 
@@ -355,6 +404,7 @@ Both questions from `requirements.md` were decided by the teammate and are now f
 
 - **Stability and Oscillation_Monitor on the same entity.** The Oscillation_Monitor skips every entity that has a `Stability` monitor, and M5 applies this rule itself (Req 16.1, 16.7; see Oscillation (Req 16), Property 8 and Property 12).
 - **Which strings are finite numbers.** The proposed regex plus `Number.isFinite` is accepted (Req 12.10; see `number.ts` and Property 7).
+- **Invariant and manual or initial forbidden states.** Review change decided by the teammate: only Counted_Bad_Intervals produce a violation (Req 14.2, 14.9–14.12; see "Design decision: Invariant counts only automation-entered forbidden states", Invariant (Req 14) and Property 8).
 
 No open questions remain.
 

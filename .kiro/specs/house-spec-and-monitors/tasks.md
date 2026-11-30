@@ -347,12 +347,43 @@ Rules that apply to every task:
 - [x] 16. Final checkpoint
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
 
+- [x] 17. Apply review change: Invariant counts only automation-entered forbidden states
+  - [x] 17.1 Update `spec/monitors/invariant.ts` to the Counted_Bad_Interval rule
+    - Track, per evaluator, `inForbidden` (from the Initial_States, absent is not in `forbidden.state`) and `entryHasCause` (initially `false`: Initial_States count as no cause)
+    - After each step's effect: when `forbidden.entityId` changes into `forbidden.state` in the State_Timeline (from another value or absent), set `entryHasCause = step.cause !== undefined`; a write of `forbidden.state` to an entity already in it changes nothing
+    - Open each Bad_Interval as `{ s, counted: entryHasCause }`; an interval that is bad at the Initial_States position opens as `{ s: 0, counted: false }`
+    - Apply the unchanged Deadline, `time` and `stepIndex` rules only to counted intervals; an uncounted interval never reports
+    - _Requirements: 14.1, 14.2, 14.3, 14.4, 14.5, 14.6, 14.7, 14.8, 14.9, 14.10, 14.11, 14.12_
+
+  - [x] 17.2 Update the Reference_Monitor in `test/spec/helpers/reference.ts` to the new rule
+    - For each Bad_Interval, find its Entry_Step by a backward scan over the full State_Timeline from the interval's Start_Step; count the interval only when the Entry_Step exists and has a `cause`; an interval that begins at the Initial_States position never counts
+    - Write the helper from the text of Requirement 14.9–14.12, independently of `spec/monitors/invariant.ts` (no import, no copy)
+    - Update `test/spec/helpers/traceGen.ts` only if needed so that Forbidden_Entry_Steps occur both with and without `cause`, Initial_States are sometimes already bad, `forbidden.state` is sometimes written again to an entity already in it (with and without `cause`), and guards sometimes become true after the forbidden state was entered
+    - _Requirements: 14.9, 14.10, 14.11, 14.12, 19.1, 19.3, 19.5, 19.6_
+
+  - [x] 17.3 Update affected unit tests and add the new Invariant tests
+    - Update the "bad from time 0" cases in `test/spec/invariant.test.ts`: Initial_States with the forbidden state and a true guard now give no violation, however late the Observation_Time
+    - Update `test/spec/runner.test.ts` and `test/spec/examples.test.ts` wherever a test relies on an Invariant violated from the Initial_States (for example `BAD_INITIAL` in the ordering, `first`, default Observation_Time and error-recovery tests): set the forbidden state by a TraceStep with `cause` instead, and keep each test's original intent
+    - Add in `test/spec/invariant.test.ts`: a `ManualToggle`-style write (no `cause`) turning the light off while motion is on gives no violation; an automation's delayed `turn_off` (with `cause`) gives a violation at s + `toleranceMs`; Initial_States forbidden plus guard give no violation; the guard becoming true after an automation set the forbidden state gives a violation at the guard step's time plus `toleranceMs`; an automation re-writing `off` after a manual `off` gives no violation
+    - Add the Requirement 20.4 example in `test/spec/examples.test.ts` through `parseHouseSpec`: no `cause` at 10 s gives no violation at Observation_Time 60 s; `cause` at 10 s gives one violation with `time` 15,000 and `stepIndex` 1
+    - _Requirements: 14.2, 14.9, 14.10, 14.11, 14.12, 17.4, 17.5, 17.6, 17.7, 20.2, 20.4_
+
+  - [x] 17.4 Add the rule to `.kiro/steering/limitations.md`
+    - One line in "Assumptions to disclose", next to the FLIP line: house-spec `WHILE` (Invariant) rules count a forbidden state only when an automation set it, so a forbidden state from the starting states, a sensor, the environment or a manual change (for example `ManualToggle`) never produces a violation
+    - _Requirements: 14.10, 14.12, 18.3_
+
+  - [x] 17.5 Checkpoint: review change
+    - Run `pnpm verify` from the repository root. Property 8 (PB-12) and the other spec properties must pass. Ensure all tests pass, ask the user if questions arise.
+    - _Requirements: 19.2, 19.4, 19.5, 19.6_
+
 ## Notes
 
 - Every task and sub-task is required. None may be skipped.
 - Each task references requirement criteria for traceability; property tests cite their design property and the design's Validates line.
 - `spec/parseHouseSpec.ts` (task 7.1) and `spec/monitors/evaluator.ts` (task 11.1) are not in the design's module table. They hold logic the design places in `parseHouseSpec` and in the internal `Evaluator` contract.
 - Editing `packages/engine/src/index.ts` (task 15.1) is the only change outside `src/spec/` that the design calls for, and it waits for the user's approval.
+- Task 17 applies a later review change (Invariant counts only automation-entered forbidden states, Requirement 14.9–14.12). The completed tasks 11 to 16 describe the earlier rule and stay as they are; where they conflict with task 17, task 17 and the current requirements win.
+- Task 17.4 edits `.kiro/steering/limitations.md`, which is outside `packages/engine/`.
 - The simulator (M2), explorer (M4) and web editor (M8) are out of scope. Tests build `TraceStep[]` values by hand or by generator and never import from `src/sim/`.
 
 ## Task Dependency Graph
@@ -378,7 +409,10 @@ Rules that apply to every task:
     { "id": 15, "tasks": ["13"] },
     { "id": 16, "tasks": ["14.1", "14.2", "15.1"] },
     { "id": 17, "tasks": ["14.3", "14.4", "14.5", "14.6", "14.7", "15.2", "15.3"] },
-    { "id": 18, "tasks": ["16"] }
+    { "id": 18, "tasks": ["16"] },
+    { "id": 19, "tasks": ["17.1", "17.2", "17.4"] },
+    { "id": 20, "tasks": ["17.3"] },
+    { "id": 21, "tasks": ["17.5"] }
   ]
 }
 ```

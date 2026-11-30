@@ -47,18 +47,33 @@ describe("referenceMonitors smoke", () => {
     expect(referenceMonitors([stability], trace, {}).violations).toEqual([]);
   });
 
-  it("reports an Invariant bad from time 0 at its Deadline with stepIndex -1", () => {
-    const inv: Monitor = {
-      kind: "Invariant",
-      guard: [],
-      forbidden: { entityId: "lock.front", state: "unlocked" },
-      toleranceMs: 5000,
-      sentence: "inv",
-    };
+  const inv: Monitor = {
+    kind: "Invariant",
+    guard: [],
+    forbidden: { entityId: "lock.front", state: "unlocked" },
+    toleranceMs: 5000,
+    sentence: "inv",
+  };
+
+  it("reports no Invariant violation when the Initial_States are already bad (Req 14.2)", () => {
     const initial = { "lock.front": "unlocked" };
-    expect(referenceMonitors([inv], [], initial, {}, 5000).violations).toEqual([]);
-    const result = referenceMonitors([inv], [], initial, {}, 5001);
-    expect(result.violations).toEqual([{ sentence: "inv", monitor: inv, stepIndex: -1, time: 5000 }]);
+    expect(referenceMonitors([inv], [], initial, {}, 5001).violations).toEqual([]);
+    expect(referenceMonitors([inv], [], initial, {}, 86_400_000).violations).toEqual([]);
+    // An automation re-writing the forbidden state does not make it counted (Req 14.10).
+    const rewrite = flip(0, 1000, "lock.front", "unlocked", "unlocked");
+    expect(referenceMonitors([inv], [rewrite], initial, {}, 60_000).violations).toEqual([]);
+  });
+
+  it("reports an Invariant entered by an automation write at s + toleranceMs (Req 14.9)", () => {
+    const initial = { "lock.front": "locked" };
+    const entry = flip(0, 1000, "lock.front", "locked", "unlocked");
+    expect(referenceMonitors([inv], [entry], initial, {}, 6000).violations).toEqual([]);
+    expect(referenceMonitors([inv], [entry], initial, {}, 6001).violations).toEqual([
+      { sentence: "inv", monitor: inv, stepIndex: 0, time: 6000 },
+    ]);
+    // The same write without `cause` (manual or environment) never counts (Req 14.10).
+    const manual: TraceStep = { index: 0, time: 1000, channel: "env", event: entry.event, effect: entry.effect };
+    expect(referenceMonitors([inv], [manual], initial, {}, 60_000).violations).toEqual([]);
   });
 
   it("reports an unmet Response at its Deadline once Observation_Time passes it", () => {

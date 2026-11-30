@@ -1267,6 +1267,98 @@
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796045522697
       }
+    ],
+    "17.1 Update `spec/monitors/invariant.ts` to the Counted_Bad_Interval rule": [
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048633453
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048649755
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048845334
+      }
+    ],
+    "17.2 Update the Reference_Monitor in `test/spec/helpers/reference.ts` to the new rule": [
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048633709
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048650758
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048845866
+      }
+    ],
+    "17.3 Update affected unit tests and add the new Invariant tests": [
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048633825
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048849061
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796049185804
+      }
+    ],
+    "17.4 Add the rule to `.kiro/steering/limitations.md`": [
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048633965
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048651554
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048847563
+      }
+    ],
+    "17.5 Checkpoint: review change": [
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796048634089
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796049186161
+      },
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796049344781
+      }
+    ],
+    "17. Apply review change: Invariant counts only automation-entered forbidden states": [
+      {
+        "executionId": "f0b925d6-aa7a-496e-98b9-17a6ae483ab1",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796049345359
+      }
     ]
   }
 }
