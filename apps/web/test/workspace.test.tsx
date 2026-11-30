@@ -11,6 +11,7 @@ import { parseRoute } from "../src/route";
 import { THEME_KEY, WORKSPACE_KEY, createWorkspaceStore, isSavedWorkspace } from "../src/store/workspaceStore";
 import { FILE_SIZE_CAP } from "../src/import/fileGate";
 import { assertProperty, fc } from "./helpers/fc";
+import { relativePosix } from "./helpers/paths";
 import { HOLLOW_YAML, MemoryStorage, TEST_SAMPLES, renderWorkspace, testServices } from "./helpers/render";
 import { parserService } from "../src/services/parser";
 
@@ -75,7 +76,7 @@ describe("Property 5", () => {
       const text = readFileSync(file, "utf8");
       return /localStorage|getStorage\(\)/.test(text) && /catch\s*[({]/.test(text);
     });
-    expect(withStorageCatch.map((f) => f.split("src/")[1])).toEqual(["store/workspaceStore.ts"]);
+    expect(withStorageCatch.map((f) => relativePosix(join(__dirname, "../src"), f))).toEqual(["store/workspaceStore.ts"]);
   });
 });
 
