@@ -10,3 +10,5 @@
 
 
 Checked numeric_state against HA source @ e8ded26f; the design compared old vs new values, but HA uses a per-trigger armed flag. Rewrote before implementation.
+
+| 30 Nov 2026 | IDE (vibe chat) | M8a/M8b frontend planning | Reconciled the existing UI shell with the requested React + Vite + Tailwind CSS 4 stack. Added `frontend-engineering.md`, created the `haunted-twin-ui` requirements/design/tasks spec, split the roadmap into M8a shell and M8b twin, and aligned UI, architecture, testing, MVP budget, and readiness documents. The plan keeps M8a's honest production-unavailable state and reserves the real Web Worker, SVG twin, replay, fixes, export, and share links for M8b. | `git diff --check` and staged diff check passed. No application tests were run because this change updates planning artifacts only. | No implementation bug observed. Roadmap table needed one whitespace/newline correction before commit. | Adopted Tailwind as the rendering layer while keeping typed tokens/CSS variables as the design source of truth; no user data may enter class names. M8a is estimated at 8 h and M8b at 9 h as planning estimates, not measured results. | 0 | e251940 |
