@@ -1,0 +1,64 @@
+/**
+ * Versioned message protocol between the UI and the engine Web Worker
+ * (haunted-twin-ui design). Payloads are structured-clone-safe data only: no
+ * functions, DOM values or class instances. Shared by the worker and the client.
+ */
+import type { Assumptions, Budget, ExploredBound, Finding, FixResult, FixTemplateId, IR, InvestigationResult, Layout } from "@hauntproof/engine";
+
+export const PROTOCOL_VERSION = 1 as const;
+
+export type WorkerRequest =
+  | { version: 1; kind: "start"; runId: string; ir: IR; spec: string; layout: Layout; budget: Budget }
+  | { version: 1; kind: "cancel"; runId: string }
+  | { version: 1; kind: "fix"; requestId: string; finding: Finding; template: FixTemplateId; ir: IR; spec: string; budget: Budget }
+  | { version: 1; kind: "reverify"; requestId: string; fix: FixResult; spec: string; budget: Budget };
+
+export type WorkerEvent =
+  | { version: 1; kind: "progress"; runId: string; sequences: number; elapsedMs: number }
+  | { version: 1; kind: "done"; runId: string; result: InvestigationResult }
+  | { version: 1; kind: "timeout"; runId: string; bound: ExploredBound; assumptions: Assumptions }
+  | { version: 1; kind: "fix-result"; requestId: string; result: FixResult }
+  | { version: 1; kind: "failed"; id: string; scope: "investigation" | "fix" | "reverify"; message: string };
+
+export type ParsedEvent =
+  | { ok: true; event: WorkerEvent }
+  | { ok: false; reason: "version" | "malformed"; detail: string };
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+const isCount = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0;
+const isId = (value: unknown) => typeof value === "string" && value.length > 0;
+
+function isBound(value: unknown): value is ExploredBound {
+  return isObject(value) && isCount(value.sequences) && isCount(value.maxCommands) && Array.isArray(value.seeds) && value.seeds.every((s) => typeof s === "number") && typeof value.timedOut === "boolean";
+}
+
+function isResult(value: unknown): value is InvestigationResult {
+  return isObject(value) && Array.isArray(value.findings) && isBound(value.bound) && isObject(value.budget) && isObject(value.assumptions) && isObject(value.layout) && isObject(value.coverage) && typeof value.engineVersion === "string";
+}
+
+/**
+ * Validates the envelope of a message from the worker. It checks the version,
+ * the kind, the identifiers and the fields the UI reads directly; nested engine
+ * data is typed by the engine and is not re-validated field by field here.
+ */
+export function parseWorkerEvent(raw: unknown): ParsedEvent {
+  if (!isObject(raw)) return { ok: false, reason: "malformed", detail: "not an object" };
+  if (raw.version !== PROTOCOL_VERSION) return { ok: false, reason: "version", detail: `protocol version ${String(raw.version)}` };
+  const bad = (detail: string): ParsedEvent => ({ ok: false, reason: "malformed", detail });
+  switch (raw.kind) {
+    case "progress":
+      return isId(raw.runId) && isCount(raw.sequences) && isCount(raw.elapsedMs) ? { ok: true, event: raw as WorkerEvent } : bad("progress fields");
+    case "done":
+      return isId(raw.runId) && isResult(raw.result) ? { ok: true, event: raw as WorkerEvent } : bad("done fields");
+    case "timeout":
+      return isId(raw.runId) && isBound(raw.bound) && isObject(raw.assumptions) ? { ok: true, event: raw as WorkerEvent } : bad("timeout fields");
+    case "fix-result":
+      return isId(raw.requestId) && isObject(raw.result) ? { ok: true, event: raw as WorkerEvent } : bad("fix-result fields");
+    case "failed":
+      return isId(raw.id) && (raw.scope === "investigation" || raw.scope === "fix" || raw.scope === "reverify") && typeof raw.message === "string"
+        ? { ok: true, event: raw as WorkerEvent }
+        : bad("failed fields");
+    default:
+      return bad(`unknown kind ${String(raw.kind)}`);
+  }
+}
