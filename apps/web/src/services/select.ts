@@ -1,12 +1,12 @@
 import { fixStub } from "./fixStub";
 import { investigationStub } from "./investigationStub";
 import { parserService } from "./parser";
-import { specCheckStub } from "./specCheckStub";
+import { specCheckService } from "./specCheck";
 import type { Services } from "./types";
 
 export const productionServices: Services = {
   parser: parserService,
-  specCheck: specCheckStub,
+  specCheck: specCheckService,
   investigation: investigationStub,
   fix: fixStub,
 };
@@ -20,15 +20,14 @@ export const productionServices: Services = {
  */
 export async function selectServices(): Promise<Services> {
   if (import.meta.env.MODE !== "production") {
-    const [{ createMockInvestigationService }, { specCheckMock }, { fixMock }] = await Promise.all([
+    const [{ createMockInvestigationService }, { fixMock }] = await Promise.all([
       import("./mock/investigationMock"),
-      import("./mock/specCheckMock"),
       import("./mock/fixMock"),
     ]);
     const investigation = createMockInvestigationService();
     return {
       parser: parserService,
-      specCheck: specCheckMock,
+      specCheck: specCheckService,
       investigation,
       fix: fixMock,
       mockControls: investigation.controls,

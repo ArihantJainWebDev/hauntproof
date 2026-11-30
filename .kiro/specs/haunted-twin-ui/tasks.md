@@ -1,6 +1,6 @@
 # Implementation Plan: haunted-twin-ui
 
-## Status (30 Nov 2026, branch `ui-m8a`)
+## Status (branch `m8-complete`, after the M5 merge)
 
 The parts that do not need the engine are built against the frozen types and typed mock data. Everything that needs the explorer (M4), monitors (M5), causal annotation (M6) or fixes (M7) is still blocked; see `docs/UI_HANDOFF.md`. A box is ticked only when the item and its tests pass.
 
@@ -12,12 +12,14 @@ The parts that do not need the engine are built against the frozen types and typ
 | 1.4 Protocol tests | Unit tests with a fake worker done (progress, done, timeout, failure, cancel, crash, version, malformed, stale). Real-worker integration tests wait for 1.2. |
 | 2.x Service handoff | Blocked on 1.2. |
 | 3.1–3.4 Projection, replay reducer | Done, with properties and unit tests. |
-| 4.x SVG twin | Not started. `Floorplan.tsx` is a static room list from `layout.json`. |
-| 5.x Timeline, causal list | Causal list with why sections, first-violation marker, minimal badge and a slider with `aria-valuetext` are inside `ReplayDrawer`. The separate `Timeline`/`CausalRow` components are not split out. |
-| 6.x Replay drawer | Drawer with Replay and Fix tabs done in `features/replay/ReplayDrawer.tsx`; malformed and no-layout states tested. |
+| 4.x SVG twin | Done: `twinGeometry.ts` (property-tested bounds, one glyph per entity, no overlap), `twinModel.ts` (active edge, flip counter, lux aura), `Twin`/`Room`/`EntityGlyph`. Used in the twin pane (first violation of the first finding) and the replay drawer (selected step). Tests in `test/twin.test.tsx` cover all four ghost classes, both themes, hostile layout text and no gradient/filter/animation/inline style. Not pushed yet. |
+| 5.x Timeline, causal list | Done: `Timeline.tsx` (channel lanes, one marker per step, controls, slider), `CausalList.tsx`/`CausalRow`. Twin, timeline, slider and causal list share one `select` callback. The bottom timeline pane opens the replay at a clicked step, and the drawer restores the last selected step per finding on reopen. Not pushed yet. |
+| 6.x Replay drawer | Done. Twin and timeline added to the Replay tab; keyboard replay and axe in both themes pass in Playwright. Not pushed yet. |
 | 7.1 Fix service | Interface, stub and mock done; worker requests blocked on M7. |
 | 7.2–7.4 Fix drawer | Built against typed mock `FixResult`s: diff, rationale, assumptions, both outcomes, Re-run, stale-result and unavailable tests; `for:` stabilisation renders "Ghost persists". Open in 7.2: an Apply control that patches the editor text. |
 | 8.1 Export | Markdown and versioned JSON done. Patched-YAML export not built (needs a patched YAML text the engine does not produce yet). |
+| House-spec service | Production and dev builds now use the real EARS engine (`services/specCheck.ts`, `parseHouseSpec` against the IR and layout entities). The scripted spec-check mock is removed. |
+| 9.1–9.3 Gates | Run on `m8-complete`: root typecheck, engine and web Vitest (web 198 tests), production and test builds, the build-output scans, and Playwright (11 tests, keyboard, axe both themes including the replay drawer, viewport sweep, reduced motion, no network). 9.4 (benchmark) and 9.5 (release tag) wait for the connected engine. |
 | 8.2 Share links | Done: workspace-only payload in the fragment, 8,192-character cap, confirmation before replacing. |
 | 8.3 Export menu | Done in `ExportPanel`, with download tests. |
 
@@ -49,24 +51,24 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
   - [ ] 3.5 Commit and push to `upstream`.
 
 - [ ] 4. SVG haunted twin
-  - [ ] 4.1 Implement deterministic geometry from `Layout` areas and entity IDs with fixed bounds and no user-controlled SVG markup.
-  - [ ] 4.2 Implement `Twin`, `Room`, and `EntityGlyph` with accessible names, titles, text values, selected state, light state, lux values, sensor reports, motion, doors, active automation edge, and cycle counter.
-  - [ ] 4.3 Add the text-equivalent twin summary and a layout-unavailable state. Verify every visual fact is present in the causal/list view too.
-  - [ ] 4.4 Add Tailwind semantic utilities for the pane/labels/states and keep SVG/native-control rules in the allow-listed stylesheet. Add tests for both themes and no-gradient/no-filter/no-animation output.
-  - [ ] 4.5 Add component and accessibility tests for all four ghost classes and representative layouts.
+  - [x] 4.1 Implement deterministic geometry from `Layout` areas and entity IDs with fixed bounds and no user-controlled SVG markup.
+  - [x] 4.2 Implement `Twin`, `Room`, and `EntityGlyph` with accessible names, titles, text values, selected state, light state, lux values, sensor reports, motion, doors, active automation edge, and cycle counter.
+  - [x] 4.3 Add the text-equivalent twin summary and a layout-unavailable state. Verify every visual fact is present in the causal/list view too.
+  - [x] 4.4 Add Tailwind semantic utilities for the pane/labels/states and keep SVG/native-control rules in the allow-listed stylesheet. Add tests for both themes and no-gradient/no-filter/no-animation output.
+  - [x] 4.5 Add component and accessibility tests for all four ghost classes and representative layouts.
   - [ ] 4.6 Commit and push to `upstream`.
 
 - [ ] 5. Timeline and causal chain
-  - [ ] 5.1 Implement the responsive Timeline with one marker per trace step, channel labels, time labels, selected state, Play/Pause/Step/Home/End, and a keyboard-operable selected-step control.
-  - [ ] 5.2 Implement `CausalList` and `CausalRow` with event, effect, trigger description, condition results, run outcome, caused-by link, and first-violation state.
-  - [ ] 5.3 Synchronize timeline, causal list, and twin selection through one reducer callback. Add `aria-current`, `aria-live` only for meaningful state changes, and full `aria-valuetext`.
-  - [ ] 5.4 Add the local-minimal badge only when `locallyMinimal === true`; test absent/false/true states.
+  - [x] 5.1 Implement the responsive Timeline with one marker per trace step, channel labels, time labels, selected state, Play/Pause/Step/Home/End, and a keyboard-operable selected-step control.
+  - [x] 5.2 Implement `CausalList` and `CausalRow` with event, effect, trigger description, condition results, run outcome, caused-by link, and first-violation state.
+  - [x] 5.3 Synchronize timeline, causal list, and twin selection through one reducer callback. Add `aria-current`, `aria-live` only for meaningful state changes, and full `aria-valuetext`.
+  - [x] 5.4 Add the local-minimal badge only when `locallyMinimal === true`; test absent/false/true states.
   - [ ] 5.5 Add keyboard, screen-reader, responsive, reduced-motion, and focus-return tests. Commit and push to `upstream`.
 
 - [ ] 6. Finding detail and replay workflow
-  - [ ] 6.1 Add `ReplayDrawer` with labelled tabs/actions, focus trap where needed, Escape, focus return, finding identity, bound, seed/path, assumptions entry point, and replay controls.
-  - [ ] 6.2 Wire FindingCard Replay to open the drawer with the selected Finding and preserve the FindingsList context.
-  - [ ] 6.3 Add tests for selecting each finding, closing/reopening, keyboard-only replay, malformed trace recovery, and no-layout replay.
+  - [x] 6.1 Add `ReplayDrawer` with labelled tabs/actions, focus trap where needed, Escape, focus return, finding identity, bound, seed/path, assumptions entry point, and replay controls.
+  - [x] 6.2 Wire FindingCard Replay to open the drawer with the selected Finding and preserve the FindingsList context.
+  - [x] 6.3 Add tests for selecting each finding, closing/reopening, keyboard-only replay, malformed trace recovery, and no-layout replay.
   - [ ] 6.4 Commit and push to `upstream`.
 
 - [ ] 7. Fix and re-verification drawer
@@ -83,9 +85,9 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
   - [ ] 8.4 Commit and push to `upstream`.
 
 - [ ] 9. Frontend release gates
-  - [ ] 9.1 Run `pnpm -F @hauntproof/web test`, web typecheck, production build, test build, and engine tests. Fix failures before proceeding.
+  - [x] 9.1 Run `pnpm -F @hauntproof/web test`, web typecheck, production build, test build, and engine tests. Fix failures before proceeding.
   - [ ] 9.2 Run Playwright keyboard replay, axe across both themes and all drawer states, reduced-motion, viewport sweep at 375/900/1280/1920, focus return, export downloads, and no-horizontal-scroll tests.
-  - [ ] 9.3 Run production scans for mock markers, inline scripts, CSP, runtime network calls, unsafe HTML APIs, user-controlled SVG, banned styles, forbidden claims, remote fonts, and audio.
+  - [x] 9.3 Run production scans for mock markers, inline scripts, CSP, runtime network calls, unsafe HTML APIs, user-controlled SVG, banned styles, forbidden claims, remote fonts, and audio.
   - [ ] 9.4 Run only the documented performance benchmark if the app is release-ready. Record real median output and machine/build details; otherwise leave the result unfilled.
   - [ ] 9.5 Add a journal entry from actual outputs, commit, push to `upstream`, and tag the release candidate only after every release blocker passes.
 

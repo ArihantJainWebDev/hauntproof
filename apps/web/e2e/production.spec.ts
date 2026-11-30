@@ -14,7 +14,10 @@ test.describe("production build", () => {
     await expect(page.getByLabel("automations.yaml")).toHaveValue(/dark-motion-light/);
     await expect(page.getByRole("button", { name: "Hold a séance" })).toBeDisabled();
     await expect(page.getByText("The investigation engine is not connected in this build yet.")).toBeVisible();
-    await expect(page.getByText("House-spec checking is not available in this build yet.")).toBeVisible();
+    // House-spec checking is the real EARS engine in production: no unavailable notice, real diagnostics.
+    await expect(page.getByText("House-spec checking is not available in this build yet.")).toHaveCount(0);
+    await expect(page.getByLabel("house.ears")).toHaveValue(/WHILE/);
+    await expect(page.getByRole("button", { name: /^Line 2: Error: / }).first()).toBeVisible();
     await expect(page.getByText("Mock data")).toHaveCount(0);
     await expect(page.getByLabel("Scenario")).toHaveCount(0);
     await expect(page.locator("meta[http-equiv='Content-Security-Policy']")).toHaveCount(1);

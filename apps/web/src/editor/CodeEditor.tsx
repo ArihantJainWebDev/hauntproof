@@ -18,7 +18,8 @@ interface CodeEditorProps {
   onFileDrop?: (file: File) => void;
 }
 
-const LINE_HEIGHT = 20;
+/** 24 px rows so adjacent gutter buttons meet the WCAG 2.5.8 target size. */
+const LINE_HEIGHT = 24;
 
 export function lineOffset(text: string, line: number, column: number) {
   const lines = text.split("\n");
@@ -87,17 +88,17 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
       </div>
       {/* The browser may scroll this clipped box to reveal a focused marker; keep it pinned. */}
       <div className={`relative flex overflow-hidden ${heightClass}`} onScroll={(event) => { event.currentTarget.scrollTop = 0; }}>
-        <div className="w-14 shrink-0 select-none border-r border-border bg-surface pt-2.5 font-mono text-[11px] leading-5 text-text-2" data-testid={`${id}-gutter`} style={{ transform: `translateY(-${scrollTop}px)` }}>
+        <div className="w-14 shrink-0 select-none border-r border-border bg-surface pt-2.5 font-mono text-[11px] leading-6 text-text-2" data-testid={`${id}-gutter`} style={{ transform: `translateY(-${scrollTop}px)` }}>
           {Array.from({ length: lines }, (_, index) => {
             const line = index + 1;
             const lineMarkers = markersByLine.get(line);
-            if (!lineMarkers) return <div aria-hidden="true" className="h-5 pr-2 text-right" key={line}>{line}</div>;
+            if (!lineMarkers) return <div aria-hidden="true" className="h-6 pr-2 text-right" key={line}>{line}</div>;
             const { Icon, colour } = MARKER_ICON[lineMarkers[0].severity];
             const text = markerLineLabel(line, lineMarkers);
             return (
               <button
                 aria-label={text}
-                className="flex h-5 w-full items-center justify-between rounded-[3px] pl-1 pr-2 text-text hover:bg-surface-2"
+                className="flex h-6 w-full items-center justify-between rounded-[3px] pl-1 pr-2 text-text hover:bg-surface-2"
                 data-marker-line={line}
                 key={line}
                 onClick={() => focusRange(line)}
@@ -112,7 +113,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
           })}
         </div>
         <textarea
-          className="h-full flex-1 resize-none overflow-auto bg-transparent px-3 py-2.5 font-mono text-[13px] leading-5 text-text outline-none placeholder:text-text-2"
+          className="h-full flex-1 resize-none overflow-auto bg-transparent px-3 py-2.5 font-mono text-[13px] leading-6 text-text outline-none placeholder:text-text-2"
           id={id}
           onChange={(event) => onChange(event.target.value)}
           onDragLeave={() => setDragging(false)}

@@ -90,7 +90,9 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const [tab, setTab] = useState<Tab>("twin");
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [drawer, setDrawer] = useState<"coverage" | "assumptions" | null>(null);
-  const [detail, setDetail] = useState<{ finding: Finding; tab: "replay" | "fix" } | null>(null);
+  const [detail, setDetail] = useState<{ finding: Finding; tab: "replay" | "fix"; index?: number } | null>(null);
+  // Last selected replay step per finding, so closing and reopening keeps the step (Req 4.7).
+  const replaySteps = useRef(new WeakMap<Finding, number>());
   const [shareDecoded] = useState(() => (route.share !== null ? decodeShare(route.share) : null));
   const [confirm, setConfirm] = useState<Confirm | null>(() => (shareDecoded?.ok ? { kind: "share", workspace: shareDecoded.workspace, bytes: shareDecoded.bytes } : null));
   const [shareError] = useState(() => (shareDecoded && !shareDecoded.ok ? (shareDecoded.reason === "too_large" ? SHARE_TOO_LARGE : SHARE_INVALID) : null));
@@ -101,6 +103,8 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const specEditorRef = useRef<CodeEditorHandle>(null);
   const run = useInvestigation(investigationService);
 
+  const sample = samples.find((s) => s.id === selectedSample);
+  const layout = useMemo(() => parseLayout(sample?.layout), [sample]);
   // Parse_Debounce: the parser and the spec check run 300 ms after the last edit.
   useEffect(() => {
     const timer = window.setTimeout(() => setYamlIr(parser.parse(yaml)), 300);
@@ -110,7 +114,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   useEffect(() => {
     let current = true;
     const timer = window.setTimeout(() => {
-      specCheck.check(spec).then((diagnostics) => {
+      specCheck.check(spec, { ir: yamlIr, layout }).then((diagnostics) => {
         if (current) setSpecDiagnostics(diagnostics);
       });
     }, 300);
@@ -118,7 +122,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
       current = false;
       window.clearTimeout(timer);
     };
-  }, [spec, specCheck]);
+  }, [spec, specCheck, yamlIr, layout]);
 
   // Debounced local save, only after the user changed something (Req 17.1).
   useEffect(() => {
@@ -167,8 +171,6 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     setPendingJump({ target, line, col });
   };
 
-  const sample = samples.find((s) => s.id === selectedSample);
-  const layout = useMemo(() => parseLayout(sample?.layout), [sample]);
   const ruleCount = spec.split("\n").filter((line) => line.trim()).length;
   const hasAutomations = yamlIr.automations.length > 0;
   const dirty = yaml !== baseline.yaml || spec !== baseline.spec;
@@ -361,7 +363,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
       </main>
 
       <section aria-label="Timeline" className={`panel mx-4 mb-4 threepane:mx-6 threepane:mb-6 ${layoutMode === "tabs" ? "sticky bottom-2 z-20" : ""}`}>
-        <TimelinePane finding={firstFinding} onOpen={(finding) => setDetail({ finding, tab: "replay" })} />
+        <TimelinePane finding={firstFinding} onOpen={(finding, index) => setDetail({ finding, tab: "replay", index })} />
       </section>
 
       {sourcesOpen && layoutMode === "two" && (
@@ -384,11 +386,13 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
           caseLabel={caseNumber(Math.max(0, result?.findings.indexOf(detail.finding) ?? 0))}
           finding={detail.finding}
           fix={{ service: fixService, ir: yamlIr, spec, budget }}
+          initialIndex={detail.index ?? replaySteps.current.get(detail.finding) ?? 0}
           initialTab={detail.tab}
           isMock={investigationService.isMock}
-          key={`${detail.finding.id}-${detail.tab}`}
+          key={`${detail.finding.id}-${detail.tab}-${detail.index ?? "last"}`}
           layout={result?.layout ?? layout}
           onClose={() => setDetail(null)}
+          onIndexChange={(index) => replaySteps.current.set(detail.finding, index)}
         />
       )}
       {confirm?.kind === "sample" && (

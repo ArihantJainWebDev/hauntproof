@@ -37,20 +37,17 @@ Last updated: 30 Nov 2026, end of session. Read this first when continuing the U
 - **After load, the app only fetches its own static files.** The e2e tests allow GETs of `/assets/*.{woff2,js,css}`, `/favicon.svg` and `/theme-boot.js` after load (fonts load lazily when a weight is first used) and fail on anything else.
 - **The repo link on the landing page points at Dhruv-Mishra-dm/hauntproof.**
 
-## Next: M8a leftovers
+## Done on `m8-complete`
+- **SVG twin** (`features/replay/Twin.tsx`, `Room.tsx`, `EntityGlyph.tsx`, `twinGeometry.ts`, `twinModel.ts`), in the twin pane and the replay drawer.
+- **Timeline and causal list** split out (`Timeline.tsx`, `CausalList.tsx`, `channels.ts`). The bottom timeline pane opens the replay at a clicked step. The drawer remembers the selected step per finding.
+- **Real house-spec check** in production and dev (`services/specCheck.ts`). The scripted spec mock is gone.
+- **M8a leftovers:** OFL licences in `dist/licenses/`, Landing takes an injected samples list (tests in `test/landing.test.tsx`), icons are 16 px, and CI has an `e2e` job.
+- **Editor rows are 24 px** (were 20 px). With real EARS diagnostics, adjacent gutter buttons failed axe `target-size`.
 
-1. **OFL licence files (ui-shell 2.1).** Copy each `@fontsource/*` package's `LICENSE` into `dist/` (a small Vite plugin) and add it to the build scan.
-2. **Landing tests (4.1).** Let `Landing` take an injected samples list, then test both Hollow House states.
-3. **Spec decision (Req 1.9).** The landing hero is an interactive lux-loop explanation, not a static placeholder. Either update the requirement or tone the diagram down. Ask Dhruv on the PR.
-4. **E2E in CI.** Add a job that runs `playwright install --with-deps chromium` and `pnpm -F @hauntproof/web e2e`.
-5. **Icon sizes.** Req 13.5 says Lucide icons are 16 or 20 px. 12 icons still use 11–15 px: in `Landing.tsx` (6), `Floorplan.tsx` (4), `LoopDiagram.tsx` (1) and `SampleSelector.tsx` (1).
-
-## Next: M8b work possible without the engine
-
-- **SVG twin (haunted-twin-ui 4.x).** `projectTrace` already returns per-room lux, lights, sensors, doors and motion for any step. Build `Twin`/`Room`/`EntityGlyph` on it.
-- **Split Timeline and CausalRow (5.x)** out of `ReplayDrawer.tsx`, and connect the bottom `TimelinePane` to the selected step.
-- **Apply control in the fix drawer (7.2).** Needs patched YAML text; `FixResult` only has a diff and `patchedIr`.
-- **Patched-YAML export (8.1)**, same dependency.
+## Still open
+1. **Req 1.9 (landing hero).** The hero is an interactive lux-loop explanation, not a static placeholder. Either update the requirement or tone the diagram down. Needs Dhruv's call.
+2. **Hollow House `house.ears` fails the real EARS grammar** (commas in lines 2 and 3). The real check now shows these errors in the workspace. The sample-houses spec replaces this placeholder.
+3. **Apply in the fix drawer (7.2) and patched-YAML export (8.1).** Both need patched YAML text; `FixResult` only has a diff and `patchedIr`.
 
 ## Blocked on the engine
 

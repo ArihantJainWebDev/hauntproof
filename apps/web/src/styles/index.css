@@ -242,6 +242,18 @@
   .wire {
     transition: opacity 140ms ease-out, stroke-width 140ms ease-out;
   }
+  /* Twin: the lux aura follows modelled lux per step; reduced motion makes it a static fill. */
+  .twin-aura {
+    transition: fill-opacity 140ms ease-out;
+  }
+  /* SVG outlines are unreliable across engines, so the focused glyph also rings its circle. */
+  .twin-glyph:focus-visible {
+    outline: none;
+  }
+  .twin-glyph:focus-visible > circle:not([stroke-dasharray]) {
+    stroke: var(--accent);
+    stroke-width: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
