@@ -7,7 +7,6 @@ import { CoverageChip } from "../../components/CoverageChip";
 import { CoveragePanel } from "../../components/CoveragePanel";
 import { Drawer } from "../../components/Drawer";
 import { PaneHeader } from "../../components/PaneHeader";
-import { ReplayDrawer } from "../../components/ReplayDrawer";
 import type { Theme } from "../../components/ThemeToggle";
 import type { CodeEditorHandle } from "../../editor/CodeEditor";
 import { diagnosticMarkers, gutterMarkers } from "../../editor/markers";
@@ -19,7 +18,9 @@ import { useServices } from "../../services/ServicesContext";
 import { DEFAULT_BUDGET, raiseBudget } from "../../state/investigationReducer";
 import { browserStore, type WorkspaceStore } from "../../store/workspaceStore";
 import { diagnosticsBlob } from "../investigation/diagnosticsBlob";
+import { caseNumber } from "../investigation/FindingCard";
 import { FindingsList } from "../investigation/FindingsList";
+import { ReplayDrawer } from "../replay/ReplayDrawer";
 import { RunControls } from "../investigation/RunControls";
 import { useInvestigation } from "../investigation/useInvestigation";
 import { Header } from "./Header";
@@ -352,7 +353,18 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
           <AssumptionsPanel assumptions={assumptions} bound={bound} />
         </Drawer>
       )}
-      {detail && <ReplayDrawer finding={detail.finding} onClose={() => setDetail(null)} />}
+      {detail && (
+        <ReplayDrawer
+          caseLabel={caseNumber(Math.max(0, result?.findings.indexOf(detail.finding) ?? 0))}
+          finding={detail.finding}
+          fix={{ service: fixService, ir: yamlIr, spec, budget }}
+          initialTab={detail.tab}
+          isMock={investigationService.isMock}
+          key={`${detail.finding.id}-${detail.tab}`}
+          layout={result?.layout ?? layout}
+          onClose={() => setDetail(null)}
+        />
+      )}
       {confirm?.kind === "sample" && (
         <ConfirmDialog
           confirmLabel={`Load the ${confirm.sample.name}`}

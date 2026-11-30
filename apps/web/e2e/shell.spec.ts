@@ -87,6 +87,10 @@ test.describe("test-mode build (labelled mocks)", () => {
       await page.getByTestId("finding-card").first().getByRole("button", { name: "Replay" }).click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await expectNoSeriousAxeViolations(page, `${theme} replay drawer`);
+      await page.getByRole("tab", { name: "Fix" }).click();
+      await expect(page.getByTestId("fix-card")).toHaveCount(2);
+      await expect(page.getByRole("article", { name: "for: stabilisation: Ghost persists" })).toBeVisible();
+      await expectNoSeriousAxeViolations(page, `${theme} fix drawer`);
       await page.keyboard.press("Escape");
 
       await page.getByLabel("Scenario").selectOption("failure");
