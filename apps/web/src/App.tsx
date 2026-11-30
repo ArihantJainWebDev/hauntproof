@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -19,6 +19,7 @@ import type { IR } from "@hauntproof/engine";
 import { CodeEditor, type CodeEditorHandle } from "./components/CodeEditor";
 import { DiagnosticsList } from "./components/DiagnosticsList";
 import { FileImporter } from "./components/FileImporter";
+import { FILE_SIZE_CAP, readFileAsText } from "./import/fileGate";
 import { parserService } from "./services/parser";
 
 type Theme = "seance" | "daylight";
@@ -253,6 +254,7 @@ function Landing({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) =
 function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme) => void }) {
   const [yaml, setYaml] = useState("");
   const [spec, setSpec] = useState("");
+  const [importAlert, setImportAlert] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<"twin" | "findings" | "sources">("twin");
   const [yamlIr, setYamlIr] = useState<IR>(() => parserService.parse(""));
   const yamlEditorRef = useRef<CodeEditorHandle>(null);
@@ -266,13 +268,17 @@ function Workspace({ theme, setTheme }: { theme: Theme; setTheme: (theme: Theme)
   const hasAutomations = yamlIr.automations.length > 0;
   const canRun = yaml.trim().length > 0 && hasAutomations;
   const selectDiagnostic = (line: number, column: number) => yamlEditorRef.current?.focusRange(line, column);
+  const importDroppedFile = (file: File) => {
+    const result = readFileAsText(file, (text) => { setYaml(text); setImportAlert(null); }, (message) => setImportAlert(message));
+    if (!result.ok) setImportAlert(result.reason === "extension" ? `${file.name} is not supported. Choose .yaml, .yml or .txt.` : `${file.name} is ${file.size.toLocaleString()} bytes. The limit is ${FILE_SIZE_CAP.toLocaleString()} bytes.`);
+  };
 
   return <div className="min-h-screen bg-bg text-text">
     <header className="flex items-center justify-between border-b border-border px-5 py-3 sm:px-8"><div className="flex items-center gap-6"><Brand /><span className="hidden h-5 w-px bg-border sm:block" /><span className="font-mono text-[11px] text-text-2">NEW INVESTIGATION</span></div><div className="flex items-center gap-3"><ThemeToggle setTheme={setTheme} theme={theme} /><a aria-label="Return home" className="button-quiet" href="#/"><X size={16} /> Exit</a></div></header>
     <main className="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
       <div className="mb-5 flex items-center justify-between"><div><p className="eyebrow">Workspace / unfiled house</p><h1 className="mt-2 font-display text-4xl">Prepare the séance.</h1></div><div className="flex items-center gap-2 lg:hidden"><button className="button-secondary" onClick={() => setMobileTab("twin")} type="button">Twin</button><button className="button-secondary" onClick={() => setMobileTab("findings")} type="button">Findings</button><button className="button-secondary" onClick={() => setMobileTab("sources")} type="button"><Terminal size={15} /> Sources</button></div></div>
       <div className="grid gap-3 lg:grid-cols-[minmax(280px,0.8fr)_minmax(400px,1.2fr)_minmax(280px,0.8fr)]">
-        <section className={`${mobileTab === "sources" ? "block" : "hidden"} border border-border bg-surface p-4 lg:block`}><div className="mb-4 flex items-center justify-between"><p className="eyebrow">Sources</p><span className="font-mono text-[10px] text-text-3">01</span></div><CodeEditor id="automations-yaml" label="Automations YAML" onChange={setYaml} placeholder="Paste your automations.yaml here…" ref={yamlEditorRef} value={yaml} /><div className="mt-2"><FileImporter onText={setYaml} /></div><div className="mt-5"><CodeEditor id="house-spec" label="House spec (EARS)" onChange={setSpec} placeholder="WHEN motion.living_room IS on…" value={spec} /></div><div className="mt-5"><DiagnosticsList diagnostics={yamlIr.diagnostics} onSelect={selectDiagnostic} source={yaml} /></div></section>
+        <section className={`${mobileTab === "sources" ? "block" : "hidden"} border border-border bg-surface p-4 lg:block`}><div className="mb-4 flex items-center justify-between"><p className="eyebrow">Sources</p><span className="font-mono text-[10px] text-text-3">01</span></div><CodeEditor id="automations-yaml" label="Automations YAML" onChange={setYaml} onFileDrop={importDroppedFile} placeholder="Paste your automations.yaml here…" ref={yamlEditorRef} value={yaml} /><div className="mt-2"><FileImporter onText={(text) => { setYaml(text); setImportAlert(null); }} /></div>{importAlert && <p aria-live="polite" className="mt-2 text-[11px] text-ghost" role="alert">{importAlert}</p>}<div className="mt-5"><CodeEditor id="house-spec" label="House spec (EARS)" onChange={setSpec} placeholder="WHEN motion.living_room IS on…" value={spec} /></div><div className="mt-5"><DiagnosticsList diagnostics={yamlIr.diagnostics} onSelect={selectDiagnostic} source={yaml} /></div></section>
         <section className={`${mobileTab === "twin" ? "block" : "hidden"} relative min-h-[450px] border border-border bg-surface p-5 lg:block`}><div className="flex items-center justify-between"><p className="eyebrow">Haunted twin</p><span className="flex items-center gap-2 font-mono text-[10px] text-text-3"><span className="h-1.5 w-1.5 bg-text-3" /> waiting for a séance</span></div><div className="mt-6 flex min-h-[345px] items-center justify-center border border-dashed border-border bg-bg"><div className="max-w-[280px] text-center"><div className="mx-auto flex h-16 w-16 items-center justify-center border border-border text-text-3"><Sparkles size={24} strokeWidth={1.2} /></div><h2 className="mt-5 font-display text-2xl">The house is quiet.</h2><p className="mt-2 text-[12px] leading-5 text-text-2">The haunted twin appears here once a séance has a ghost to replay.</p></div></div></section>
         <section className={`${mobileTab === "findings" ? "block" : "hidden"} border border-border bg-surface p-5 lg:block`}><div className="flex items-center justify-between"><p className="eyebrow">Investigation</p><span className={`font-mono text-[10px] ${coverage.unsupported.length > 0 ? "text-warn" : "text-text-3"}`}>{coverage.total > 0 ? `COVERAGE ${coverage.supported}/${coverage.total}` : "COVERAGE —"}</span></div><div className="mt-7 border border-border bg-bg p-4"><div className="flex items-center justify-between"><span className="text-[12px] text-text-2">Bound</span><span className="font-mono text-[12px] text-text">300 sequences · seed 42</span></div><button className="button-primary mt-4 w-full justify-center opacity-50" disabled type="button"><Play size={15} fill="currentColor" /> Hold a séance</button><p className="mt-3 text-center text-[11px] text-text-3">{!yaml.trim() ? "Paste YAML to begin." : !hasAutomations ? "No automations parsed." : canRun ? "Investigation engine connects next." : "The investigation engine is not connected in this build yet."}</p></div><div className="mt-5 border-t border-border pt-5"><p className="eyebrow">Findings</p><p className="mt-3 text-[12px] leading-5 text-text-2">No ghosts yet. Run a séance to inspect the house.</p></div></section>
       </div>

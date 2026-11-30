@@ -12,6 +12,7 @@ interface CodeEditorProps {
   placeholder: string;
   diagnostics?: Diagnostic[];
   onChange: (value: string) => void;
+  onFileDrop?: (file: File) => void;
 }
 
 function lineOffset(text: string, line: number, column: number) {
@@ -19,7 +20,7 @@ function lineOffset(text: string, line: number, column: number) {
   return lines.slice(0, Math.max(0, line - 1)).reduce((total, current) => total + current.length + 1, 0) + Math.max(0, column - 1);
 }
 
-export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEditor({ id, label, value, placeholder, diagnostics = [], onChange }, ref) {
+export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function CodeEditor({ id, label, value, placeholder, diagnostics = [], onChange, onFileDrop }, ref) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const lines = useMemo(() => Math.max(1, value.split("\n").length), [value]);
@@ -63,6 +64,8 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
           className="min-h-[220px] flex-1 resize-none overflow-auto bg-transparent p-2.5 font-mono text-[12px] leading-5 text-text outline-none placeholder:text-text-3"
           id={id}
           onChange={(event) => onChange(event.target.value)}
+          onDragOver={(event) => { if (onFileDrop) event.preventDefault(); }}
+          onDrop={(event) => { if (!onFileDrop) return; event.preventDefault(); const file = event.dataTransfer.files[0]; if (file) onFileDrop(file); }}
           onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
           placeholder={placeholder}
           ref={textareaRef}

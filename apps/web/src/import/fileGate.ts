@@ -16,4 +16,14 @@ export function shouldReadFile(name: string, size: number): FileGateResult {
   return { ok: true };
 }
 
+export function readFileAsText(file: File, onText: (text: string) => void, onFailure: (message: string) => void): FileGateResult {
+  const gate = shouldReadFile(file.name, file.size);
+  if (!gate.ok) return gate;
+  const reader = new FileReader();
+  reader.onload = () => typeof reader.result === "string" ? onText(reader.result) : onFailure(`${file.name} could not be read as text.`);
+  reader.onerror = () => onFailure(`${file.name} could not be read.`);
+  reader.readAsText(file);
+  return gate;
+}
+
 export const acceptedExtensions = ACCEPTED_EXTENSIONS.join(",");
