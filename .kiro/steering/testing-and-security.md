@@ -69,9 +69,9 @@ A capability is complete only when its acceptance test passes end to end in the 
 
 Create hooks through the IDE Agent Hooks panel and commit the generated JSON. Schema: `{"version":"v1","hooks":[…]}`.
 
-- `engine-tests-on-save` (`PostFileSave`): `pnpm -F engine test --run`
+- `engine-tests-on-save` (`PostFileSave`): `pnpm -F engine test`
 - `sample-house-golden` (`PostFileSave`): `pnpm golden`
-- `verify-before-stop` (`Stop`): `pnpm typecheck && pnpm lint`
+- `verify-before-stop` (`Stop`): `pnpm verify` (root script: typecheck, then test)
 - `guard-secrets-and-kiro` (`PreToolUse`, `write`): `node scripts/guard.mjs`. Blocks writes of `.env*`, AWS/HA token patterns, and `.gitignore` edits that add `.kiro`.
 
 ## Frontend validation gates
