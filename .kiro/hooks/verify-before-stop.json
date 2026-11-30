@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "verify-before-stop",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "pnpm verify"
+      },
+      "description": "Runs typecheck and all tests whenever the agent finishes, so it can't stop with a broken build.",
+      "timeout": 180,
+      "enabled": true
+    }
+  ]
+}

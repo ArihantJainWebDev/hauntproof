@@ -1046,81 +1046,121 @@ Each property is stated over arbitrary valid inputs. Property N is also referred
 
 ### Property 1: determinism (PB-3, REQ-S1, MWP-4b)
 
+**Validates: Requirements 12.1, 12.2, 12.3, 12.4**
+
 For all IRs `ir`, options `o`, and command lists `cs`, running `simulate(ir, cs, o)` twice gives `JSON.stringify` equal traces, warnings and final states. This also holds with a deterministic `EnvironmentPort` attached, and when options are rebuilt from the same seed.
 
 ### Property 2: non-decreasing time (PB-4)
+
+**Validates: Requirements 2.2, 2.3**
 
 For every trace `t`, `t[i].time <= t[i+1].time` and `t[i].index === i`. Also `sim.now` never decreases between `apply` calls.
 
 ### Property 3: `single` mode (PB-5)
 
+**Validates: Requirements 9.2, 9.6**
+
 For every command prefix of a simulated house, `snapshot().activeRuns` contains at most one run per automation. For an automation in `single` mode, an `automation` step with `runOutcome: "started"` occurs only when no run was active, and with `ignored_already_running` only when one was.
 
 ### Property 4: `restart` cancels the old run (PB-6)
+
+**Validates: Requirements 9.3, 9.4**
 
 If an automation step has `runOutcome: "restarted"` for run `r1` at time `t`, then no `state` step whose `cause.causedByStep` is the automation step of `r1` has time `> t`. Also the old run's delay timer is absent from `snapshot().pendingTimers` right after the restart.
 
 ### Property 5: crossing only (PB-7)
 
+**Validates: Requirements 6.1, 6.2, 6.3, 6.5**
+
 For an automation with a `numeric_state` trigger without `for`, take the sequence of values written to that entity. Between two consecutive `automation` steps caused by that trigger there is at least one value that classifies as `no_match` (out of range, `unknown` or `unavailable`). A value that classifies as `error` does not count, because it does not re-arm the entity (R-08, R-09). Before the first such step, the entity was armed at t = 0 or some earlier value classified as `no_match`. For a trigger with `for`, a fire at time `T` implies every value written in `[T - for, T]` classifies as `match`, and the value written at `T - for` matched while the entity was armed (R-11).
 
 ### Property 6: cascade bound (PB-8, R-30)
+
+**Validates: Requirements 10.1, 10.2, 10.4**
 
 For every virtual instant, the total number of events processed at that instant across all `apply` calls is at most `cascadeBound`, or some `apply` at that instant returned `outcome.kind === "runaway"`. `QuiescentOutcome.maxSameInstantEvents <= cascadeBound` always. A planted two-automation zero-delay loop (A: light on turns switch on, B: switch on turns light off, and so on) always returns `runaway` and halts. A subsequent `apply` returns `{ ok: false, error: { code: "halted" } }`. Several commands applied at the same instant whose combined cascade exceeds the bound produce `runaway`, even though each one alone stays below it. `Advance(0)` between them does not reset the count; an `Advance` to a later instant does.
 
 ### Property 7: runaway report content (REQ-S2)
 
+**Validates: Requirements 10.3**
+
 For a `runaway` outcome, `lastStepIndex < trace.length`, `involvedAutomationIds` is non-empty and every id belongs to the IR.
 
 ### Property 8: premature off (S2, `single`)
+
+**Validates: Requirements 17.1**
 
 Automation: trigger motion `to: on`; actions: light on, `delay` 10 s, light off; `mode: single`. Commands: `Motion on`, `Advance 3 s`, `Motion off`, `Advance 4 s`, `Motion on`, `Advance 20 s`. Expected: the `state` step setting the light to `off` has `time === 10_000`, motion is `on` at that time, and the t7 trigger step has `runOutcome: "ignored_already_running"`.
 
 ### Property 9: delayed off (S2, `restart`)
 
+**Validates: Requirements 17.2**
+
 Same commands with `mode: restart`. Expected: the t7 step has `runOutcome: "restarted"`, there is no `off` write at t10 (SP-4), and the `off` write is at `time === 17_000`.
 
 ### Property 10: S3, `for` reset
+
+**Validates: Requirements 17.3, 5.5**
 
 Automation: door `to: on`, `for: 5 s`, action: alarm helper on. Commands: `Door open`, `Advance 3 s`, `Door closed`, `Advance 1 s`, `Door open`, `Advance 10 s`. Expected: exactly one `automation` step, at `time === 9_000`; no automation step at `5_000`. This is the property that carries R-05 (verified from HA source; S3 checks it against real HA).
 
 ### Property 11: cancellation never advances the clock
 
+**Validates: Requirements 2.6**
+
 After a restart cancels a delay set for `t + D`, `Advance("to_next_timer")` moves to the next live timer and never to `t + D` unless a live timer exists there.
 
 ### Property 12: writes are changes
+
+**Validates: Requirements 11.2, 4.3**
 
 A `state` step exists only if `effect.old !== effect.new`. Setting an entity to its current value never adds a step (R-03).
 
 ### Property 13: conditions once
 
+**Validates: Requirements 7.1**
+
 For each fire, the `conditions[]` list in the cause is produced by one evaluation, and later state changes within the run do not alter it. Check: after a fire, change a condition entity during a `delay`; the trace for that run is unchanged and no second condition record appears.
 
 ### Property 14: condition before mode
+
+**Validates: Requirements 9.1, 9.5**
 
 An automation in `restart` mode whose condition fails at re-trigger leaves the previous run's delay timer in place (S5 expectation, R-14).
 
 ### Property 15: opaque determinism
 
+**Validates: Requirements 12.5**
+
 For the same seed, an opaque condition at the same key and occurrence gives the same choice. Different seeds are allowed to differ. Removing an unrelated command does not change the choice for other keys.
 
 ### Property 16: shape
+
+**Validates: Requirements 11.3, 11.4**
 
 Every `automation` step has a `cause` with one of the four `runOutcome` values. Every `state` step caused by a run has a `cause.causedByStep` that points to an `automation` step at an earlier or equal index.
 
 ### Property 17: error as value
 
+**Validates: Requirements 13.2, 13.3, 13.4, 13.5**
+
 Invalid commands (unknown area, `FireOpaque` on a non-opaque trigger, negative `Advance`) return `ok: false` with the matching `SimError` code and leave the trace unchanged.
 
 ### Property 18: horizon
+
+**Validates: Requirements 2.4**
 
 `Advance` beyond 24 h leaves `now === horizonMs`, reports `horizonReached: true`, and processes no event after the horizon.
 
 ### Property 19: ordering-policy robustness
 
+**Validates: Requirements 3.6**
+
 For any `OrderingPolicy`, `simulate` returns no `SimError` for valid inputs, PB-4 holds, and the trace is deterministic: the same inputs with the same policy give an identical trace. A different policy can change outcomes, not only the order of same-instant steps. For example, it can change which run is ignored under `single`, and so which states are written.
 
 ### Property 20: from-only `for:` wait (R-34, R-04)
+
+**Validates: Requirements 5.4, 5.8**
 
 For a `state` trigger with `from` set, `to` unset and `for: F`, a wait started at time `s` by a transition out of state `x` fires at `s + F` exactly when the entity does not return to `x` in `(s, s + F)`. Changes to other states neither cancel it nor start a replacement. Cases that must hold, with `F = 5 s`:
 

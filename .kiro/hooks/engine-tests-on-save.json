@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "engine-tests-on-save",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "pnpm -F engine test"
+      },
+      "description": "Runs the engine test suite on every save under packages/engine/src.",
+      "matcher": "packages[\\\\/]engine[\\\\/]src[\\\\/].*\\.ts$",
+      "enabled": true
+    }
+  ]
+}
