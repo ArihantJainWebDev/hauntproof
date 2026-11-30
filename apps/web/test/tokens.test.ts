@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { relativePosix } from "./helpers/paths";
 import { AA_MINIMUM, TEXT_PAIRS, TOKENS, TOKEN_NAMES, contrastRatio, type ThemeName } from "../src/theme/tokens";
 
 const css = readFileSync(join(__dirname, "../src/styles/index.css"), "utf8");
@@ -59,7 +60,7 @@ describe("no colour literals in components", () => {
     const walk = (dir: string) => readdirSync(dir).forEach((name) => {
       const path = join(dir, name);
       if (statSync(path).isDirectory()) walk(path);
-      else if (name.endsWith(".tsx") && /#[0-9a-fA-F]{6}\b|rgba?\(|\[(?:#|color:)/.test(readFileSync(path, "utf8"))) offenders.push(path.split("src/")[1]);
+      else if (name.endsWith(".tsx") && /#[0-9a-fA-F]{6}\b|rgba?\(|\[(?:#|color:)/.test(readFileSync(path, "utf8"))) offenders.push(relativePosix(join(__dirname, "../src"), path));
     });
     walk(join(__dirname, "../src"));
     expect(offenders).toEqual([]);

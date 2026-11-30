@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { relativePosix } from "./helpers/paths";
 import { build } from "vite";
 
 const root = join(__dirname, "..");
@@ -19,7 +20,7 @@ function files(dir: string): string[] {
 }
 
 const read = (mode: keyof typeof outDirs, pattern: RegExp) =>
-  files(outDirs[mode]).filter((file) => pattern.test(file)).map((file) => ({ file: file.slice(outDirs[mode].length + 1), text: readFileSync(file, "utf8") }));
+  files(outDirs[mode]).filter((file) => pattern.test(file)).map((file) => ({ file: relativePosix(outDirs[mode], file), text: readFileSync(file, "utf8") }));
 
 /** Strings that exist only in mock modules (services/mock/*). */
 const MOCK_STRINGS = ["HP_MOCK_MARKER", "mock-ui-preview", "mock-lux-loop", "Mock check:", "Mock failure scenario"];
@@ -115,7 +116,7 @@ describe("production build output", () => {
 });
 
 describe("source scans", () => {
-  const sources = files(join(root, "src")).filter((f) => /\.(ts|tsx|css)$/.test(f)).map((file) => ({ file: file.slice(root.length + 1), text: readFileSync(file, "utf8") }));
+  const sources = files(join(root, "src")).filter((f) => /\.(ts|tsx|css)$/.test(f)).map((file) => ({ file: relativePosix(root, file), text: readFileSync(file, "utf8") }));
 
   it("no innerHTML or dangerouslySetInnerHTML", () => {
     for (const { file, text } of sources) expect(text, file).not.toMatch(/innerHTML|dangerouslySetInnerHTML|outerHTML|insertAdjacentHTML|document\.write/);
