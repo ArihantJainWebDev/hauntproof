@@ -59,7 +59,12 @@ Dependencies and assumptions:
 - **Flip**: A TraceStep whose `effect` is present, whose `effect.old` is not null, and whose `effect.new` differs from `effect.old`, for a given entity.
 - **Automation_Flip**: A Flip whose TraceStep has a `cause` (the state was written by an automation run, per the temporal-simulator trace mapping). A Flip from a manual or environment TraceStep, which has no `cause`, is not an Automation_Flip.
 - **Stimulus_Step**: A TraceStep with channel `env` whose `EnvCommand` kind is not `Advance`.
-- **Deadline**: For an Invariant, the start time of a bad interval plus `toleranceMs`. For a Response, the time of the step that opened the window plus `withinMs`.
+- **Trace_Position**: The point at which the Monitor_Runner evaluates conditions: the Initial_States position (time 0, before the first TraceStep) and the position after each TraceStep.
+- **Bad_Interval**: For an `Invariant` Monitor, a maximal run of consecutive Trace_Positions at which the `guard` is true and `forbidden.entityId` is in `forbidden.state`. It starts at time 0 when it begins at the Initial_States position, and otherwise at the time of the TraceStep after which the Invariant became bad (its Start_Step).
+- **Forbidden_Entry_Step**: For an `Invariant` Monitor, a TraceStep after which `forbidden.entityId` is in `forbidden.state` in the State_Timeline and before which it was not (its state was another value or absent). A TraceStep that writes `forbidden.state` to an entity that is already in `forbidden.state` is not a Forbidden_Entry_Step.
+- **Entry_Step**: For a Bad_Interval, the Forbidden_Entry_Step with the largest index that is less than or equal to the index of the interval's Start_Step, or none when the interval begins at the Initial_States position or no such TraceStep exists. Because `forbidden.entityId` stays in `forbidden.state` at every Trace_Position of the interval, no Forbidden_Entry_Step occurs inside the interval, so the Entry_Step is the same for every position of the interval.
+- **Counted_Bad_Interval**: A Bad_Interval whose Entry_Step exists and has a `cause` (the forbidden state was written by an automation run, D-3). A Bad_Interval whose `forbidden.state` comes from the Initial_States (no Entry_Step) or from an Entry_Step without `cause` (an environment, sensor or manual write such as `ManualToggle`) is not a Counted_Bad_Interval and never produces a Violation.
+- **Deadline**: For an Invariant, the start time of a Counted_Bad_Interval plus `toleranceMs`. For a Response, the time of the step that opened the window plus `withinMs`.
 - **Ghost_Class**: The frozen `GhostClass` type: `poltergeist`, `phantom`, `runaway`, `unmet_response`.
 
 ## Requirements
@@ -236,14 +241,18 @@ Dependencies and assumptions:
 
 #### Acceptance Criteria
 
-1. THE Monitor_Runner SHALL treat an `Invariant` Monitor as bad at a Trace position when the `guard` is true and `forbidden.entityId` is in `forbidden.state`.
-2. WHEN the Initial_States make the Invariant bad, THE Monitor_Runner SHALL start the bad interval at time 0.
-3. WHEN the Invariant becomes bad after a TraceStep, THE Monitor_Runner SHALL start the bad interval at that TraceStep's time; WHEN the Invariant stops being bad after a TraceStep, THE Monitor_Runner SHALL end the bad interval at that TraceStep's time.
-4. WHEN a bad interval that started at time s is still bad at a TraceStep with time greater than s + `toleranceMs`, or at an Observation_Time greater than s + `toleranceMs`, THE Monitor_Runner SHALL report a Violation with `time` equal to s + `toleranceMs` and `stepIndex` equal to the index of the last TraceStep with time less than or equal to s + `toleranceMs`, or −1 when there is no such TraceStep ("before the first step").
-5. WHEN a bad interval ends at a time less than or equal to s + `toleranceMs`, THE Monitor_Runner SHALL report no Violation for that interval.
-6. WHILE a bad interval is open and the Observation_Time is less than or equal to s + `toleranceMs`, THE Monitor_Runner SHALL report no Violation for that interval (end of trace is not a violation).
-7. WHEN an Observation_Time greater than s + `toleranceMs` is passed while the bad interval is still open and no new TraceStep has been passed, THE Monitor_Runner SHALL report the Violation of criterion 4.
-8. THE Monitor_Runner SHALL report at most one Violation per `Invariant` Monitor: the one with the earliest Deadline.
+1. THE Monitor_Runner SHALL treat an `Invariant` Monitor as bad at a Trace_Position when the `guard` is true and `forbidden.entityId` is in `forbidden.state`.
+2. WHEN the Initial_States make the Invariant bad, THE Monitor_Runner SHALL start a Bad_Interval at time 0 and SHALL treat it as not a Counted_Bad_Interval, so that an Invariant is never violated from time 0 because of the Initial_States, however long that interval lasts.
+3. WHEN the Invariant becomes bad after a TraceStep, THE Monitor_Runner SHALL start the Bad_Interval at that TraceStep's time; WHEN the Invariant stops being bad after a TraceStep, THE Monitor_Runner SHALL end the Bad_Interval at that TraceStep's time.
+4. WHEN a Counted_Bad_Interval that started at time s is still bad at a TraceStep with time greater than s + `toleranceMs`, or at an Observation_Time greater than s + `toleranceMs`, THE Monitor_Runner SHALL report a Violation with `time` equal to s + `toleranceMs` and `stepIndex` equal to the index of the last TraceStep with time less than or equal to s + `toleranceMs`, or −1 when there is no such TraceStep ("before the first step").
+5. WHEN a Counted_Bad_Interval ends at a time less than or equal to s + `toleranceMs`, THE Monitor_Runner SHALL report no Violation for that interval.
+6. WHILE a Counted_Bad_Interval is open and the Observation_Time is less than or equal to s + `toleranceMs`, THE Monitor_Runner SHALL report no Violation for that interval (end of trace is not a violation).
+7. WHEN an Observation_Time greater than s + `toleranceMs` is passed while the Counted_Bad_Interval is still open and no new TraceStep has been passed, THE Monitor_Runner SHALL report the Violation of criterion 4.
+8. THE Monitor_Runner SHALL report at most one Violation per `Invariant` Monitor: the one with the earliest Deadline among its Counted_Bad_Intervals.
+9. THE Monitor_Runner SHALL treat a Bad_Interval as a Counted_Bad_Interval exactly when its Entry_Step exists and has a `cause`, deciding this from the Trace and Initial_States alone (Glossary Forbidden_Entry_Step, Entry_Step, Counted_Bad_Interval).
+10. IF the `forbidden.state` of a Bad_Interval comes from the Initial_States (no Entry_Step) or from an Entry_Step without `cause` (an environment, sensor or manual write such as `ManualToggle`), THEN THE Monitor_Runner SHALL report no Violation for that Bad_Interval, however long it lasts, and SHALL NOT change this when a later TraceStep in the same interval writes `forbidden.state` again to `forbidden.entityId`, with or without `cause`.
+11. WHEN the `guard` becomes true after a TraceStep with time s while `forbidden.entityId` has stayed in `forbidden.state` since a Forbidden_Entry_Step with a `cause` at an earlier or the same time, THE Monitor_Runner SHALL treat the Bad_Interval that starts at that TraceStep as a Counted_Bad_Interval with start time s.
+12. WHILE no Forbidden_Entry_Step of `forbidden.entityId` in the Trace has a `cause` (for example a forbidden state set only by Initial_States, sensors, the environment or by hand), THE Monitor_Runner SHALL report no Violation for that `Invariant` Monitor.
 
 ### Requirement 15: Response monitor
 
@@ -309,6 +318,8 @@ Dependencies and assumptions:
 2. FOR ALL generated Traces over a small entity set, generated `Monitor` lists of all three kinds, generated Initial_States and generated Observation_Times, THE Monitor_Runner and the Reference_Monitor SHALL return equal Violation lists (PB-12).
 3. THE generator of criterion 2 SHALL produce same-instant steps, steps exactly at a Deadline, Flips exactly at a window edge, `unknown`, `unavailable`, `nan`, infinity and other non-numeric states, threshold-equal numeric values (with every generated threshold within 15 Significant_Digits), Observation_Times that pass a Deadline with no new TraceStep, Stimulus_Steps, steps with and without `cause`, and flapping entities both with and without a `Stability` Monitor in the Monitor list.
 4. THE property tests of criterion 2 and Requirement 17.8 SHALL each run at least 100 generated cases using `test/helpers/fc.ts` and SHALL print the fast-check seed on failure.
+5. THE Reference_Monitor SHALL apply the Counted_Bad_Interval rule of Requirement 14.9 to 14.12 by finding, for each Bad_Interval, its Entry_Step with a backward scan over the full State_Timeline from the interval's Start_Step, without an incremental flag and without importing or copying the Invariant evaluator.
+6. THE generator of criterion 2 SHALL produce, for the `forbidden.entityId` of generated `Invariant` Monitors, Forbidden_Entry_Steps both with and without `cause`, Initial_States in which the Invariant is already bad, TraceSteps that write `forbidden.state` again to an entity already in `forbidden.state` (with and without `cause`), and `guard`s that become true after `forbidden.state` was entered.
 
 ### Requirement 20: The 02 §6 examples on handmade timelines
 
@@ -317,8 +328,9 @@ Dependencies and assumptions:
 #### Acceptance Criteria
 
 1. WHEN a handmade Trace contains 4 Automation_Flips of `light.living` whose first and fourth are less than 10 minutes apart, THE Monitor_Runner SHALL report a Violation of the Stability example of Requirement 3.3 at the fourth flip; WHEN the Trace has only 3 Automation_Flips of `light.living`, THE Monitor_Runner SHALL report none.
-2. WHEN a handmade Trace reproduces the S2 `single` timeline (motion on at 0 s, off at 3 s, on at 7 s, light off at 10 s) with an Observation_Time of 16 s, THE Monitor_Runner SHALL report a Violation of the Invariant example of Requirement 4.2 with `time` 15,000 ms; WHEN the Observation_Time is 15 s, THE Monitor_Runner SHALL report none.
+2. WHEN a handmade Trace reproduces the S2 `single` timeline (motion on at 0 s with the light turned on by an automation, motion off at 3 s, on at 7 s, light off at 10 s by an automation TraceStep with a `cause`) with an Observation_Time of 16 s, THE Monitor_Runner SHALL report a Violation of the Invariant example of Requirement 4.2 with `time` 15,000 ms; WHEN the Observation_Time is 15 s, THE Monitor_Runner SHALL report none.
 3. WHEN a handmade Trace sets `group.family` to `not_home` at 0 s and `lock.front_door` to `locked` at 2 minutes, THE Monitor_Runner SHALL report no Violation of the Response example of Requirement 5.2; WHEN the lock stays `unlocked` and the Observation_Time is 2 minutes plus 1 ms, THE Monitor_Runner SHALL report one Violation with `time` 120,000 ms.
+4. WHEN a handmade Trace has Initial_States `binary_sensor.hall_motion` `off` and `light.hall` `on`, sets the motion sensor to `on` at 0 s (TraceStep 0), turns `light.hall` from `on` to `off` at 10 s by a TraceStep without `cause` (TraceStep 1, a `ManualToggle`), and has an Observation_Time of 60 s, THE Monitor_Runner SHALL report no Violation of the Invariant example of Requirement 4.2; WHEN TraceStep 1 instead has a `cause` (an automation's delayed `turn_off`), THE Monitor_Runner SHALL report one Violation with `time` 15,000 ms and `stepIndex` 1.
 
 ### Requirement 21: Engineering constraints
 
@@ -334,9 +346,13 @@ Dependencies and assumptions:
 
 ## Open Questions
 
-Answers from the M2 owner resolved questions 1 to 11 of the first round; the resulting criteria above are firm. Proposals stated in that round that the answers did not contradict (absent-entity semantics 12.4, Invariant bad from time 0 in 14.2, no Response window for an initial truth in 15.2, the half-open flip window, the Stimulus_Step condition of 16.2, and the Fixed_State_Domain valid states) are treated as accepted. The two items of the second round were decided by the teammate:
+Answers from the M2 owner resolved questions 1 to 11 of the first round; the resulting criteria above are firm. Proposals stated in that round that the answers did not contradict (absent-entity semantics 12.4, the Bad_Interval starting at time 0 in 14.2, no Response window for an initial truth in 15.2, the half-open flip window, the Stimulus_Step condition of 16.2, and the Fixed_State_Domain valid states) are treated as accepted. The two items of the second round were decided by the teammate:
 
 - Stability and Oscillation_Monitor on the same entity: the Oscillation_Monitor skips any entity that has a `Stability` Monitor, and M5 applies this rule itself (Requirement 16.1, 16.7).
 - Finite numbers: the proposed format is accepted (Glossary Finite_Number_State, Requirement 12.10).
+
+A later review change was decided by the teammate:
+
+- Invariant counts only automation-entered forbidden states, matching the FLIP rule (13.1, 13.4). This replaces the earlier rule that a Bad_Interval from the Initial_States is violated from time 0: such an interval now starts at time 0 but never produces a Violation (Glossary Counted_Bad_Interval, Requirements 14.2, 14.9 to 14.12, 19.5, 19.6, 20.4).
 
 No open questions remain.

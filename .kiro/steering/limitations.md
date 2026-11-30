@@ -48,6 +48,7 @@ Source: docs/planning/02 §7–8, 03, 07, 01, 09.
 - Environment parameters are modelled assumptions, not measurements: light contribution (default 350 lx), report interval (default 2 s), deadband (default 5 lx), ambient levels. They are shown in the Assumptions drawer and exported reports.
 - Built-in oscillation monitor threshold (more than 4 automation flips in 60 s) is a modelled assumption, not a measurement.
 - House-spec FLIP rules count only automation-caused flips, so a FLIP rule on a sensor (or any entity changed only by the environment or by hand) can't be violated.
+- House-spec `WHILE` (Invariant) rules count a forbidden state only when an automation write entered it. A forbidden state from the starting states, a sensor, the environment or a manual change (for example `ManualToggle`) never starts a violation, so a `WHILE` rule can't catch a person switching the light off by hand.
 - House-spec `ABOVE`/`BELOW` match only finite numbers, strictly; `unknown`, `unavailable`, non-numeric strings and `nan` never match. This differs from HA's `numeric_state`.
 - **Brightness:** in P0 every light that is on counts at full brightness (brightnessFraction = 1). Dimmed lights are not modelled.
 - HA agreement validates automation semantics and coupling, not real-world lux physics (the harness's template formula encodes the same model).

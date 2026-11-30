@@ -2,6 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { TraceStep } from "../../src/types";
 import { fcConfig } from "../helpers/fc";
+import { refCondition, refTimeline } from "./helpers/reference";
 import { caseArb, chunkSplitArb, entities, monitorsArb } from "./helpers/traceGen";
 
 /** Sanity checks for the trace generators (task 14.2). */
@@ -72,6 +73,34 @@ describe("traceGen", () => {
       for (const m of monitors) seen.add(m.kind);
     }
     for (const f of ["same-instant", "cause", "no-cause effect", "null old", "non-numeric", "stimulus", "advance", "Stability", "Invariant", "Response"]) {
+      expect(seen).toContain(f);
+    }
+  });
+
+  it("covers the Invariant entry features of Req 19.6 across a sample", () => {
+    const samples = fc.sample(caseArb, { numRuns: 500, seed: 19 });
+    const seen = new Set<string>();
+    for (const { trace, monitors, initialStates } of samples) {
+      const timeline = refTimeline(trace, initialStates);
+      const inForbidden = (p: number, e: string, st: string): boolean => timeline[p]!.states[e] === st && e in timeline[p]!.states;
+      for (const m of monitors) {
+        if (m.kind !== "Invariant") continue;
+        const { entityId, state } = m.forbidden;
+        if (inForbidden(0, entityId, state) && refCondition(m.guard, timeline[0]!.states)) seen.add("initially bad");
+        trace.forEach((s, j) => {
+          const before = inForbidden(j, entityId, state);
+          const after = inForbidden(j + 1, entityId, state);
+          const writes = s.effect?.entityId === entityId && s.effect.new === state;
+          const tag = s.cause !== undefined ? "cause" : "no cause";
+          if (after && !before) seen.add(`entry ${tag}`);
+          if (writes && before) seen.add(`rewrite ${tag}`);
+          if (before && after && !refCondition(m.guard, timeline[j]!.states) && refCondition(m.guard, timeline[j + 1]!.states)) {
+            seen.add("guard after entry");
+          }
+        });
+      }
+    }
+    for (const f of ["initially bad", "entry cause", "entry no cause", "rewrite cause", "rewrite no cause", "guard after entry"]) {
       expect(seen).toContain(f);
     }
   });
