@@ -2,8 +2,9 @@
 
 Last updated: 30 Nov 2026, end of session. Read this first when continuing the UI.
 
-- **Branch:** `ui` on `origin` (arnavsx3/hauntproof). Never push to `upstream`.
-- **PR:** https://github.com/Dhruv-Mishra-dm/hauntproof/pull/1 (open, ready for review). Pushing to `origin/ui` updates it.
+- **Branch:** `ui-m8a` on `upstream` (Dhruv-Mishra-dm/hauntproof), created from `upstream/main`. Arnav is a collaborator on that repo; the fork `origin` (arnavsx3/hauntproof) is no longer used.
+- **Git workflow:** `git fetch upstream && git switch -c ui-m8a upstream/main`. Commit often, push with `git push -u upstream ui-m8a`, open a PR into `main` in the same repo, and merge with "Create a merge commit" once CI is green.
+- **PRs:** PR #1 (landing page and workspace shell) is merged into upstream `main` (merge commit 87f7673). M8a completion goes in a new PR from `ui-m8a`.
 - **Specs:** `.kiro/specs/ui-shell` (M8a) and `.kiro/specs/haunted-twin-ui` (M8b).
 - **Run it:** `corepack pnpm --filter @hauntproof/web dev` and open http://localhost:5173. `pnpm` is not on PATH on this machine, so prefix commands with `corepack`.
 - **Checks:** `corepack pnpm typecheck`, `corepack pnpm --filter @hauntproof/web test`, `corepack pnpm --filter @hauntproof/web build`, `corepack pnpm --filter engine test`.
@@ -59,4 +60,4 @@ Task numbers refer to `.kiro/specs/haunted-twin-ui/tasks.md`. Build these as pur
 - **Hollow House fixture is not the real P0-11 fixture.** It has 3 automations. `packages/engine/test/parse/hollowHouse.test.ts` expects 12–25, so do not un-skip it against this file.
 - **`house.ears` grammar is a guess.** The EARS parser (M5) isn't built yet.
 - **Mobile diagram text is small.** The step list beside it carries the same information as text.
-- **CI hasn't run on PR #1 yet.** It's a first-time fork contribution, so Dhruv has to approve the workflow run. The lockfile was regenerated with pnpm 12 locally and CI pins pnpm 10.
+- **Lockfile and CI pnpm versions differ.** The lockfile was regenerated with pnpm 12 locally and CI pins pnpm 10. Pushes to `ui-m8a` on `upstream` run CI directly, so no fork approval is needed.

@@ -6,7 +6,7 @@ Not started as specified. Early previews on mock data exist on the `ui` branch: 
 
 ## Overview
 
-Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contracts outward: public engine exports and worker protocol, service integration, trace projection, replay controls, SVG twin, causal explanation, fixes, export/share, and release gates. Do not build a second simulator in `apps/web`. Every task ends with focused validation; milestone checkpoints commit and push to `origin`, never `upstream`.
+Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contracts outward: public engine exports and worker protocol, service integration, trace projection, replay controls, SVG twin, causal explanation, fixes, export/share, and release gates. Do not build a second simulator in `apps/web`. Every task ends with focused validation; milestone checkpoints commit and push the working branch to `upstream` (Dhruv-Mishra-dm/hauntproof; the fork `origin` is no longer used), then open a PR into `main` in the same repo and merge it with "Create a merge commit" once CI is green.
 
 ## Tasks
 
@@ -15,21 +15,21 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
   - [ ] 1.2 Add `src/worker/engine.worker.ts` with start, cancel, fix, and reverify message handling. Keep the worker pure at the boundary, serializable, deterministic, and free of network/React code.
   - [ ] 1.3 Add `src/services/workerClient.ts` with envelope validation, run/request IDs, cancellation, stale-message rejection, worker teardown, and a user-data-free failure diagnostics blob.
   - [ ] 1.4 Add protocol unit tests and worker integration tests for progress, done, timeout, failure, cancel, crash, unknown version, malformed payload, and stale messages.
-  - [ ] 1.5 Commit and push to `origin`.
+  - [ ] 1.5 Commit and push to `upstream`.
 
 - [ ] 2. Investigation service handoff
   - [ ] 2.1 Replace the M8a production unavailable investigation adapter with the worker-backed adapter while preserving `Investigation_Service` props and RunControls states.
   - [ ] 2.2 Pass the latest parsed IR, house spec, layout, and Budget. Reject starts with parser errors or missing required layout data using visible actionable diagnostics.
   - [ ] 2.3 Wire real `InvestigationResult`, timeout, and failure events into FindingsList, AssumptionsPanel, and the M8a bound/copy language. Remove only the connected-build placeholder; do not hide honest unavailable states in partial builds.
   - [ ] 2.4 Add integration tests proving the worker result appears unchanged and cancellation returns to idle without later progress or findings.
-  - [ ] 2.5 Commit and push to `origin`.
+  - [ ] 2.5 Commit and push to `upstream`.
 
 - [ ] 3. Trace projection and replay reducer
   - [ ] 3.1 Implement pure `traceProjection.ts` that folds a trace prefix into room/entity/lux state and returns event labels, selected step, and violation index.
   - [ ] 3.2 Implement `replayReducer.ts` and `useReplay` with the defined state machine, bounded selection, stale timer cancellation, playback scale, pause, step, Home, End, close, and malformed-trace failure.
   - [ ] 3.3 Add property tests for determinism, selected-index bounds, same-index projection equality, and reduced-motion discrete stepping. Log seeds and paths on failure.
   - [ ] 3.4 Add unit tests for empty traces, invalid violation indexes, missing layout, non-monotonic input rejection, timer cleanup, and final-step completion.
-  - [ ] 3.5 Commit and push to `origin`.
+  - [ ] 3.5 Commit and push to `upstream`.
 
 - [ ] 4. SVG haunted twin
   - [ ] 4.1 Implement deterministic geometry from `Layout` areas and entity IDs with fixed bounds and no user-controlled SVG markup.
@@ -37,40 +37,40 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
   - [ ] 4.3 Add the text-equivalent twin summary and a layout-unavailable state. Verify every visual fact is present in the causal/list view too.
   - [ ] 4.4 Add Tailwind semantic utilities for the pane/labels/states and keep SVG/native-control rules in the allow-listed stylesheet. Add tests for both themes and no-gradient/no-filter/no-animation output.
   - [ ] 4.5 Add component and accessibility tests for all four ghost classes and representative layouts.
-  - [ ] 4.6 Commit and push to `origin`.
+  - [ ] 4.6 Commit and push to `upstream`.
 
 - [ ] 5. Timeline and causal chain
   - [ ] 5.1 Implement the responsive Timeline with one marker per trace step, channel labels, time labels, selected state, Play/Pause/Step/Home/End, and a keyboard-operable selected-step control.
   - [ ] 5.2 Implement `CausalList` and `CausalRow` with event, effect, trigger description, condition results, run outcome, caused-by link, and first-violation state.
   - [ ] 5.3 Synchronize timeline, causal list, and twin selection through one reducer callback. Add `aria-current`, `aria-live` only for meaningful state changes, and full `aria-valuetext`.
   - [ ] 5.4 Add the local-minimal badge only when `locallyMinimal === true`; test absent/false/true states.
-  - [ ] 5.5 Add keyboard, screen-reader, responsive, reduced-motion, and focus-return tests. Commit and push to `origin`.
+  - [ ] 5.5 Add keyboard, screen-reader, responsive, reduced-motion, and focus-return tests. Commit and push to `upstream`.
 
 - [ ] 6. Finding detail and replay workflow
   - [ ] 6.1 Add `ReplayDrawer` with labelled tabs/actions, focus trap where needed, Escape, focus return, finding identity, bound, seed/path, assumptions entry point, and replay controls.
   - [ ] 6.2 Wire FindingCard Replay to open the drawer with the selected Finding and preserve the FindingsList context.
   - [ ] 6.3 Add tests for selecting each finding, closing/reopening, keyboard-only replay, malformed trace recovery, and no-layout replay.
-  - [ ] 6.4 Commit and push to `origin`.
+  - [ ] 6.4 Commit and push to `upstream`.
 
 - [ ] 7. Fix and re-verification drawer
   - [ ] 7.1 Implement `Fix_Service` worker requests and typed pending/success/failure states per finding/template/request ID.
   - [ ] 7.2 Implement `FixDrawer`, escaped line-numbered diff, rationale, assumptions, apply/re-run controls, stored replay outcome, and fresh bounded outcome.
   - [ ] 7.3 Render `no_violation_in_bound`, `ghost_persists`, and `new_ghost_introduced` with bound/assumptions and the claims policy. Never call a `for:`-only lux fix fixed.
   - [ ] 7.4 Add regression tests for stale fix results, missing service, fixed/persistent/new ghost copy, local replay, and `for_stabilisation`.
-  - [ ] 7.5 Commit and push to `origin`.
+  - [ ] 7.5 Commit and push to `upstream`.
 
 - [ ] 8. Export and share
   - [ ] 8.1 Implement pure Markdown, patched-YAML, and versioned JSON report serializers with deterministic sections and safe fixed filenames.
   - [ ] 8.2 Implement share payload schema, size cap, URL-fragment encode/decode, invalid/oversized rejection, confirmation, and no-network tests.
   - [ ] 8.3 Add export menu states and download tests. Ensure share import never overwrites the current workspace without confirmation.
-  - [ ] 8.4 Commit and push to `origin`.
+  - [ ] 8.4 Commit and push to `upstream`.
 
 - [ ] 9. Frontend release gates
   - [ ] 9.1 Run `pnpm -F @hauntproof/web test`, web typecheck, production build, test build, and engine tests. Fix failures before proceeding.
   - [ ] 9.2 Run Playwright keyboard replay, axe across both themes and all drawer states, reduced-motion, viewport sweep at 375/900/1280/1920, focus return, export downloads, and no-horizontal-scroll tests.
   - [ ] 9.3 Run production scans for mock markers, inline scripts, CSP, runtime network calls, unsafe HTML APIs, user-controlled SVG, banned styles, forbidden claims, remote fonts, and audio.
   - [ ] 9.4 Run only the documented performance benchmark if the app is release-ready. Record real median output and machine/build details; otherwise leave the result unfilled.
-  - [ ] 9.5 Add a journal entry from actual outputs, commit, push to `origin`, and tag the release candidate only after every release blocker passes.
+  - [ ] 9.5 Add a journal entry from actual outputs, commit, push to `upstream`, and tag the release candidate only after every release blocker passes.
 
 ## Dependency graph
 

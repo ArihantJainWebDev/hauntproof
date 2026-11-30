@@ -22,7 +22,7 @@ Much of the UI is already built on the `ui` branch, but no task below is fully c
 
 ## Overview
 
-Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind CSS 4, following `design.md`. Work proceeds from scaffold and tokens, through the shell and editors, to services and states, and ends with e2e, accessibility and build-output checks. Engine types in `packages/engine/src/types.ts` are used unchanged. Dependencies are added with `pnpm add --save-exact`, and the lockfile is committed. Property tests use fast-check with at least 100 runs and print the seed on failure. Every task ends with a commit and a push to `origin`. Never push to `upstream`.
+Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind CSS 4, following `design.md`. Work proceeds from scaffold and tokens, through the shell and editors, to services and states, and ends with e2e, accessibility and build-output checks. Engine types in `packages/engine/src/types.ts` are used unchanged. Dependencies are added with `pnpm add --save-exact`, and the lockfile is committed. Property tests use fast-check with at least 100 runs and print the seed on failure. Every task ends with a commit and a push of the `ui-m8a` branch to `upstream` (Dhruv-Mishra-dm/hauntproof); the fork `origin` is no longer used. Work lands through a PR into `main` in the same repo, merged with "Create a merge commit" once CI is green.
 
 ## Tasks
 
@@ -32,7 +32,7 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Add `index.html`, `vite.config.ts`, `tsconfig.json` (strict), `vitest.config.ts` (jsdom), `src/main.tsx` and `src/App.tsx`; add scripts `dev`, `build`, `build:test` (`vite build --mode test`), `preview`, `test` (`vitest --run`), `typecheck` and `e2e`
     - Add `test/helpers/fc.ts` (≥100 runs, seed printed on failure) and one smoke render test
     - Extend the root `typecheck` script so it also runs `pnpm -F @hauntproof/web typecheck`; confirm root `pnpm test` and `pnpm typecheck` pass
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 4.6, 7.13, 8.3_
 
 - [ ] 2. Tokens, fonts and themes
@@ -45,7 +45,7 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Add `public/theme-boot.js` (external, sets `data-theme` before paint, try/catch around `localStorage`), `useTheme` and a Theme_Toggle with `aria-pressed` on both options
     - Unit test: the contrast of every text/background pair in the token table meets AA, and `--text-3` is marked large/bold-only
     - Unit test: toggling switches `data-theme` and saves the Theme
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 12.2, 12.3, 12.4, 12.5, 12.7_
 
 - [ ] 3. App shell, hash routing and responsive layout
@@ -55,7 +55,7 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Build `Drawer.tsx` with focus moved in, focus returned on close, and Escape to close
     - Add placeholder copy with no animation and no interactive control
     - Unit tests: route mapping, drawer focus and Escape, placeholder text
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 2.1, 2.2, 2.3, 2.5, 2.6, 15.7, 15.8_
 
 - [ ] 4. Landing screen
@@ -63,12 +63,12 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Add the Instrument Serif heading, the two actions, the trust strip (no HA agreement statement), the static labelled hero placeholder, and the footer with the supported subset, unsupported constructs and GitHub link
     - "Bring your own automations" opens the Workspace with empty editors and focus in the YAML_Editor; "Investigate the Hollow House" is enabled only when that Sample_Fixture exists, and otherwise disabled with the stated text
     - Unit tests for each criterion, including both Hollow House states with an injected samples list
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9_
 
 - [ ] 5. Checkpoint - Ensure all tests pass
   - Run `pnpm test`, `pnpm typecheck` and `pnpm -F @hauntproof/web build`; fix failures; ask the user if questions arise
-  - Commit and push to `origin` (never `upstream`)
+  - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
 
 - [ ] 6. YAML editor, real diagnostics and coverage
   - [ ] 6.1 ParserService, CodeEditor and gutter
@@ -85,7 +85,7 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
   - [ ] 6.3 Coverage chip and panel
     - Implement `coverageText`, `CoverageChip` (ok/warn status with icon, text and accessible name) and `CoveragePanel` (entries jump to line)
     - Property test for Property 4
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6_
 
 - [ ] 7. House-spec editor behind SpecCheckService
@@ -94,7 +94,7 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Add `services/select.ts` choosing stubs when `import.meta.env.PROD` and mocks otherwise (dynamic import)
     - Add a second `CodeEditor` for the spec, with diagnostics under the "House spec" heading and Mock_Label on mock entries
     - Unit tests: debounce call, stub output, mock labelling, selection by mode
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 8.1, 8.4_
 
 - [ ] 8. File import and sample loader
@@ -107,7 +107,7 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Implement `samples/index.ts` with `import.meta.glob` over `fixtures/samples/*/` (raw, eager); show an empty list when no fixtures exist
     - Build Sample_Selector and loader: replace both editors, run the Parser, show the name, confirm before overwriting edited text; show layout text read-only or "No layout loaded"
     - Unit tests with an injected samples list: load, name shown, confirmation, empty list
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
 
 - [ ] 9. Investigation service, run controls and findings
@@ -126,12 +126,12 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Build `GhostGlyph` (four line glyphs, `aria-hidden` next to the label) and `FindingCard` (evidence tag: mono case number, `--ghost` hairline, glyph and class name, serif title, sentence, mono IDs, disabled Replay/Fix with reasons, Mock_Label)
     - Add the `aria-live="polite"` announcer and the zero-findings copy built from `result.bound`, with "See assumptions"
     - Property test for Property 3; unit tests for aria-live and zero findings
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 8.1, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 13.3, 13.5, 15.5, 15.6_
 
 - [ ] 10. Checkpoint - Ensure all tests pass
   - Run `pnpm test`, `pnpm typecheck` and both builds; fix failures; ask the user if questions arise
-  - Commit and push to `origin` (never `upstream`)
+  - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
 
 - [ ] 11. Assumptions panel, empty states and persistence
   - [ ] 11.1 Assumptions panel and empty states
@@ -143,7 +143,7 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Implement `store/workspaceStore.ts` over an injected `Storage` (versioned keys, type-guarded load, the only try/catch, `{saved: false}` on quota)
     - Wire debounced save, restore when no sample is requested, the not-saved notice, and "Clear local data" with confirmation
     - Property test for Property 5; unit tests for restore, clear and the quota notice
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 12.4, 12.6, 17.1, 17.2, 17.3, 17.4, 17.5, 17.6_
 
 - [ ] 12. E2E, accessibility and build-output checks
@@ -160,11 +160,11 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 15.1, 15.3, 15.4, 16.1, 16.2, 16.3, 16.4, 7.11_
   - [ ] 12.3 Journal entry
     - Add a `docs/KIRO_JOURNAL.md` entry written only from real command outputs
-    - Commit and push to `origin` (never `upstream`)
+    - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
 
 - [ ] 13. Final checkpoint - Ensure all tests pass and the Tailwind build is clean
   - Run `pnpm test`, `pnpm typecheck`, both builds and `pnpm -F @hauntproof/web e2e`; fix failures; ask the user if questions arise
-  - Commit and push to `origin` (never `upstream`)
+  - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
 
 ## Notes
 
