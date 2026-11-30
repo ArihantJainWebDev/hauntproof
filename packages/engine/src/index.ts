@@ -1,5 +1,27 @@
 export { areaLux, createEnvironmentModel, DEFAULT_ASSUMPTIONS, effectiveContribution } from "./env";
 export type { CreateEnvironmentResult, EnvError, EnvironmentModel, LightContribution } from "./env";
+export {
+  createLoopCheck,
+  DEFAULT_BUDGET,
+  ENGINE_VERSION,
+  explore,
+  isLoopCheckViolation,
+  LOOP_CHECK_MIN_FLIPS,
+  LOOP_CHECK_SENTENCE_PREFIX,
+  replay,
+} from "./explore";
+export type {
+  ExploreError,
+  ExploreInput,
+  ExploreOptions,
+  ExploreProgress,
+  ExploreResult,
+  ExploreStats,
+  LoopCheck,
+  ReplayInput,
+  ReplayResult,
+  ViolationKey,
+} from "./explore";
 export { parseAutomations } from "./parse";
 export {
   AOrdFifo,

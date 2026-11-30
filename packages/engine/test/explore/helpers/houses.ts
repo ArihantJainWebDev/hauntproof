@@ -76,5 +76,91 @@ export function pingPongLayout(): Layout {
 
 export const EMPTY_IR: IR = { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] };
 
+// ---------------------------------------------------------------------------
+// Planted ghosts in an Area `attic`, which houseArb never uses (PB-9, PB-11)
+// ---------------------------------------------------------------------------
+
+export const ATTIC = "attic";
+export const ATTIC_LIGHT = "light.attic";
+export const ATTIC_MOTION = "binary_sensor.attic_motion";
+export const ATTIC_LUX = "sensor.attic_lux";
+
+/** The lux loop, moved to the attic. */
+export const PLANTED_LUX_LOOP_YAML = LUX_LOOP_YAML.replaceAll("light.living", ATTIC_LIGHT)
+  .replaceAll("binary_sensor.living_motion", ATTIC_MOTION)
+  .replaceAll("sensor.living_lux", ATTIC_LUX)
+  .replace("id: dark_motion_light_on", "id: planted_dark_on")
+  .replace("id: bright_light_off", "id: planted_bright_off");
+
+/** A `single`-mode motion light: on, wait 1 minute, off, even while motion is still on. */
+export const PLANTED_PREMATURE_OFF_YAML = `
+- id: planted_motion_light
+  mode: single
+  triggers:
+    - trigger: state
+      entity_id: ${ATTIC_MOTION}
+      to: "on"
+  actions:
+    - action: light.turn_on
+      target:
+        entity_id: ${ATTIC_LIGHT}
+    - delay: "00:01:00"
+    - action: light.turn_off
+      target:
+        entity_id: ${ATTIC_LIGHT}
+`;
+
+export const PLANTED_PREMATURE_OFF_SENTENCE = `WHILE ${ATTIC_MOTION} IS on THE HOUSE SHALL NOT ${ATTIC_LIGHT} IS off FOR LONGER THAN 5 seconds`;
+
+export function atticArea(): Layout["areas"][number] {
+  return {
+    id: ATTIC,
+    name: "Attic",
+    lights: [{ entityId: ATTIC_LIGHT, contributionLux: 350 }],
+    luxSensors: [ATTIC_LUX],
+    motionSensors: [ATTIC_MOTION],
+    doors: [],
+  };
+}
+
+export type PlantedGhost = "lux_loop" | "premature_off";
+
+export interface PlantedHouse {
+  ir: IR;
+  layout: Layout;
+  monitors: Monitor[];
+  initialStates: Record<string, string>;
+  planted: PlantedGhost;
+  /** Ghost class and entity the planted ghost must be found with. */
+  expected: { ghostClass: "poltergeist" | "phantom"; entity: string };
+}
+
+/** A generated distractor house (its own Areas) plus one planted ghost in the attic. */
+export function plantHouse(
+  distractor: { ir: IR; layout: Layout; initialStates: Record<string, string> },
+  planted: PlantedGhost,
+): PlantedHouse {
+  const plantIr = parseAutomations(planted === "lux_loop" ? PLANTED_LUX_LOOP_YAML : PLANTED_PREMATURE_OFF_YAML);
+  const ir: IR = {
+    automations: [...distractor.ir.automations, ...plantIr.automations],
+    coverage: {
+      supported: distractor.ir.coverage.supported + plantIr.coverage.supported,
+      total: distractor.ir.coverage.total + plantIr.coverage.total,
+      unsupported: [...distractor.ir.coverage.unsupported, ...plantIr.coverage.unsupported],
+    },
+    diagnostics: [],
+  };
+  const layout: Layout = { areas: [...distractor.layout.areas, atticArea()] };
+  const monitors = planted === "premature_off" ? monitorsFor(PLANTED_PREMATURE_OFF_SENTENCE, ir, layout) : [];
+  return {
+    ir,
+    layout,
+    monitors,
+    initialStates: distractor.initialStates,
+    planted,
+    expected: { ghostClass: planted === "lux_loop" ? "poltergeist" : "phantom", entity: ATTIC_LIGHT },
+  };
+}
+
 /** Re-exported so tests do not reach into the env helpers directly. */
 export const LUX_LOOP = { ir: luxLoopIr, layout: luxLoopLayout };

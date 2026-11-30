@@ -114,57 +114,57 @@ Rules that apply to every task:
 - [x] 6. Checkpoint: runs, causal chain and findings
   - Run `pnpm -F engine test`, then `pnpm verify` from the repository root. Ensure all tests pass except the known `apps/web/test/buildOutput.test.ts` font-licence failure; any other failure is real. Ask the user if questions arise.
 
-- [ ] 7. Implement `explore` and `replay`
-  - [ ] 7.1 Implement `src/explore/explore.ts`
+- [x] 7. Implement `explore` and `replay`
+  - [x] 7.1 Implement `src/explore/explore.ts`
     - `explore(input)` exactly as the design's pseudocode: budget and input validation, up-front `createSimulator` and `createEnvironmentModel` checks, Segments with `segmentSeed`, the search/shrink closure (D-2), deadline checks (D-7), `onProgress`, counterexample storage with `executeRun` re-execution and `formatPath`, local minimality (X-14), `known` and `entitiesWithFinding`, `mergeFindings`, `InvestigationResult` and `ExploreStats`
     - _Requirements: 1.1 to 1.6, 3.1 to 3.6, 4.1 to 4.4, 5.1 to 5.4, 7.1 to 7.4, 8.1 to 8.7, 9.1 to 9.7, 11.1 to 11.3, 12.1 to 12.3_
-  - [ ] 7.2 Implement `src/explore/replay.ts`
+  - [x] 7.2 Implement `src/explore/replay.ts`
     - `replay(input)` exactly as the design: `parsePath`, `commandsArbitrary` with the replay path, `fc.check` with `seed`, `path`, `endOnFailure: true` inside the one `try`/`catch`, fast-check's "Unable to replay" mapped to `invalid_path`, any other exception to `internal` with `EXPLORER_INTERNAL_ERROR_PREFIX`, `replay_mismatch` when the case does not reach the key
     - _Requirements: 6.1, 6.2, 6.3, 12.4_
-  - [ ] 7.3 Write the lux-loop tests in `test/explore/explore.luxloop.test.ts`
+  - [x] 7.3 Write the lux-loop tests in `test/explore/explore.luxloop.test.ts`
     - Property 1: `explore` on the Lux_Loop_House, no sentences, default budget: one `poltergeist` finding for `light.living`; at most 6 commands; `locallyMinimal: true`; an independent removal check with `executeRun`; `replay` with the finding's seed and path in a fresh call returns equal commands, trace and violation; `simulate(ir, commands, { seed, layout, environment: fresh model })` reproduces the trace; print the shrunk commands and the counterexample length
     - Property 2: the same with `environmentEnabled: false` gives no finding and `bound.sequences === 300`
     - Property 5 (lux part): `involvedAutomationIds` are exactly the two lux-loop automations; on a variant that adds an automation turning `switch.fan` on when motion turns on, that automation is absent
     - _Requirements: 5.4, 6.2, 7.2, 8.7, 14.1 to 14.5, 14.14_
-  - [ ] 7.4 Write the slowed-loop test in `test/explore/explore.slowloop.test.ts`
+  - [x] 7.4 Write the slowed-loop test in `test/explore/explore.slowloop.test.ts`
     - Property 3: the Lux_Loop_House with `for: "00:02:00"` on the too-bright trigger and the sentence `THE HOUSE SHALL NOT light.living FLIP MORE THAN 10 TIMES IN 1 minute`: a finding for `light.living` whose violation satisfies `isLoopCheckViolation`; `runMonitors` with the parsed sentence on that finding's trace reports nothing for `light.living`; print the flip times in the counterexample
     - _Requirements: 10.4, 10.6, 14.7_
-  - [ ] 7.5 Write the budget and timeout tests in `test/explore/explore.budget.test.ts`
+  - [x] 7.5 Write the budget and timeout tests in `test/explore/explore.budget.test.ts`
     - Property 9: a scripted clock (`test/explore/helpers/clock.ts`) that passes the deadline after N reads gives `timedOut: true`, `sequences < numRuns`, `runsSkippedAfterDeadline > 0`, and every finding replays; with no clock the clock is never read
     - Property 10: on a house with no possible finding, `sequences === numRuns` for `numRuns` 1, 7 and 300; on the Lux_Loop_House with no timeout, `sequences === numRuns` and equals the count of `onProgress` calls; `bound.seeds[0] === budget.seed`; `onProgress` that mutates its argument does not change the result
     - Validation errors: `invalid_budget`, `simulator_rejected` (duplicate automation id) and `environment_rejected` (negative contribution) are returned before any Run
     - _Requirements: 1.4, 1.5, 9.1 to 9.7, 14.12, 14.13_
-  - [ ] 7.6 Write the replay robustness tests in `test/explore/replay.test.ts`
+  - [x] 7.6 Write the replay robustness tests in `test/explore/replay.test.ts`
     - Property 11: a malformed path, a path whose counterexample path is changed, a path with a different key, and a valid path with different inputs (another layout) each return a failure value with the expected code and do not throw
     - _Requirements: 6.3, 12.4_
 
-- [ ] 8. Checkpoint: explore and replay
+- [x] 8. Checkpoint: explore and replay
   - Run `pnpm -F engine test`, then `pnpm verify` from the repository root. Ensure all tests pass except the known `apps/web/test/buildOutput.test.ts` font-licence failure; any other failure is real. Ask the user if questions arise.
 
-- [ ] 9. Generated-house properties, acceptance tests, exports and scans
-  - [ ] 9.1 Implement `test/explore/helpers/houses.ts` and `test/explore/helpers/clock.ts`
+- [x] 9. Generated-house properties, acceptance tests, exports and scans
+  - [x] 9.1 Implement `test/explore/helpers/houses.ts` and `test/explore/helpers/clock.ts`
     - `houses.ts`: the Lux_Loop_House (re-exported from `test/env/helpers/luxLoopHouse.ts`), its slowed variant, the planted premature-off automation (`mode: single`, motion `to: on` → `light.turn_on`, `delay`, `light.turn_off`) with its `WHILE … SHALL NOT … IS off FOR LONGER THAN …` sentence, and `plantedHouseArb` combining `houseArb` distractors with one planted ghost in an Area `attic`
     - `clock.ts`: a scripted clock that counts reads
     - _Requirements: 14.7, 14.9, 14.10, 14.12_
-  - [ ] 9.2 Write property tests on planted houses in `test/explore/explore.planted.property.test.ts`
+  - [x] 9.2 Write property tests on planted houses in `test/explore/explore.planted.property.test.ts`
     - Property 6 (PB-11), outer `numRuns` 10: every stored counterexample with `locallyMinimal: true` loses its key when any single command is removed; the number of counterexamples checked is logged with `console.info` only (the lux-loop example of task 7.3 covers a counterexample that is checked)
     - Property 7 (PB-9), outer `numRuns` 10: the planted ghost's key is found with the default budget; how many cases had distractor findings too is logged with `console.info` only
     - Fixed examples for "the planted ghost is reached": one distractor house with a planted lux loop and one with a planted premature-off automation, each explored with seed 42, each checked to contain the planted key
     - _Requirements: 7.2, 14.9, 14.10_
-  - [ ] 9.3 Write property test for determinism in `test/explore/explore.determinism.property.test.ts`
+  - [x] 9.3 Write property test for determinism in `test/explore/explore.determinism.property.test.ts`
     - Property 8, outer `numRuns` 10: two `explore` calls with the same inputs and no clock give deep-equal results
     - _Requirements: 12.1, 14.11_
-  - [ ] 9.4 Re-export the explorer API from `packages/engine/src/index.ts` and implement `src/explore/index.ts`
+  - [x] 9.4 Re-export the explorer API from `packages/engine/src/index.ts` and implement `src/explore/index.ts`
     - Values `explore`, `replay`, `createLoopCheck`, `isLoopCheckViolation`, `DEFAULT_BUDGET`, `ENGINE_VERSION`, `LOOP_CHECK_MIN_FLIPS`, `LOOP_CHECK_SENTENCE_PREFIX` and the public types; nothing else in `src/index.ts` changes; a test in `test/explore/exports.test.ts` imports them from `../../src/index`
     - _Requirements: 6.1, 10.1, 11.1_
-  - [ ] 9.5 Write the MWP-6 acceptance tests in `test/explore/mwp6.test.ts`
+  - [x] 9.5 Write the MWP-6 acceptance tests in `test/explore/mwp6.test.ts`
     - Hollow House (`fixtures/samples/hollow-house/`): parse the YAML, `house.ears` and `layout.json`; `explore` with seed 42 and the default budget finds a poltergeist (or loop-check) finding for `light.living_room` and a phantom finding for `light.hallway`; the wall time measured in the test with `performance.now` is at most 10 s, and is printed
     - Quiet House: `describe.skip` with the note "pending P0-11" until `fixtures/samples/quiet-house/` is on `main`; when present, `explore` finds 0 findings
     - _Requirements: 14.6_
-  - [ ] 9.6 Write the static scans in `test/explore/purity.test.ts` and `test/explore/claims.test.ts`
+  - [x] 9.6 Write the static scans in `test/explore/purity.test.ts` and `test/explore/claims.test.ts`
     - `purity.test.ts`: with `test/env/helpers/stripComments.ts`, every file in `src/explore/` has no `Date.now`, `Math.random`, `performance`, `window`, `document`, `fetch`, `XMLHttpRequest`, `WebSocket`, `throw`, `interruptAfterTimeLimit` or `skipAllAfterTimeLimit`; exactly one `try` and one `catch` in total, both in `replay.ts`; every `fc.check` call passes `seed`
     - `claims.test.ts`: no string literal in `src/explore/` and no title, sentence or error message produced in the lux-loop, slowed-loop and budget tests contains "safe", "proves", "proven" or "guaranteed"
     - _Requirements: 9.4, 11.3, 12.2, 12.4_
 
-- [ ] 10. Final checkpoint
+- [x] 10. Final checkpoint
   - Run `pnpm -F engine test`, then `pnpm verify` from the repository root. Ensure all tests pass except the known `apps/web/test/buildOutput.test.ts` font-licence failure; any other failure is real. Ask the user if questions arise.
