@@ -18,77 +18,77 @@ Rules that apply to every task:
 
 ## Tasks
 
-- [ ] 1. Define simulator-only types and constants
+- [x] 1. Define simulator-only types and constants
   - Create `packages/engine/src/sim/types.ts` with the interfaces and types from the design's Components and Interfaces section: `SimulatorOptions`, `Simulator`, `ApplyResult`, `QuiescentOutcome`, `RunawayOutcome`, `SimError`, `SimWarning`, `SimulationResult`, `SimSnapshot`, `EnvContext`, `ReportHandle`, `EnvironmentPort`, `OrderingPolicy`, `QueueEvent`, `QueueToken`, `WaitHold`, `WaitRecord`, `TimerRecord`, `WaitIndexKey`, `TransitionContext`, `TriggerAction`, `NumericStep`, `NumericClass`, `WriteIntent`, plus the internal `Run` and `EntityState` shapes
   - Export `DEFAULT_CASCADE_BOUND = 1_000` and `DEFAULT_HORIZON_MS = 24 * 60 * 60 * 1000`
   - Import `IR`, `Automation`, `EnvCommand`, `TraceStep`, `Layout`, `Assumptions`, `TimeMs`, `SimEvent` and `CausalLink` from `../types`; redefine none of them
   - _Requirements: 1.3, 1.4, 1.5_
 
-- [ ] 2. Implement pure helpers
-  - [ ] 2.1 Implement `sim/seededChoice.ts`
+- [x] 2. Implement pure helpers
+  - [x] 2.1 Implement `sim/seededChoice.ts`
     - `seededChoice(seed, key, occurrence)` using a 32-bit FNV-1a hash of `key`, mixed with `seed` and `occurrence` through a murmur3-style finaliser; result is the low bit
     - Pure, stateless, no global state, no `Math.random()`
     - _Requirements: 7.7, 12.3, 12.4, 12.5_
 
-  - [ ] 2.2 Write unit tests for `seededChoice` in `test/sim/seededChoice.test.ts`
+  - [x] 2.2 Write unit tests for `seededChoice` in `test/sim/seededChoice.test.ts`
     - Same inputs give the same output; changing the key does not depend on other keys; changing the occurrence can change the result; both values `true` and `false` occur over a range of occurrences
     - Name the tests with R-24
     - _Requirements: 7.7, 12.5_
 
-  - [ ] 2.3 Implement `sim/queue.ts`
+  - [x] 2.3 Implement `sim/queue.ts`
     - Binary min-heap keyed by the policy key `(time, order)` with tombstone cancellation: `push`, `cancel`, `peekTime`, `popLive`
     - `peekTime` and `popLive` discard tombstones from the head so a cancelled entry never moves the clock
     - _Requirements: 2.1, 2.6, 3.1_
 
-  - [ ] 2.4 Write unit tests for the event queue in `test/sim/queue.test.ts`
+  - [x] 2.4 Write unit tests for the event queue in `test/sim/queue.test.ts`
     - Ordering by `(time, seq)`; FIFO among equal times ("A-ORD (b): …"); tombstones skipped by `peekTime`; a cancelled entry is never returned and its time is never reported by `peekTime`
     - _Requirements: 2.6, 3.1, 3.3_
 
-  - [ ] 2.5 Implement `sim/store.ts`
+  - [x] 2.5 Implement `sim/store.ts`
     - State map of `EntityState` with `attributes` fixed to `{}` (R-02)
     - `defaultStateFor(entityId)`: `light`, `switch`, `input_boolean`, `binary_sensor` → `off`; `lock` → `unlocked`; `person` → `not_home`; everything else → `unknown` (R-26)
     - Initialisation helper that takes the entity ids from the IR (triggers, conditions, service actions), the layout and `initialStates`, sorts them, applies `initialStates` over the defaults, and emits nothing
     - _Requirements: 1.6, 1.7, 4.5_
 
-  - [ ] 2.6 Write unit tests for the state store in `test/sim/store.test.ts`
+  - [x] 2.6 Write unit tests for the state store in `test/sim/store.test.ts`
     - "R-26: …" one test per domain default and one for the `unknown` fallback; `initialStates` overrides a default; "R-02: attributes are always empty"; initialisation order is sorted and independent of input order
     - _Requirements: 1.6, 1.7, 4.5_
 
-  - [ ] 2.7 Implement `sim/ordering.ts`
+  - [x] 2.7 Implement `sim/ordering.ts`
     - `OrderingPolicy` and `AOrdFifo`: `keyFor(now, seq)` returns `[now, seq]`; `orderMatches` returns matches unchanged in IR order (automation index, then trigger index)
     - Module comment states that A-ORD (b) and A-ORD-3 are assumptions, that A-ORD-2 lives in `advanceRun`, and that this is the only module that orders matches
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
 
-  - [ ] 2.8 Write unit tests for the ordering policy in `test/sim/ordering.test.ts`
+  - [x] 2.8 Write unit tests for the ordering policy in `test/sim/ordering.test.ts`
     - "A-ORD (b): keyFor gives FIFO keys at one instant"; "A-ORD-3: orderMatches keeps IR order"; "R-20: …" and "R-22: a timer and a state event at one instant are ordered by seq only"
     - _Requirements: 3.1, 3.2, 3.3_
 
-  - [ ] 2.9 Implement `sim/numeric.ts`
+  - [x] 2.9 Implement `sim/numeric.ts`
     - `parseHaFloat`, `classifyNumeric` and `inRange` exactly as in the design's "Numeric classification" pseudocode: anchored regular expression with ASCII whitespace trim, single underscores between digits, fraction, exponent, case-insensitive `nan`, `inf`, `infinity`; `Number()` applied only to strings that passed the pattern
     - `classifyNumeric` returns `no_match` for `null`, `unknown`, `unavailable`; `error` when `parseHaFloat` returns `undefined`; strict thresholds (`v >= below` or `v <= above` reject); NaN matches
     - _Requirements: 6.7, 6.8_
 
-  - [ ] 2.10 Write unit tests for numeric parsing in `test/sim/numeric.test.ts`
+  - [x] 2.10 Write unit tests for numeric parsing in `test/sim/numeric.test.ts`
     - "R-40: …" accepted forms `" 42 "`, `"+1.5"`, `"-.5"`, `"5."`, `"1e3"`, `"1_000"`, `"nan"`, `"NaN"`, `"inf"`, `"-Infinity"`; rejected as `error` `""`, `"0x10"`, `"1__0"`, `"_1"`, `"1_"`, `"abc"`; `no_match` for `null`, `unknown`, `unavailable`
     - "R-10: a value equal to the threshold does not match" for `above` and `below`; "R-40: nan matches" every threshold
     - _Requirements: 6.7, 6.8_
 
-  - [ ] 2.11 Implement `sim/triggers/waitHold.ts`
+  - [x] 2.11 Implement `sim/triggers/waitHold.ts`
     - `waitHolds(hold, current)`: `stays` holds while `current === heldValue`; `not_returned` holds while `current !== heldValue`; `in_range` holds only while `classifyNumeric` returns `match`
     - _Requirements: 5.2, 5.3, 5.4, 6.6_
 
-  - [ ] 2.12 Implement `sim/timers.ts`
+  - [x] 2.12 Implement `sim/timers.ts`
     - `TimerRegistry` over the event queue: `startWait`, `startDelay`, `waitsFor`, `waitsOnEntity`, `getWait`, `cancelWait`, `cancelDelay`, `take`, `list`
     - Timer ids `t1`, `t2`, … from one per-simulator counter shared by waits and delays; waits indexed by `WaitIndexKey` (`automationIndex:triggerIndex:entityId`) and by entity, in start order
     - `startWait` never cancels or replaces another wait; cancelling removes the queue entry and both index entries; `take` on a wait also removes its index entries
     - _Requirements: 2.6, 5.1, 5.7, 9.3_
 
-  - [ ] 2.13 Write unit tests for the timer registry in `test/sim/timers.test.ts`
+  - [x] 2.13 Write unit tests for the timer registry in `test/sim/timers.test.ts`
     - Ids are sequential and shared across kinds; starting a second wait for the same key keeps the first; `cancelWait` and `cancelDelay` remove the queue entry (the queue's `peekTime` no longer reports it); `waitsOnEntity` only lists waits on that entity ("R-07: …"); `take` consumes the record
     - _Requirements: 2.6, 5.1, 5.7_
 
-- [ ] 3. Checkpoint: pure helpers
-  - Run `pnpm -F engine test --run`, `pnpm typecheck` and `pnpm lint`. Ensure all tests pass, ask the user if questions arise.
+- [x] 3. Checkpoint: pure helpers
+  - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 4. Implement trigger matchers
   - [ ] 4.1 Implement `sim/triggers/stateTrigger.ts`
@@ -162,7 +162,7 @@ Rules that apply to every task:
     - _Requirements: 13.2, 15.2_
 
 - [ ] 6. Checkpoint: matchers and semantics modules
-  - Run `pnpm -F engine test --run`, `pnpm typecheck` and `pnpm lint`. Ensure all tests pass, ask the user if questions arise.
+  - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 7. Implement the simulator loop in `sim/simulator.ts`
   - [ ] 7.1 Implement `createSimulator`
@@ -200,7 +200,7 @@ Rules that apply to every task:
     - _Requirements: 3.2, 4.1, 4.2, 4.4, 5.1, 5.2, 5.7, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 9.8, 11.6, 14.1, 16.2_
 
   - [ ] 7.6 Implement `onTimerFired`, `handleFire`, `advanceRun` and runaway involvement
-    - `onTimerFired`: `timers.take(id)`; an unknown id returns `{ code: "internal_invariant" }`; emit the `timer` step; a wait calls `handleFire` with conditions evaluated at expiry (R-13); a delay resumes the waiting run through `advanceRun`
+    - `onTimerFired`: `timers.take(id)`; an unknown id returns `{ code: "internal_invariant" }`. Do not add a test-only export or hook for the `internal_invariant` path; emit the `timer` step; a wait calls `handleFire` with conditions evaluated at expiry (R-13); a delay resumes the waiting run through `advanceRun`
     - `handleFire` as in the design: evaluate conditions once (task 5.1), decide with `decideFire` (task 5.4), emit exactly one `automation` step with one `runOutcome` and `causedByStep`; on restart cancel the old run's delay timer, mark it `stopped` and remove it before starting the new run (R-16, R-17); record the automation id in `startedThisInstant` in first-start order
     - `advanceRun` executes actions inline up to the first `delay` (A-ORD-2), commits service writes with the run's cause link (`causedByStep` = the run's automation step), schedules the delay timer (including duration 0, R-18) and yields, records warnings for opaque actions and unsupported services, and removes the run when finished
     - _Requirements: 3.7, 7.1, 7.2, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 10.3, 11.3, 11.4, 13.6_
@@ -235,7 +235,7 @@ Rules that apply to every task:
     - _Requirements: 15.1, 15.4, 15.5_
 
 - [ ] 9. Checkpoint: simulator loop wired
-  - Run `pnpm -F engine test --run`, `pnpm typecheck` and `pnpm lint`. Ensure all tests pass, ask the user if questions arise.
+  - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 10. Test creation, time, trace shape and errors
   - [ ] 10.1 Write unit tests for simulator creation in `test/sim/simulator.create.test.ts`
@@ -272,7 +272,9 @@ Rules that apply to every task:
   - [ ] 10.7 Write tests for errors as values in `test/sim/errors.test.ts`
     - **Property 17: error as value**
     - Unknown area, `FireOpaque` on a missing automation, `FireOpaque` on a non-opaque trigger and a negative `Advance` each return `ok: false` with the matching code and leave the trace length and snapshot unchanged; the simulator accepts a valid command afterwards
-    - Requirement 13.6 has no trigger through the public API. Do not add a test seam to reach it without asking the user first
+    - No test-only hook or extra export is added to production code to reach Requirement 13.6
+    - The timer registry's `take` in `sim/timers.ts` is part of that module's designed exports and returns `undefined` for an unknown id. Unit-test it directly in this file and name the test "R-13.6: take returns undefined for an unregistered timer id"
+    - The `internal_invariant` path itself lives only inside the `createSimulator` closure (`onTimerFired`). Write a short comment in `test/sim/errors.test.ts` stating that Requirement 13.6 is unreachable from the public API and is intentionally untested. Requirement 13.6 is recorded here as intentionally untested end to end
     - **Validates: Requirements 13.2, 13.3, 13.4, 13.5**
 
   - [ ] 10.8 Write test for the horizon in `test/sim/horizon.test.ts`
@@ -362,7 +364,7 @@ Rules that apply to every task:
     - **Validates: Requirements 3.6**
 
 - [ ] 14. Checkpoint: simulator semantics and properties
-  - Run `pnpm -F engine test --run`, `pnpm typecheck` and `pnpm lint`. Ensure all tests pass, ask the user if questions arise.
+  - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 15. Semantics fixtures S2 and S3 (Hauntproof results only)
   - [ ] 15.1 Write the S2 `single` fixture test in `test/sim/fixtures.s2.single.test.ts`
@@ -402,8 +404,9 @@ Rules that apply to every task:
     - _Requirements: 12.1, 15.4_
 
   - [ ] 17.2 Add golden traces for S2 and S3 in `fixtures/semantics/`
-    - Write `S2-single.trace.json`, `S2-restart.trace.json` and `S3.trace.json` from real simulator output through an explicit update flag in a golden test (`test/sim/golden.test.ts`); never hand-edit them; the test compares the current output with the stored files
-    - Update `fixtures/semantics/README.md` only to list these files as Hauntproof simulator outputs; leave every real-HA column empty and state that no real-HA result exists yet
+    - Write `S2-single.trace.json`, `S2-restart.trace.json` and `S3.trace.json` only from real simulator output, through an explicit update flag in a golden test (`test/sim/golden.test.ts`); never hand-edit them; the test compares the current output with the stored files
+    - Label each golden trace file exactly "Hauntproof output, not an HA result"
+    - Update `fixtures/semantics/README.md` to list these files, each entry labelled exactly "Hauntproof output, not an HA result"; the README's real-HA columns stay empty until M9
     - _Requirements: 12.1, 17.1, 17.2, 17.3_
 
   - [ ] 17.3 Add the skipped Hollow House smoke test in `test/sim/hollowHouse.test.ts`
@@ -411,13 +414,13 @@ Rules that apply to every task:
     - _Requirements: 15.4_
 
 - [ ] 18. Final checkpoint
-  - Run `pnpm -F engine test --run`, `pnpm typecheck` and `pnpm lint`. Ensure all tests pass, ask the user if questions arise.
+  - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
 ## Notes
 
 - Every task and sub-task is required. None may be skipped.
 - Each task references requirement criteria for traceability; property tests cite their design property, PB ID where one exists, and the design's Validates line.
-- The root `package.json` currently has no `lint` script. If `pnpm lint` fails because the script is missing, report that at the checkpoint and ask the user instead of adding one.
+- The engine's `test` script is already `vitest --run`, so checkpoints run `pnpm -F engine test` without adding `--run`.
 - The environment model (M3) and the explorer (M4) are out of scope. Only the stub `EnvironmentPort` in `test/sim/helpers/stubPort.ts` stands in for M3.
 - Sub-tasks that write to the same file (11.3, 11.4 and 11.5 in `modes.property.test.ts`) are placed in different waves.
 

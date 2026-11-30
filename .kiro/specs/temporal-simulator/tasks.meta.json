@@ -1,0 +1,192 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Define simulator-only types and constants": [
+      {
+        "executionId": "deafce41-a764-4c1b-a034-f5fdb1e21080",
+        "chatSessionId": "sess_cb99638a-eeb6-4eb1-9b29-207703492e87",
+        "timestamp": 1796032990500
+      },
+      {
+        "executionId": "deafce41-a764-4c1b-a034-f5fdb1e21080",
+        "chatSessionId": "sess_cb99638a-eeb6-4eb1-9b29-207703492e87",
+        "timestamp": 1796034146885
+      }
+    ],
+    "2.1 Implement `sim/seededChoice.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034197020
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034759035
+      }
+    ],
+    "2.3 Implement `sim/queue.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034197250
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034759285
+      }
+    ],
+    "2.5 Implement `sim/store.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034198159
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034759677
+      }
+    ],
+    "2.7 Implement `sim/ordering.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034198745
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034760655
+      }
+    ],
+    "2.9 Implement `sim/numeric.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034199304
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034761289
+      }
+    ],
+    "2.11 Implement `sim/triggers/waitHold.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034769787
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035147662
+      }
+    ],
+    "2.12 Implement `sim/timers.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034769999
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035148267
+      }
+    ],
+    "2.2 Write unit tests for `seededChoice` in `test/sim/seededChoice.test.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034770466
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035144659
+      }
+    ],
+    "2.4 Write unit tests for the event queue in `test/sim/queue.test.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034771476
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035145662
+      }
+    ],
+    "2.6 Write unit tests for the state store in `test/sim/store.test.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796034772334
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035146792
+      }
+    ],
+    "2.8 Write unit tests for the ordering policy in `test/sim/ordering.test.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035152625
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035261774
+      }
+    ],
+    "2.10 Write unit tests for numeric parsing in `test/sim/numeric.test.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035153628
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035260935
+      }
+    ],
+    "2.13 Write unit tests for the timer registry in `test/sim/timers.test.ts`": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035154154
+      },
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035259921
+      }
+    ],
+    "2. Implement pure helpers": [
+      {
+        "executionId": "a7cc52e9-2dca-4eba-9ab5-480dfb00e2b2",
+        "chatSessionId": "sess_aabdd5a7-ef69-4a64-8cb9-6d6392fff3e5",
+        "timestamp": 1796035261842
+      }
+    ],
+    "3. Checkpoint: pure helpers": [
+      {
+        "executionId": "70b7ce39-9485-4022-bd7d-61187fa876db",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796035293390
+      },
+      {
+        "executionId": "70b7ce39-9485-4022-bd7d-61187fa876db",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796035422057
+      }
+    ]
+  }
+}
