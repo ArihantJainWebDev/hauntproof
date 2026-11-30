@@ -77,39 +77,41 @@ Rules that apply to every task:
 - [x] 3. Checkpoint: foundations
   - Run `pnpm -F engine test`, then `pnpm verify` from the repository root. Ensure all tests pass except the known `apps/web/test/buildOutput.test.ts` font-licence failure, which is reported and not fixed; any other failure is real. Ask the user if questions arise.
 
-- [ ] 4. Build commands and run execution
-  - [ ] 4.1 Implement `src/explore/run.ts`
-    - `RunEnv`, `StopRule`, `RunOutcome` (`open`, `violation`, `run_limit`, `halted`, `error`), `RunContext`, `createRunContext` (fresh Simulator with layout, initial states, bounds from assumptions and the given simulator seed; fresh Environment_Model; Monitor_Runner over `sim.snapshot().states`; fresh Loop_Check), `applyAndCheck` and `executeRun` exactly as the design's pseudocode, including candidate ordering (D-4), loop eligibility (Requirement 4.4), runaway and run-limit handling (X-10) and `rejectedKeys`
+- [x] 4. Build commands and run execution
+  - [x] 4.1 Implement `src/explore/run.ts`
+    - `RunEnv`, `StopRule`, `RunOutcome` (`open`, `violation`, `run_limit`, `halted`, `error`), `RunContext`, `createRunContext` (fresh Simulator with layout, initial states, bounds from assumptions and the given simulator seed; fresh Environment_Model; Monitor_Runner over `sim.snapshot().states`; fresh Loop_Check), `applyAndCheck`, `finishRun` and `executeRun` exactly as the design's pseudocode, including candidate ordering (D-4), loop eligibility and deferral to `finishRun` (Requirement 4.4, D-10), runaway and run-limit handling (X-10) and `rejectedKeys`
     - _Requirements: 1.6, 3.1 to 3.6, 4.2, 4.3, 4.4, 5.3, X-06, X-10_
-  - [ ] 4.2 Implement `src/explore/commands.ts`
-    - `RunModel`, `EnvCmd` (`check` returns `!m.stopped`; `run` calls `applyAndCheck` and sets `stopped`; compact `toString`), `commandArbitraries(targets)` as one weighted `fc.oneof` with `COMMAND_WEIGHTS`, kinds without targets left out, `Advance` deltas from `fc.constantFrom(...ADVANCE_DELTAS)`, and `commandsArbitrary(targets, maxCommands, replayPath?)` over `fc.commands`
+  - [x] 4.2 Implement `src/explore/commands.ts`
+    - `RunModel`, `EnvCmd` (`check` returns `!m.stopped`; `run` calls `applyAndCheck` and sets `stopped`; compact `toString`), `weightedKinds(targets)`, `commandArbitraries(targets)` as one weighted `fc.oneof` with `COMMAND_WEIGHTS`, kinds without targets left out, `Advance` deltas from `fc.constantFrom(...ADVANCE_DELTAS)`, and `commandsArbitrary(targets, maxCommands, replayPath?)` over `fc.commands` with `size: "max"`, typed `Iterable<fc.Command<RunModel, RunContext>>`
+    - `runCommands(env, seed, rule, cmds)`: fresh `RunContext`, `fc.modelRun`, `finishRun`; the only way generated commands are read (`ctx.applied`), never by iterating the sequence (D-11)
     - _Requirements: 2.1 to 2.6, X-01, X-02, D-3_
-  - [ ] 4.3 Write property test for generated commands in `test/explore/commands.property.test.ts`
-    - Property 12: for generated houses (`houseArb` from `test/sim/helpers/houseGen.ts`), every command sampled from `commandsArbitrary` is accepted by a fresh simulator's `apply`, uses only X-11 targets and the `ADVANCE_DELTAS`, and never names a non-opaque trigger in `FireOpaque`; sequences have at most `maxCommands` commands
+  - [x] 4.3 Write property test for generated commands in `test/explore/commands.property.test.ts`
+    - Property 12: for generated houses (`houseArb` from `test/sim/helpers/houseGen.ts`), every generated sequence run with `runCommands` and a never-matching stop rule ends without an error outcome, and every command in `ctx.applied` uses only X-11 targets and the `ADVANCE_DELTAS` and never names a non-opaque trigger in `FireOpaque`; at most `maxCommands` commands
+    - Regression test `bugfix: commands are read by running them`: the shrunk counterexample of the first Property 12 failure (seed -804405273; one Area `kitchen`, automation `a0` with a state trigger on `binary_sensor.kitchen_motion` and `delay: 0`) as a fixed house, with sampled sequences run through `runCommands`, and a fixed `EnvCmd` list whose `ctx.applied` equals the list
     - Unit checks in the same file: `commandArbitraries` builds its weighted oneof from an exported `weightedKinds(targets)` list, and that list is checked exactly (kinds with targets, with the `COMMAND_WEIGHTS` weights, in a fixed order); a layout with no doors, persons or opaque triggers gives a list without those kinds; for each kind, one fixed command maps to the expected `EnvCommand` and `toString`; kind frequencies over 5,000 seeded samples are logged with `console.info` only, never asserted
     - _Requirements: 2.1 to 2.6, 14.12 (generation part), X-01, X-11_
-  - [ ] 4.4 Write unit tests for runs in `test/explore/run.test.ts`
+  - [x] 4.4 Write unit tests for runs in `test/explore/run.test.ts`
     - On the Lux_Loop_House: `executeRun` with a `new` rule stops at the first command that produces the oscillation violation and records the applied commands up to it; with a `target` rule for another key it does not stop; `rejectedKeys` records a known key
     - Runaway: a two-automation ping-pong house (each turns the other's light on and off) gives a `runaway` violation keyed by both ids; a house where only environment events reach a tiny `cascadeBound` gives `run_limit`; a runaway whose key is known gives `halted`
     - Loop eligibility: on the slowed lux loop with a FLIP rule that is violated in the same Run, the target is the FLIP rule's key, not the Loop_Check's; with `entitiesWithFinding` containing the entity, a Loop_Check violation is rejected
     - `executeRun` and an `fc.modelRun` over the same `EnvCmd` list give equal traces and outcomes
     - _Requirements: 3.1 to 3.5, 4.2, 4.3, 4.4, X-10, D-1, D-4_
 
-- [ ] 5. Build the causal chain and findings
-  - [ ] 5.1 Implement `src/explore/causal.ts`
+- [x] 5. Build the causal chain and findings
+  - [x] 5.1 Implement `src/explore/causal.ts`
     - `involvedAutomations(trace, violation, key, source, monitors)`: anchor per monitor kind, backward walk over `cause.causedByStep` with a visited set, writers of the flipping entity for `Stability`, oscillation and loop findings, distinct ids ordered by the smallest step index at which each was added (X-13)
     - _Requirements: 8.3, 8.7, X-13_
-  - [ ] 5.2 Implement `src/explore/findings.ts`
+  - [x] 5.2 Implement `src/explore/findings.ts`
     - `GHOST_LABEL`, `buildFinding(stored, monitors)` with `ghostClassOf`, id `<ghostClass>:<keyString>`, title as in the design, `involvedAutomationIds` from `causal.ts`; `mergeFindings(stored)` keeping discovery order and dropping a `loop` finding whose entity has another finding
     - _Requirements: 8.1 to 8.7, 10.6, 11.3, X-03, X-13_
-  - [ ] 5.3 Write unit tests for the causal chain in `test/explore/causal.test.ts`
+  - [x] 5.3 Write unit tests for the causal chain in `test/explore/causal.test.ts`
     - Hand-built traces: a state step → automation step → state step chain; a timer step ends the walk; a `FireOpaque` env step ends it; an `Invariant` anchor is the step that entered the forbidden state, not the deadline step; a `Response` with no write to the required entity gives an empty list; writers of the flipping entity are added for `Stability`, oscillation and loop findings and not for `Invariant`; an automation that only wrote another entity is never included; a malformed `causedByStep` cycle terminates
     - _Requirements: 8.7, X-13_
-  - [ ] 5.4 Write unit tests for findings in `test/explore/findings.test.ts`
+  - [x] 5.4 Write unit tests for findings in `test/explore/findings.test.ts`
     - Ghost class per source through `ghostClassOf`; id and title formats including the runaway title; `mergeFindings` keeps discovery order, keeps a loop finding when no other finding shares its entity, and drops it when one does
     - _Requirements: 8.1 to 8.6, 10.6_
 
-- [ ] 6. Checkpoint: runs, causal chain and findings
+- [x] 6. Checkpoint: runs, causal chain and findings
   - Run `pnpm -F engine test`, then `pnpm verify` from the repository root. Ensure all tests pass except the known `apps/web/test/buildOutput.test.ts` font-licence failure; any other failure is real. Ask the user if questions arise.
 
 - [ ] 7. Implement `explore` and `replay`

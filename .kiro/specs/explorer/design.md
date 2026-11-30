@@ -39,7 +39,7 @@ Run during design with fast-check 4.11.0 on a toy `fc.commands` model (commands 
 Two further observations:
 
 - The commands' replay path is printed in the counterexample's `toString()` as `/*replayPath="…"*/`. The value also has a `metadataForReplay()` method, but it is not in fast-check's public typings, so the design reads the string form and a test pins that format (Testing Strategy).
-- The last predicate call during shrinking is not the counterexample (it is a candidate that passed). The explorer therefore re-executes `RunDetails.counterexample` rather than keeping the last call's data.
+- The last predicate call during shrinking is not the counterexample (it is a candidate that passed). The explorer therefore re-executes `RunDetails.counterexample` with `runCommands` rather than keeping the last call's data (D-11).
 
 Consequences, reflected in the requirements:
 
@@ -53,7 +53,7 @@ All X-01 to X-15 defaults from the requirements apply. Design decisions added he
 
 | ID | Decision | Reason |
 |---|---|---|
-| D-1 | A Run stops at the first command whose feed produces a violation selected by the current stop rule. The stop rule is "new and eligible key" while searching, and "the target key" while shrinking, replaying and checking minimality. | One execution function (`executeRun`) serves all four uses, so the stored commands, the replayed commands and the minimality re-runs agree by construction. |
+| D-1 | A Run stops at the first command whose feed produces a violation selected by the current stop rule. The stop rule is "new and eligible key" while searching, and "the target key" while shrinking, replaying and checking minimality. | One per-command function (`applyAndCheck`), with `finishRun` at the end, serves all four uses, through `runCommands` for generated sequences and `executeRun` for plain lists, so the stored commands, the replayed commands and the minimality re-runs agree by construction. |
 | D-2 | The search/shrink phase is the closure's `target`: undefined while searching, set at the first failure of the Segment. Every predicate call after that is a shrink candidate. | fast-check calls the predicate for shrink candidates only after the first failure, and stops generating new runs then. No fast-check internals are needed. |
 | D-3 | Commands use `check(model)` returning `!model.stopped` to skip everything after the stop, so no command throws. The property returns `false` when the Run failed. | fast-check's `modelRun` signals failure by exceptions unless the predicate returns a boolean; `src/explore/` may not throw. |
 | D-4 | `executeRun` reads violations from `MonitorRunner.current()` (cumulative) after each feed, adds the Loop_Check's and the runaway's, and picks the first selected one by `(time, stepIndex, source)` with source order runner, Loop_Check, runaway. | Requirement 4.2. A tie between the oscillation monitor and the Loop_Check on the same flip goes to the oscillation monitor, so the Loop_Check is only the target when nothing else saw the entity. |
@@ -62,6 +62,8 @@ All X-01 to X-15 defaults from the requirements apply. Design decisions added he
 | D-7 | The deadline is checked before every Run, every shrink candidate and every minimality re-run. After it passes, Runs pass without simulating and are not counted, and shrink candidates pass, which ends shrinking with the best counterexample so far. | Requirement 9.2 and X-04, without fast-check's clock-based options. |
 | D-8 | Segment seeds: `seed_0 = budget.seed`; `seed_k = mix32(budget.seed + k * 0x9E3779B9)` for k ≥ 1, where `mix32` is the 32-bit murmur3 finaliser on signed 32-bit integers. | Pure, deterministic, spreads seeds. This narrows Requirement 1.4: `budget.seed` must be an integer in the signed 32-bit range, which is the range fast-check seeds use; a value outside it is `invalid_budget`. |
 | D-9 | The explorer's internal-error prefix is `EXPLORER_INTERNAL_ERROR_PREFIX = "internal explorer error"`. | The steering rule asks for an internal-error prefix; the parser's `INTERNAL_ERROR_PREFIX` text says "parser", which would mislabel explorer errors. |
+| D-10 | Under the `new` stop rule, an eligible Loop_Check candidate does not stop the Run. It is kept as pending, the Run continues, and `finishRun` selects the first pending candidate whose entity no runner or runaway candidate reported during the Run. Under the `target` rule the Loop_Check key stops the Run at once, like any other key. | Requirement 4.4 says "a violation from another monitor in the same Run". The Loop_Check fires at the 5th flip, which is often before a FLIP rule's limit (for example 10 flips in 1 minute on the Hollow House), so stopping at once would make the Loop_Check the target and waste a shrink on a finding that `mergeFindings` later drops. |
+| D-11 | Commands of a generated sequence are read only by running the sequence: `runCommands(env, seed, rule, cmds)` runs it with `fc.modelRun` on a fresh `RunContext`, calls `finishRun`, and the commands are `ctx.applied`. The sequence is typed `Iterable<fc.Command<RunModel, RunContext>>` and is never iterated to read commands. | Iterating an `fc.commands` value yields fast-check's internal command wrappers, not the `EnvCmd` objects (found by Property 12, seed -804405273; kept as a regression test). Running the sequence uses only public API and gives exactly the commands that were executed, up to and including the one that stopped the Run. |
 
 ## Architecture
 
@@ -111,10 +113,10 @@ flowchart TB
 | `src/explore/defaults.ts` | `DEFAULT_BUDGET`, `ADVANCE_DELTAS`, `COMMAND_WEIGHTS`, `ENGINE_VERSION`, `EXPLORER_INTERNAL_ERROR_PREFIX`. |
 | `src/explore/validate.ts` | `resolveBudget(partial)`: defaults and validation (Requirement 1.2, 1.4). |
 | `src/explore/targets.ts` | `commandTargets(ir, layout)` (X-11). |
-| `src/explore/commands.ts` | `EnvCmd` (an `fc.Command`), `commandArbitraries(targets)`, `commandsArbitrary(targets, maxCommands, replayPath?)`. |
+| `src/explore/commands.ts` | `EnvCmd` (an `fc.Command`), `weightedKinds`, `commandArbitraries(targets)`, `commandsArbitrary(targets, maxCommands, replayPath?)`, `runCommands` (D-11). |
 | `src/explore/loopCheck.ts` | `createLoopCheck`, `isLoopCheckViolation`, `LOOP_CHECK_MIN_FLIPS`, `LOOP_CHECK_SENTENCE_PREFIX`. |
 | `src/explore/keys.ts` | `violationKey(v, trace, monitors)`, `keyString`, `entityOf`. |
-| `src/explore/run.ts` | `createRunContext`, `applyAndCheck`, `executeRun`, stop rules. |
+| `src/explore/run.ts` | `createRunContext`, `applyAndCheck`, `finishRun`, `executeRun`, stop rules. |
 | `src/explore/causal.ts` | `involvedAutomations(trace, violation, key, monitors)`. |
 | `src/explore/findings.ts` | `buildFinding`, `mergeFindings`, ghost labels. |
 | `src/explore/path.ts` | `formatPath`, `parsePath`, `readReplayPath`. |
@@ -216,6 +218,7 @@ export function commandTargets(ir: IR, layout: Layout): CommandTargets;
 
 ```ts
 export interface RunModel { stopped: boolean }
+export type CommandSequence = Iterable<fc.Command<RunModel, RunContext>>;
 
 /** One EnvCommand as an fc.Command. `check` skips everything after the stop (D-3). */
 export class EnvCmd implements fc.Command<RunModel, RunContext> {
@@ -225,9 +228,15 @@ export class EnvCmd implements fc.Command<RunModel, RunContext> {
   toString(): string;    // compact, e.g. "SetAmbient(living,dark)", "Advance(30s)"
 }
 
+export function weightedKinds(t: CommandTargets): Array<{ kind: CommandKind; weight: number }>;
 export function commandArbitraries(t: CommandTargets): Array<fc.Arbitrary<EnvCmd>>;
-export function commandsArbitrary(t: CommandTargets, maxCommands: number, replayPath?: string): fc.Arbitrary<Iterable<EnvCmd>>;
+/** fc.commands with { maxCommands, size: "max", replayPath? }. */
+export function commandsArbitrary(t: CommandTargets, maxCommands: number, replayPath?: string): fc.Arbitrary<CommandSequence>;
+/** D-11: fresh RunContext, fc.modelRun, finishRun. The commands are ctx.applied. */
+export function runCommands(env: RunEnv, simSeed: number, rule: StopRule, cmds: CommandSequence): RunContext;
 ```
+
+`size: "max"` lets sequence lengths range up to `maxCommands`; with fast-check's default size they stay much shorter, and "up to K commands" would not be reached in practice.
 
 `commandArbitraries` returns a single-element array holding one weighted `fc.oneof` (X-01), so the kind weights apply. The oneof is built from an exported `weightedKinds(targets)` list of `{ kind, weight }`, so a test can check the weights exactly instead of measuring sampled frequencies. Kinds without targets are left out. Deltas come from `fc.constantFrom(...ADVANCE_DELTAS)`, targets from `fc.constantFrom(...targets)` and booleans from `fc.boolean()`.
 
@@ -346,7 +355,7 @@ if r.outcome.kind == "runaway": outcome = halted; return true
 return false
 ```
 
-`selected` for `{ kind: "target" }`: `k === rule.key`. For `{ kind: "new" }`: `k` not in `known`, and, when the source is `loop`, the entity is not in `entitiesWithFinding` and no runner or runaway candidate in `candidates` has the same entity (Requirement 4.4). A runaway whose key is rejected still ends the Run as `halted`, because the simulator refuses further commands after a runaway; the Run counts as explored and gives no finding.
+`selected` for `{ kind: "target" }`: `k === rule.key`. For `{ kind: "new" }`: `k` not in `known`; a `loop` candidate whose entity is not in `entitiesWithFinding` is never selected here but kept as pending, and `finishRun` selects it at the end of the Run if no runner or runaway candidate reported its entity during the Run (Requirement 4.4, D-10). A runaway whose key is rejected still ends the Run as `halted`, because the simulator refuses further commands after a runaway; the Run counts as explored and gives no finding.
 
 ### `explore(input)`
 
@@ -367,30 +376,27 @@ while sequences < budget.numRuns and not timedOut and not fatal:
     if target is undefined:                                   (search)
       if timeUp(): timedOut = true; stats.runsSkippedAfterDeadline++; return true
       sequences++
-      ctx = createRunContext(env, seed, { kind: "new", known, entitiesWithFinding })
-      fc.modelRun(() => ({ model: { stopped: false }, real: ctx }), cmds)
+      ctx = runCommands(env, seed, { kind: "new", known, entitiesWithFinding }, cmds)   (D-10, D-11)
       onProgress?.({ sequences, findings: stored.length, numRuns })
       if ctx.outcome is error: fatal = …; return true
       if ctx.outcome is run_limit: stats.runLimits++
-      if ctx.outcome is violation: target = keyString(ctx.outcome.key); return false
+      if ctx.outcome is violation: target = ctx.outcome.keyString; return false
       if ctx.rejectedKeys not empty: stats.duplicateViolations++
       return true
     else:                                                     (shrink, D-2)
       if timeUp(): timedOut = true; return true                (D-7)
       stats.shrinkCandidates++
-      ctx = createRunContext(env, seed, { kind: "target", key: target })
-      fc.modelRun(…, cmds)
+      ctx = runCommands(env, seed, { kind: "target", key: target }, cmds)
       return !(ctx.outcome is violation)
   })
   d = fc.check(prop, { seed, numRuns: budget.numRuns - sequences })
   k++
   if fatal: return run_failed
   if !d.failed: continue    (the Segment used all its runs, or the deadline passed)
-  cmds = [...d.counterexample[0]].map(c => c.command)
   replayPath = readReplayPath(String(d.counterexample[0]))
-  ctx = executeRun(env, seed, { kind: "target", key: target }, cmds)          (D-1)
+  ctx = runCommands(env, seed, { kind: "target", key: target }, d.counterexample[0])   (D-1, D-11)
   cex = { seed, path: formatPath(d.counterexamplePath, replayPath, target),
-          commands: ctx.applied, trace: sim.trace copy, violation, assumptions }
+          commands: ctx.applied, trace: ctx.trace() copy, violation: ctx.outcome.violation, assumptions }
   if not timedOut and localMinimality(cex): cex.locallyMinimal = true
   stored.push({ key, source, cex }); known.add(target)
   if source != "loop": entitiesWithFinding.add(key.entity)
@@ -430,9 +436,8 @@ parse path or return invalid_path
 budget, assumptions, targets as in explore
 seen = undefined
 prop = fc.property(commandsArbitrary(targets, budget.maxCommands, replayPath), (cmds) => {
-  ctx = createRunContext(env, input.seed, { kind: "target", key })
-  fc.modelRun(…, cmds); seen = ctx
-  return !(ctx.outcome is violation)
+  seen = runCommands(env, input.seed, { kind: "target", key }, cmds)          (D-11)
+  return !(seen.outcome is violation)
 })
 try { d = fc.check(prop, { seed: input.seed, path: counterexamplePath, numRuns: budget.numRuns, endOnFailure: true }) }
 catch (e) { return fast-check replay error ? invalid_path : internal(EXPLORER_INTERNAL_ERROR_PREFIX + message) }
