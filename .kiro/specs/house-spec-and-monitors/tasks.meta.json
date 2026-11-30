@@ -27,6 +27,26 @@
     "10.4 Write property test for the finite-number rule in `test/spec/number.property.test.ts`": {
       "status": "passed",
       "lastRunTimestamp": 1796043451846
+    },
+    "14.4 Write property test for chunking independence in `test/spec/chunking.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045104482
+    },
+    "14.3 Write property test for reference agreement in `test/spec/reference.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045113667
+    },
+    "14.7 Write property test for the oscillation skip in `test/spec/oscillationSkip.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045129528
+    },
+    "14.6 Write property test for violation uniqueness in `test/spec/uniqueness.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045149676
+    },
+    "14.5 Write property test for ordering rejection in `test/spec/ordering.property.test.ts`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796045198449
     }
   },
   "executionHistory": {
@@ -970,6 +990,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035971692
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044697047
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044985773
       }
     ],
     "14.2 Create trace generators in `test/spec/helpers/traceGen.ts`": [
@@ -977,6 +1007,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035971858
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044699733
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044987942
       }
     ],
     "14.3 Write property test for reference agreement in `test/spec/reference.property.test.ts`": [
@@ -984,6 +1024,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035972043
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044996276
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045233485
       }
     ],
     "14.4 Write property test for chunking independence in `test/spec/chunking.property.test.ts`": [
@@ -991,6 +1041,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035972231
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044996525
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045238944
       }
     ],
     "14.5 Write property test for ordering rejection in `test/spec/ordering.property.test.ts`": [
@@ -998,6 +1058,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035972429
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044998063
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045241388
       }
     ],
     "14.6 Write property test for violation uniqueness in `test/spec/uniqueness.property.test.ts`": [
@@ -1005,6 +1075,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035972615
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044999059
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045243218
       }
     ],
     "14.7 Write property test for the oscillation skip in `test/spec/oscillationSkip.property.test.ts`": [
@@ -1012,6 +1092,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035972785
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045000457
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045244300
       }
     ],
     "15.1 Wire the public API in `spec/index.ts`": [
@@ -1019,6 +1109,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035972947
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044700412
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796044986313
       }
     ],
     "15.2 Write the 02 §6 example and demo-loop tests in `test/spec/examples.test.ts`": [
@@ -1026,6 +1126,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035973297
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045246016
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045521732
       }
     ],
     "15.3 Write the source-scan test in `test/spec/sourceScan.test.ts`": [
@@ -1033,6 +1143,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035973580
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045246880
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045522392
       }
     ],
     "16. Final checkpoint": [
@@ -1040,6 +1160,16 @@
         "executionId": "bcc7613d-e359-4e95-8e25-6a0dc1435eea",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796035973836
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045522955
+      },
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045840798
       }
     ],
     "1. Build the diagnostic, range and lexical foundations": [
@@ -1122,6 +1252,20 @@
         "executionId": "d68bab3d-aa45-4e85-8198-f1c4370d642d",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796043987617
+      }
+    ],
+    "14. Reference monitor and runner properties": [
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045244888
+      }
+    ],
+    "15. Public API, documented examples and engineering checks": [
+      {
+        "executionId": "74991df4-790e-491a-80a8-923ee1affd28",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796045522697
       }
     ]
   }
