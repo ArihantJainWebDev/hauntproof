@@ -13,13 +13,14 @@ export function coverageText(coverage: Coverage): string {
   return coverage.total > 0 ? `Coverage ${coverage.supported}/${coverage.total}` : "Coverage –";
 }
 
-/** Accessible name (Req 10.2). */
+/**
+ * Accessible name (Req 10.2). It starts with the visible chip text so speech
+ * users can say what they see (WCAG 2.5.3 Label in Name).
+ */
 export function coverageAccessibleName(coverage: Coverage): string {
   const n = coverage.unsupported.length;
-  if (coverage.total === 0) return "Coverage unavailable, nothing parsed yet";
-  return n > 0
-    ? `Coverage ${coverage.supported} of ${coverage.total}, ${n} constructs not modelled`
-    : `Coverage ${coverage.supported} of ${coverage.total}`;
+  if (coverage.total === 0) return "Coverage –, nothing parsed yet";
+  return n > 0 ? `${coverageText(coverage)}, ${n} constructs not modelled` : `${coverageText(coverage)}, all constructs modelled`;
 }
 
 export function CoverageChip({ coverage, onOpen }: { coverage: Coverage; onOpen: () => void }) {

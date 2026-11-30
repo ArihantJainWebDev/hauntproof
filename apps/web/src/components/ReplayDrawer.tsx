@@ -75,7 +75,7 @@ export function ReplayDrawer({ finding, onClose }: { finding: Finding; onClose: 
     <Drawer eyebrow="Replay" onClose={onClose} title="Causal chain" wide>
       <div className="flex flex-col gap-5">
         <div className="overflow-hidden rounded-[8px] border border-ghost/50 bg-bg">
-          <div className="flex items-center justify-between gap-2 border-b border-ghost/25 bg-ghost/5 px-3 py-2">
+          <div className="flex items-center justify-between gap-2 border-b border-ghost/25  px-3 py-2">
             <span className="flex items-center gap-2 text-[12px] font-medium text-ghost"><GhostGlyph kind={finding.ghostClass} size={16} /> {GHOST_LABEL[finding.ghostClass]}</span>
             <span className="flex gap-1.5">
               {isMock && <span className="chip h-5 px-2 text-[11px] text-warn"><Info aria-hidden="true" size={11} strokeWidth={1.5} /> Mock data</span>}

@@ -134,6 +134,12 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     if (layoutMode !== "two") setSourcesOpen(false);
   }, [layoutMode]);
 
+  // "Bring your own automations" opens with focus in the YAML editor (Req 1.3).
+  useEffect(() => {
+    if (!route.sample && !route.share) yamlEditorRef.current?.focusRange(1);
+    // Runs once when the workspace opens; later route changes remount it.
+  }, []);
+
   const edit = (next: { yaml?: string; spec?: string }) => {
     editedSinceSave.current = true;
     if (next.yaml !== undefined) setYaml(next.yaml);

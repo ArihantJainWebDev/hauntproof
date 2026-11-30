@@ -185,7 +185,7 @@ describe("Property 4", () => {
     renderWorkspace({ sample: "hollow-house" });
     fireEvent.change(screen.getByLabelText("automations.yaml"), { target: { value: "- id: a\n  mode: queued\n  triggers:\n    - platform: state\n      entity_id: light.a\n  actions:\n    - service: light.turn_on\n      target:\n        entity_id: light.b\n" } });
     act(() => vi.advanceTimersByTime(300));
-    fireEvent.click(screen.getAllByRole("button", { name: /^Coverage \d+ of \d+, 1 constructs not modelled$/ })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: /^Coverage \d+\/\d+, 1 constructs not modelled$/ })[0]);
     const dialog = screen.getByRole("dialog", { name: "What we could read" });
     fireEvent.click(within(dialog).getByTestId("coverage-item").querySelector("button")!);
     const editor = screen.getByLabelText("automations.yaml") as HTMLTextAreaElement;

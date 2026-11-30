@@ -60,9 +60,18 @@ export function RunControls({ state, budget, disabledReason, idleHint, diagnosti
         <Readout label="Seed" value={String(budget.seed)} />
       </dl>
 
-      {running
-        ? <button className="btn btn-secondary btn-lg mt-3 w-full" onClick={onCancel} type="button"><Square aria-hidden="true" size={16} strokeWidth={1.5} /> Cancel</button>
-        : <button aria-describedby="run-status" className="btn btn-primary btn-lg mt-3 w-full" disabled={disabledReason !== null} onClick={onStart} type="button"><Play aria-hidden="true" fill="currentColor" size={16} strokeWidth={1.5} /> Hold a séance</button>}
+      {/* One element for both states, so keyboard focus stays on it when a run starts or stops. */}
+      <button
+        aria-describedby="run-status"
+        className={`btn btn-lg mt-3 w-full ${running ? "btn-secondary" : "btn-primary"}`}
+        disabled={!running && disabledReason !== null}
+        onClick={running ? onCancel : onStart}
+        type="button"
+      >
+        {running
+          ? <><Square aria-hidden="true" size={16} strokeWidth={1.5} /> Cancel</>
+          : <><Play aria-hidden="true" fill="currentColor" size={16} strokeWidth={1.5} /> Hold a séance</>}
+      </button>
       <p className="mt-2.5 text-center text-[12px] leading-5 text-text-2" id="run-status">
         {disabledReason ?? (running ? "Exploring seeded event sequences." : idleHint)}
       </p>
@@ -81,7 +90,7 @@ export function RunControls({ state, budget, disabledReason, idleHint, diagnosti
         <div className="mt-3 rounded-[8px] border border-ghost/50 bg-bg p-3" role="alert">
           <h3 className="text-[13px] font-semibold text-text">The séance was interrupted</h3>
           <p className="mt-1.5 text-[12px] leading-5 text-text-2">Retry the séance. If it stops again, copy the diagnostics and attach them to a bug report. They contain no YAML, house rules or entity IDs.</p>
-          {diagnostics && <pre className="mt-2 overflow-x-auto rounded-[4px] bg-surface-2 p-2 font-mono text-[11px] leading-4 text-text-2">{diagnostics}</pre>}
+          {diagnostics && <pre aria-label="Diagnostics text" className="mt-2 overflow-x-auto rounded-[4px] bg-surface-2 p-2 font-mono text-[12px] leading-4 text-text-2" tabIndex={0}>{diagnostics}</pre>}
           <div className="mt-3 flex flex-wrap gap-2">
             <button className="btn btn-primary btn-sm" onClick={onRetry} type="button"><RotateCcw aria-hidden="true" size={16} strokeWidth={1.5} /> Retry</button>
             <button className="btn btn-secondary btn-sm" onClick={copyDiagnostics} type="button"><Copy aria-hidden="true" size={16} strokeWidth={1.5} /> Copy diagnostics</button>
