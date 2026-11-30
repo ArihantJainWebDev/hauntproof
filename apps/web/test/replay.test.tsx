@@ -166,7 +166,7 @@ describe("replay units", () => {
     const set = vi.spyOn(window, "setTimeout");
     const clear = vi.spyOn(window, "clearTimeout");
     const finding = mockLuxLoopFinding(42);
-    const { unmount } = render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock layout={mockLayout} onClose={() => {}} />);
+    const { unmount } = render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock layout={mockLayout} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     act(() => vi.advanceTimersByTime(450));
     expect(screen.getByText("step 2 of 22")).toBeTruthy();
@@ -181,7 +181,7 @@ describe("replay units", () => {
 
 describe("replay drawer", () => {
   const renderDrawer = (overrides: Partial<Parameters<typeof ReplayDrawer>[0]> = {}) => render(
-    <ReplayDrawer caseLabel="Ghost 01" finding={mockLuxLoopFinding(42)} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} {...overrides} />,
+    <ReplayDrawer caseLabel="Ghost 01" finding={mockLuxLoopFinding(42)} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} {...overrides} />,
   );
 
   it("one causal row per step, synchronised with the slider and the room state", () => {

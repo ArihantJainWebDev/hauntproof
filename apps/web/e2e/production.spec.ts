@@ -17,7 +17,11 @@ test.describe("production build", () => {
     // House-spec checking is the real EARS engine in production: no unavailable notice, real diagnostics.
     await expect(page.getByText("House-spec checking is not available in this build yet.")).toHaveCount(0);
     await expect(page.getByLabel("house.ears")).toHaveValue(/WHILE/);
-    await expect(page.getByRole("button", { name: /^Line 2: Error: / }).first()).toBeVisible();
+    const spec = await page.getByLabel("house.ears").inputValue();
+    await page.getByLabel("house.ears").fill(`${spec.trimEnd()}\nTHE HOUSE SHALL NOT light.nowhere FLIP MORE THAN 3 TIMES IN 1 minute`);
+    const badLine = spec.trimEnd().split("\n").length + 1;
+    await expect(page.getByRole("button", { name: new RegExp(`^Line ${badLine}: Error: .*light\\.nowhere`) })).toBeVisible();
+    await page.getByLabel("house.ears").fill(spec);
     await expect(page.getByText("Mock data")).toHaveCount(0);
     await expect(page.getByLabel("Scenario")).toHaveCount(0);
     await expect(page.locator("meta[http-equiv='Content-Security-Policy']")).toHaveCount(1);

@@ -44,7 +44,8 @@ export interface InvestigationService {
   unavailableReason?: string;
   isMock: boolean;
   engineVersion: string;
-  start(ir: IR, spec: string, budget: Budget, onEvent: (event: InvestigationEvent) => void): InvestigationHandle;
+  /** `layout` is the parsed layout.json, or null when none is loaded; the engine needs one to model rooms. */
+  start(ir: IR, spec: string, layout: Layout | null, budget: Budget, onEvent: (event: InvestigationEvent) => void): InvestigationHandle;
 }
 
 /** Produces fix proposals with their bounded re-verification for one finding (M7 / M8b). */

@@ -1,25 +1,25 @@
 # Implementation Plan: haunted-twin-ui
 
-## Status (branch `m8-complete`, after the M5 merge)
+## Status (merged to `main` in PR #10; Apply and patched YAML on `m8-worker-fixes`)
 
 The parts that do not need the engine are built against the frozen types and typed mock data. Everything that needs the explorer (M4), monitors (M5), causal annotation (M6) or fixes (M7) is still blocked; see `docs/UI_HANDOFF.md`. A box is ticked only when the item and its tests pass.
 
 | Task | State |
 |---|---|
 | 1.1 Protocol | `src/worker/protocol.ts` done (request/event unions, envelope validation). Engine type re-exports already existed. |
-| 1.2 Worker entry | Blocked: the engine has no explorer to call. |
-| 1.3 Worker client | `src/services/workerClient.ts` done, reports unavailable without a worker. Production still uses `investigationStub`. |
-| 1.4 Protocol tests | Unit tests with a fake worker done (progress, done, timeout, failure, cancel, crash, version, malformed, stale). Real-worker integration tests wait for 1.2. |
-| 2.x Service handoff | Blocked on 1.2. |
+| 1.2 Worker entry | Handler done: `src/worker/engineHandler.ts` parses the house spec, calls an injected `explore` with the API from `.kiro/specs/explorer/design.md`, and posts progress, done, timeout or failed (no user text in messages); fix and reverify answer "not connected". Open: the 3-line `engine.worker.ts` that binds it to `self`, once `@hauntproof/engine` exports `explore`. |
+| 1.3 Worker client | Done. Cancel and restart also terminate the worker, because `explore` is synchronous and cannot read a cancel mid-run; handlers are detached first so queued messages cannot reach a newer run. Production still uses `investigationStub` until 1.2 is bound. |
+| 1.4 Protocol tests | Client tests with a fake worker and handler tests with a fake `explore` (and the real EARS parser) done, including structured-clone safety. Real-worker integration tests wait for the bound worker. |
+| 2.x Service handoff | 2.2 in part: `InvestigationService.start` now takes the layout, and a start without one fails with an actionable message before reaching the worker. The rest waits for the bound worker. |
 | 3.1–3.4 Projection, replay reducer | Done, with properties and unit tests. |
 | 4.x SVG twin | Done: `twinGeometry.ts` (property-tested bounds, one glyph per entity, no overlap), `twinModel.ts` (active edge, flip counter, lux aura), `Twin`/`Room`/`EntityGlyph`. Used in the twin pane (first violation of the first finding) and the replay drawer (selected step). Tests in `test/twin.test.tsx` cover all four ghost classes, both themes, hostile layout text and no gradient/filter/animation/inline style. Not pushed yet. |
 | 5.x Timeline, causal list | Done: `Timeline.tsx` (channel lanes, one marker per step, controls, slider), `CausalList.tsx`/`CausalRow`. Twin, timeline, slider and causal list share one `select` callback. The bottom timeline pane opens the replay at a clicked step, and the drawer restores the last selected step per finding on reopen. Not pushed yet. |
 | 6.x Replay drawer | Done. Twin and timeline added to the Replay tab; keyboard replay and axe in both themes pass in Playwright. Not pushed yet. |
 | 7.1 Fix service | Interface, stub and mock done; worker requests blocked on M7. |
-| 7.2–7.4 Fix drawer | Built against typed mock `FixResult`s: diff, rationale, assumptions, both outcomes, Re-run, stale-result and unavailable tests; `for:` stabilisation renders "Ghost persists". Open in 7.2: an Apply control that patches the editor text. |
-| 8.1 Export | Markdown and versioned JSON done. Patched-YAML export not built (needs a patched YAML text the engine does not produce yet). |
+| 7.2–7.4 Fix drawer | Done against typed `FixResult`s. Apply patches the editor text from `FixResult.diff` (`features/fixes/applyDiff.ts`, property-tested), closes the drawer and shows a notice with Undo; a diff that no longer matches the text is refused with the line number. A `ghost_persists` or `new_ghost_introduced` outcome can be replayed in the Replay tab with a way back. Assumes M7 emits a unified diff against the source YAML, as the `FixResult.diff` comment says. |
+| 8.1 Export | Done. Markdown and versioned JSON in the export panel; patched YAML from each fix card ("Download patched YAML", fixed name `hauntproof-patched-automations.yaml`), only once a `FixResult` exists. |
 | House-spec service | Production and dev builds now use the real EARS engine (`services/specCheck.ts`, `parseHouseSpec` against the IR and layout entities). The scripted spec-check mock is removed. |
-| 9.1–9.3 Gates | Run on `m8-complete`: root typecheck, engine and web Vitest (web 198 tests), production and test builds, the build-output scans, and Playwright (11 tests, keyboard, axe both themes including the replay drawer, viewport sweep, reduced motion, no network). 9.4 (benchmark) and 9.5 (release tag) wait for the connected engine. |
+| 9.1–9.3 Gates | Run on `m8-complete`: root typecheck, engine and web Vitest (web 198 tests), production and test builds, the build-output scans, and Playwright (11 tests, keyboard, axe both themes including the replay drawer, viewport sweep, reduced motion, no network). 9.2 done: Playwright now also covers the keyboard exorcise flow (replay to the last step, Apply, patched-YAML download, Undo) and axe on the evidence replay, applied-fix notice and share-link states. 9.4 (benchmark) and 9.5 (release tag) wait for the connected engine. |
 | 8.2 Share links | Done: workspace-only payload in the fragment, 8,192-character cap, confirmation before replacing. |
 | 8.3 Export menu | Done in `ExportPanel`, with download tests. |
 
@@ -32,7 +32,7 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
 - [ ] 1. Contract and worker foundation
   - [x] 1.1 Re-export frozen UI-facing engine types from `packages/engine/src/index.ts`; add a versioned protocol module shared by the worker and client without importing DOM types.
   - [ ] 1.2 Add `src/worker/engine.worker.ts` with start, cancel, fix, and reverify message handling. Keep the worker pure at the boundary, serializable, deterministic, and free of network/React code.
-  - [ ] 1.3 Add `src/services/workerClient.ts` with envelope validation, run/request IDs, cancellation, stale-message rejection, worker teardown, and a user-data-free failure diagnostics blob.
+  - [x] 1.3 Add `src/services/workerClient.ts` with envelope validation, run/request IDs, cancellation, stale-message rejection, worker teardown, and a user-data-free failure diagnostics blob.
   - [ ] 1.4 Add protocol unit tests and worker integration tests for progress, done, timeout, failure, cancel, crash, unknown version, malformed payload, and stale messages.
   - [ ] 1.5 Commit and push to `upstream`.
 
@@ -48,45 +48,45 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
   - [x] 3.2 Implement `replayReducer.ts` and `useReplay` with the defined state machine, bounded selection, stale timer cancellation, playback scale, pause, step, Home, End, close, and malformed-trace failure.
   - [x] 3.3 Add property tests for determinism, selected-index bounds, same-index projection equality, and reduced-motion discrete stepping. Log seeds and paths on failure.
   - [x] 3.4 Add unit tests for empty traces, invalid violation indexes, missing layout, non-monotonic input rejection, timer cleanup, and final-step completion.
-  - [ ] 3.5 Commit and push to `upstream`.
+  - [x] 3.5 Commit and push to `upstream`.
 
-- [ ] 4. SVG haunted twin
+- [x] 4. SVG haunted twin
   - [x] 4.1 Implement deterministic geometry from `Layout` areas and entity IDs with fixed bounds and no user-controlled SVG markup.
   - [x] 4.2 Implement `Twin`, `Room`, and `EntityGlyph` with accessible names, titles, text values, selected state, light state, lux values, sensor reports, motion, doors, active automation edge, and cycle counter.
   - [x] 4.3 Add the text-equivalent twin summary and a layout-unavailable state. Verify every visual fact is present in the causal/list view too.
   - [x] 4.4 Add Tailwind semantic utilities for the pane/labels/states and keep SVG/native-control rules in the allow-listed stylesheet. Add tests for both themes and no-gradient/no-filter/no-animation output.
   - [x] 4.5 Add component and accessibility tests for all four ghost classes and representative layouts.
-  - [ ] 4.6 Commit and push to `upstream`.
+  - [x] 4.6 Commit and push to `upstream`.
 
-- [ ] 5. Timeline and causal chain
+- [x] 5. Timeline and causal chain
   - [x] 5.1 Implement the responsive Timeline with one marker per trace step, channel labels, time labels, selected state, Play/Pause/Step/Home/End, and a keyboard-operable selected-step control.
   - [x] 5.2 Implement `CausalList` and `CausalRow` with event, effect, trigger description, condition results, run outcome, caused-by link, and first-violation state.
   - [x] 5.3 Synchronize timeline, causal list, and twin selection through one reducer callback. Add `aria-current`, `aria-live` only for meaningful state changes, and full `aria-valuetext`.
   - [x] 5.4 Add the local-minimal badge only when `locallyMinimal === true`; test absent/false/true states.
-  - [ ] 5.5 Add keyboard, screen-reader, responsive, reduced-motion, and focus-return tests. Commit and push to `upstream`.
+  - [x] 5.5 Add keyboard, screen-reader, responsive, reduced-motion, and focus-return tests. Commit and push to `upstream`.
 
-- [ ] 6. Finding detail and replay workflow
+- [x] 6. Finding detail and replay workflow
   - [x] 6.1 Add `ReplayDrawer` with labelled tabs/actions, focus trap where needed, Escape, focus return, finding identity, bound, seed/path, assumptions entry point, and replay controls.
   - [x] 6.2 Wire FindingCard Replay to open the drawer with the selected Finding and preserve the FindingsList context.
   - [x] 6.3 Add tests for selecting each finding, closing/reopening, keyboard-only replay, malformed trace recovery, and no-layout replay.
-  - [ ] 6.4 Commit and push to `upstream`.
+  - [x] 6.4 Commit and push to `upstream`.
 
 - [ ] 7. Fix and re-verification drawer
   - [ ] 7.1 Implement `Fix_Service` worker requests and typed pending/success/failure states per finding/template/request ID.
-  - [ ] 7.2 Implement `FixDrawer`, escaped line-numbered diff, rationale, assumptions, apply/re-run controls, stored replay outcome, and fresh bounded outcome.
+  - [x] 7.2 Implement `FixDrawer`, escaped line-numbered diff, rationale, assumptions, apply/re-run controls, stored replay outcome, and fresh bounded outcome.
   - [x] 7.3 Render `no_violation_in_bound`, `ghost_persists`, and `new_ghost_introduced` with bound/assumptions and the claims policy. Never call a `for:`-only lux fix fixed.
-  - [ ] 7.4 Add regression tests for stale fix results, missing service, fixed/persistent/new ghost copy, local replay, and `for_stabilisation`.
+  - [x] 7.4 Add regression tests for stale fix results, missing service, fixed/persistent/new ghost copy, local replay, and `for_stabilisation`.
   - [ ] 7.5 Commit and push to `upstream`.
 
-- [ ] 8. Export and share
-  - [ ] 8.1 Implement pure Markdown, patched-YAML, and versioned JSON report serializers with deterministic sections and safe fixed filenames.
+- [x] 8. Export and share
+  - [x] 8.1 Implement pure Markdown, patched-YAML, and versioned JSON report serializers with deterministic sections and safe fixed filenames.
   - [x] 8.2 Implement share payload schema, size cap, URL-fragment encode/decode, invalid/oversized rejection, confirmation, and no-network tests.
   - [x] 8.3 Add export menu states and download tests. Ensure share import never overwrites the current workspace without confirmation.
-  - [ ] 8.4 Commit and push to `upstream`.
+  - [x] 8.4 Commit and push to `upstream`.
 
 - [ ] 9. Frontend release gates
   - [x] 9.1 Run `pnpm -F @hauntproof/web test`, web typecheck, production build, test build, and engine tests. Fix failures before proceeding.
-  - [ ] 9.2 Run Playwright keyboard replay, axe across both themes and all drawer states, reduced-motion, viewport sweep at 375/900/1280/1920, focus return, export downloads, and no-horizontal-scroll tests.
+  - [x] 9.2 Run Playwright keyboard replay, axe across both themes and all drawer states, reduced-motion, viewport sweep at 375/900/1280/1920, focus return, export downloads, and no-horizontal-scroll tests.
   - [x] 9.3 Run production scans for mock markers, inline scripts, CSP, runtime network calls, unsafe HTML APIs, user-controlled SVG, banned styles, forbidden claims, remote fonts, and audio.
   - [ ] 9.4 Run only the documented performance benchmark if the app is release-ready. Record real median output and machine/build details; otherwise leave the result unfilled.
   - [ ] 9.5 Add a journal entry from actual outputs, commit, push to `upstream`, and tag the release candidate only after every release blocker passes.

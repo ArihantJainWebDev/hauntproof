@@ -68,7 +68,7 @@ export function createMockInvestigationService(initial: MockScenario = "findings
     isMock: true,
     engineVersion: MOCK_ENGINE_VERSION,
     controls,
-    start(ir, _spec, budget, onEvent) {
+    start(ir, _spec, _layout, budget, onEvent) {
       const timers = script(scenario, ir, budget).map(({ atMs, event }) => window.setTimeout(() => onEvent(event), atMs));
       return {
         cancel() {

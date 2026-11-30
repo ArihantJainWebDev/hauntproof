@@ -6,6 +6,7 @@ import { SPEC_CHECK_UNAVAILABLE, specCheckStub } from "../src/services/specCheck
 import { fixStub } from "../src/services/fixStub";
 import { MOCK_SCENARIOS, createMockInvestigationService } from "../src/services/mock/investigationMock";
 import { specCheckService } from "../src/services/specCheck";
+import { parseLayout, samples } from "../src/samples";
 import type { InvestigationEvent } from "../src/services/types";
 
 const BUDGET = { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 };
@@ -25,7 +26,7 @@ describe("production stubs", () => {
   it("investigation stub is unavailable and never emits", () => {
     vi.useFakeTimers();
     const onEvent = vi.fn();
-    investigationStub.start(IR, "", BUDGET, onEvent);
+    investigationStub.start(IR, "", null, BUDGET, onEvent);
     vi.advanceTimersByTime(60_000);
     expect(onEvent).not.toHaveBeenCalled();
     expect(investigationStub.available).toBe(false);
@@ -62,7 +63,7 @@ describe("mock investigation", () => {
     vi.useFakeTimers();
     const service = createMockInvestigationService(scenario);
     const events: InvestigationEvent[] = [];
-    const handle = service.start(IR, "", BUDGET, (event) => events.push(event));
+    const handle = service.start(IR, "", null, BUDGET, (event) => events.push(event));
     return { events, handle };
   };
 
@@ -111,6 +112,14 @@ describe("house-spec check (EARS engine)", () => {
     expect(errors).toHaveLength(1);
     expect(errors[0].range?.start.line).toBe(2);
     expect(errors[0].message).toContain("binary_sensor.hall_motion");
+  });
+
+  it("every bundled sample's house.ears passes the EARS check against its own automations and layout", async () => {
+    expect(samples.length).toBeGreaterThan(0);
+    for (const sample of samples) {
+      const errors = (await specCheckService.check(sample.spec, { ir: parseAutomations(sample.yaml), layout: parseLayout(sample.layout) })).filter((d) => d.severity === "error");
+      expect(errors, sample.id).toEqual([]);
+    }
   });
 
   it("an empty spec has no diagnostics", async () => {

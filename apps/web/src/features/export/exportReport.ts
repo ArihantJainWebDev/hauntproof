@@ -8,6 +8,8 @@ export const REPORT_FORMAT = "hauntproof-report" as const;
 export const REPORT_VERSION = 1 as const;
 export const MARKDOWN_FILENAME = "hauntproof-report.md";
 export const JSON_FILENAME = "hauntproof-report.json";
+/** Patched automations from a fix template. Fixed name, never derived from user text (Req 6.7). */
+export const PATCHED_YAML_FILENAME = "hauntproof-patched-automations.yaml";
 
 export const LIMITATIONS = [
   "Results come from a simulation of Home Assistant automation timing and a simple room-light model, not from your real house.",
@@ -137,7 +139,7 @@ export function reportMarkdown(report: Report): string {
 }
 
 /** Saves text with a fixed, safe filename. Nothing leaves the browser. */
-export function downloadText(filename: typeof MARKDOWN_FILENAME | typeof JSON_FILENAME, text: string, mime: string) {
+export function downloadText(filename: typeof MARKDOWN_FILENAME | typeof JSON_FILENAME | typeof PATCHED_YAML_FILENAME, text: string, mime: string) {
   const url = URL.createObjectURL(new Blob([text], { type: mime }));
   const link = document.createElement("a");
   link.href = url;

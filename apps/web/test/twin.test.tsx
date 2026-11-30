@@ -197,7 +197,7 @@ describe("Timeline and causal list", () => {
 
 describe("replay drawer with the twin", () => {
   const renderDrawer = (props: Partial<Parameters<typeof ReplayDrawer>[0]> = {}) => render(
-    <ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} {...props} />,
+    <ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} {...props} />,
   );
 
   it("twin, timeline, slider and causal list follow one selected step", () => {

@@ -50,10 +50,10 @@ describe("fix outcome copy", () => {
   it("parses diff line numbers", () => {
     const rows = parseUnifiedDiff(byTemplate("hysteresis").diff).filter((r) => r.kind !== "file" && r.kind !== "hunk");
     expect(rows.map((r) => [r.kind, r.oldLine, r.newLine, r.text.trim()])).toEqual([
-      ["context", 23, 23, "- platform: numeric_state"],
-      ["context", 24, 24, "entity_id: sensor.living_room_lux"],
-      ["remove", 25, null, "above: 300"],
-      ["add", null, 25, "above: 1000"],
+      ["context", 26, 26, "- trigger: numeric_state"],
+      ["context", 27, 27, "entity_id: sensor.living_room_lux"],
+      ["remove", 28, null, "above: 300"],
+      ["add", null, 28, "above: 1000"],
     ]);
   });
 });
@@ -61,7 +61,7 @@ describe("fix outcome copy", () => {
 describe("FixPanel", () => {
   it("shows pending, then each template with diff, rationale, assumptions and both outcomes", async () => {
     const { service, pending } = deferredService();
-    render(<FixPanel budget={BUDGET} finding={lux} ir={IR_EMPTY} service={service} spec="" />);
+    render(<FixPanel yaml="" budget={BUDGET} finding={lux} ir={IR_EMPTY} service={service} spec="" />);
     expect(screen.getByText("Checking fix templates against this ghost…")).toBeTruthy();
     expect(screen.getByRole("button", { name: /re-run checks/i })).toHaveProperty("disabled", true);
     await act(async () => pending[0].resolve(fixes));
@@ -78,9 +78,9 @@ describe("FixPanel", () => {
 
   it("ignores a stale result from an earlier request", async () => {
     const { service, pending } = deferredService();
-    const { rerender } = render(<FixPanel budget={BUDGET} finding={lux} ir={IR_EMPTY} service={service} spec="" />);
+    const { rerender } = render(<FixPanel yaml="" budget={BUDGET} finding={lux} ir={IR_EMPTY} service={service} spec="" />);
     const phantom = mockPhantomFinding(42);
-    rerender(<FixPanel budget={BUDGET} finding={phantom} ir={IR_EMPTY} service={service} spec="" />);
+    rerender(<FixPanel yaml="" budget={BUDGET} finding={phantom} ir={IR_EMPTY} service={service} spec="" />);
     await act(async () => pending[0].resolve(fixes));
     expect(screen.queryAllByTestId("fix-card")).toHaveLength(0);
     await act(async () => pending[1].resolve([]));
@@ -89,7 +89,7 @@ describe("FixPanel", () => {
 
   it("a failed request shows plain recovery text and Re-run asks again", async () => {
     const { service, pending } = deferredService();
-    render(<FixPanel budget={BUDGET} finding={lux} ir={IR_EMPTY} service={service} spec="" />);
+    render(<FixPanel yaml="" budget={BUDGET} finding={lux} ir={IR_EMPTY} service={service} spec="" />);
     await act(async () => pending[0].reject(new Error("worker gone")));
     expect(screen.getByRole("alert").textContent).toBe("The fix check stopped before it finished. Re-run the checks.");
     fireEvent.click(screen.getByRole("button", { name: /re-run checks/i }));
@@ -98,7 +98,7 @@ describe("FixPanel", () => {
 
   it("an unavailable service says so and shows no controls", () => {
     const propose = vi.fn();
-    render(<FixPanel budget={BUDGET} finding={lux} ir={IR_EMPTY} service={{ available: false, unavailableReason: "Fixes are not available in this build yet.", isMock: false, propose }} spec="" />);
+    render(<FixPanel yaml="" budget={BUDGET} finding={lux} ir={IR_EMPTY} service={{ available: false, unavailableReason: "Fixes are not available in this build yet.", isMock: false, propose }} spec="" />);
     expect(screen.getByText("Fixes are not available in this build yet.")).toBeTruthy();
     expect(screen.queryByRole("button")).toBeNull();
     expect(propose).not.toHaveBeenCalled();
