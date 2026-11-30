@@ -171,29 +171,30 @@ Rules that apply to every task:
 - [x] 6. Checkpoint: matchers and semantics modules
   - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
-- [ ] 7. Implement the simulator loop in `sim/simulator.ts`
-  - [ ] 7.1 Implement `createSimulator`
+- [x] 7. Implement the simulator loop in `sim/simulator.ts`
+  - [x] 7.1 Implement `createSimulator`
     - Return `{ ok: false, error: { code: "duplicate_automation_id", automationId } }` when two automations share an `id`; otherwise `{ ok: true, sim }`; never throw
     - Resolve bounds from `options.bounds` with `DEFAULT_CASCADE_BOUND` and `DEFAULT_HORIZON_MS`; default `ordering` to `AOrdFifo`
     - Build the state store (task 2.5), then the `numeric_state` armed table in IR order: add a key only where `classifyNumeric(initialState, above, below) === "no_match"` (R-09)
     - Build the entity id → `(automationIndex, triggerIndex)` index once, in IR order
     - Hold the simulator fields: `now = 0`, `seq` counter, `instantCount`, `eventsThisApply`, `maxThisApply`, `startedThisInstant`, `halted`, opaque occurrence counters, trace and warnings
     - No reload or restart event exists (R-32)
-    - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9_
+    - Add the `invalid_duration` variant `{ code: "invalid_duration"; automationId: string; path: string; value: number }` to `SimError` in `sim/types.ts`. After the duplicate-id check and before building any state, check every trigger `for:` and `delay` duration in IR order (automation index ascending; within an automation, triggers by index, then actions by index) and return `{ ok: false, error: { code: "invalid_duration", automationId, path, value } }` for the first one that is negative or not finite (`NaN`, `Infinity`, `-Infinity`), with `path` `triggers.<i>.for` or `actions.<j>.delay`; zero is valid (R-18); never throw. This protects PB-4
+    - _Requirements: 1.1, 1.2, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10_
 
-  - [ ] 7.2 Implement trace emission and `commitWrite`
+  - [x] 7.2 Implement trace emission and `commitWrite`
     - `emit` appends a `TraceStep` with `index` equal to its position and `time = now`; steps are never modified or removed
     - `commitWrite(entityId, next, cause?)` as in the design: no step and no event when the state is unchanged (R-03); unknown entity created with `old: null` plus a `write_unknown_entity` warning (R-29); write applied at once (A-ORD (a)); one `state` step with `effect`, with `cause` only when a run wrote it; one `StateChanged` queued with `ordering.keyFor(now, nextSeq())` (A-ORD (b))
     - _Requirements: 3.1, 4.3, 8.7, 11.1, 11.2, 11.4, 11.5, 11.7_
 
-  - [ ] 7.3 Implement `moveClock`, `drainInstant` and `advanceTo`
+  - [x] 7.3 Implement `moveClock`, `drainInstant` and `advanceTo`
     - `moveClock(to)` resets `instantCount` and `startedThisInstant` only when `to > now` (R-30)
     - `drainInstant` as in the design: refuses the event that would exceed `cascadeBound` at this instant, counting across `apply` calls; sets `halted = "runaway"` and returns a `RunawayOutcome` with `time`, `eventsProcessed`, `lastStepIndex` and `involvedAutomationIds`; a dispatch error halts with `internal_invariant`
     - `advanceTo(target)` jumps from event to event up to `min(target, horizonMs)`, drains each instant, then moves to the limit; reports `horizonReached` (R-31); never decreases `now`
     - _Requirements: 2.1, 2.2, 2.4, 2.5, 10.1, 10.2, 10.3, 10.4_
 
-  - [ ] 7.4 Implement `apply`, validation, `finish`, `dispatch`, `onEnvCommand` and the environment context
-    - `apply` returns `{ ok: false, error: { code: "halted", reason } }` after a halt; validates the command before emitting anything (unknown area, `unknown_automation`, `not_an_opaque_trigger`, `negative_advance`); resets `eventsThisApply` and `maxThisApply` but not `instantCount`
+  - [x] 7.4 Implement `apply`, validation, `finish`, `dispatch`, `onEnvCommand` and the environment context
+    - `apply` returns `{ ok: false, error: { code: "halted", reason } }` after a halt; validates the command before emitting anything (unknown area for `Motion` or `SetAmbient`, `unknown_automation`, `not_an_opaque_trigger`, `negative_advance`); resets `eventsThisApply` and `maxThisApply` but not `instantCount`
     - `Advance`: emit the `env` step, target `now + deltaMs` or the next live queue time for `to_next_timer` (no live timer leaves the clock unchanged), call `advanceTo`
     - Other commands: queue an `EnvCommand` at `now` and drain the instant; `finish` builds `QuiescentOutcome` with the half-open step range, `eventsProcessed`, `maxSameInstantEvents` and `horizonReached`
     - `dispatch` handles `EnvCommand`, `SensorReport` (emit `sensor` step, then `commitWrite(entityId, String(value))`), `StateChanged` and `TimerFired`
@@ -201,47 +202,54 @@ Rules that apply to every task:
     - `EnvContext`: `now`, `getState`, `scheduleSensorReport(at, entityId, value)` clamping `at` to `now` and returning a handle, `cancelSensorReport(handle)` removing the queue entry
     - _Requirements: 2.5, 10.5, 13.1, 13.2, 13.3, 13.4, 13.5, 14.2, 14.3, 14.4, 15.1, 15.2, 15.3, 15.5, 16.1, 16.3_
 
-  - [ ] 7.5 Implement `onStateChanged` with the R-36 step order
+  - [x] 7.5 Implement `onStateChanged` with the R-36 step order
     - (1) `environment?.onStateChanged`; (2) copy `waitsOnEntity(entityId)` and cancel each wait whose `waitHolds` fails for the new state; (3) match triggers through the entity index, skipping opaque triggers, updating the armed flag from `matchNumericTrigger` and starting new waits without cancelling any; (4) call `handleFire` for each `fire` match in `ordering.orderMatches` order, one call per matching trigger (R-35)
     - Waits started in step 3 are not checked against the event that started them
     - _Requirements: 3.2, 4.1, 4.2, 4.4, 5.1, 5.2, 5.7, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 9.8, 11.6, 14.1, 16.2_
 
-  - [ ] 7.6 Implement `onTimerFired`, `handleFire`, `advanceRun` and runaway involvement
+  - [x] 7.6 Implement `onTimerFired`, `handleFire`, `advanceRun` and runaway involvement
     - `onTimerFired`: `timers.take(id)`; an unknown id returns `{ code: "internal_invariant" }`. Do not add a test-only export or hook for the `internal_invariant` path; emit the `timer` step; a wait calls `handleFire` with conditions evaluated at expiry (R-13); a delay resumes the waiting run through `advanceRun`
     - `handleFire` as in the design: evaluate conditions once (task 5.1), decide with `decideFire` (task 5.4), emit exactly one `automation` step with one `runOutcome` and `causedByStep`; on restart cancel the old run's delay timer, mark it `stopped` and remove it before starting the new run (R-16, R-17); record the automation id in `startedThisInstant` in first-start order
+    - `handleFire` returns `SimError | undefined`. When `runs.start(...)` returns `undefined` (the automation still has a live run, an engine defect), return `{ code: "internal_invariant", detail }` and halt, with the same handling as the unknown-timer-id path in `onTimerFired`; `onStateChanged`, `onTimerFired` and the `FireOpaque` path in `onEnvCommand` pass the error up to `drainInstant`. Do not add a test-only export or hook for this path either
     - `advanceRun` executes actions inline up to the first `delay` (A-ORD-2), commits service writes with the run's cause link (`causedByStep` = the run's automation step), schedules the delay timer (including duration 0, R-18) and yields, records warnings for opaque actions and unsupported services, and removes the run when finished
     - _Requirements: 3.7, 7.1, 7.2, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 10.3, 11.3, 11.4, 13.6_
 
-  - [ ] 7.7 Implement the read-only accessors
+  - [x] 7.7 Implement the read-only accessors
     - `now`, `trace`, `warnings`, `getState(entityId)` and `snapshot()` returning `now`, `halted`, `states`, `activeRuns` (at most one per automation) and `pendingTimers` from `timers.list()`
+    - Add `list()` to the run table in `sim/modes.ts` and use it for `snapshot().activeRuns`: `list(automationCount)` loops `i = 0 .. automationCount - 1` and returns each live run in ascending automation index order, without `.sort(` and without relying on the map's insertion order (which is wrong after a restart); `createRunTable()` keeps its signature; `snapshot()` calls `runs.list(ir.automations.length)`
     - _Requirements: 9.6, 15.1_
 
-- [ ] 8. Environment port, test helpers and public exports
-  - [ ] 8.1 Create simulator test helpers in `packages/engine/test/sim/helpers/`
-    - `houseGen.ts`: fast-check arbitraries that build IRs directly (not via YAML) with `state` and `numeric_state` triggers, `for:`, conditions including opaque ones, service and `delay` actions, and modes `single`, `restart`, `queued`, `parallel`, plus a matching `Layout`
+  - [x] 7.8 Write unit tests for IR duration validation and the run table list in `test/sim/simulator.validate.test.ts`
+    - `invalid_duration` for a negative `delay`, a negative `for:`, and `NaN`, `Infinity` and `-Infinity` for each, with the offending automation id and path; `createSimulator` never throws; zero durations are accepted (R-18); with two bad durations, the first in IR order is reported
+    - `list()` returns live runs in ascending automation index order, including after a restart (remove then start) of a lower-index automation; it never returns two runs for one automation
+    - _Requirements: 1.10, 9.6_
+
+- [x] 8. Environment port, test helpers and public exports
+  - [x] 8.1 Create simulator test helpers in `packages/engine/test/sim/helpers/`
+    - `houseGen.ts`: fast-check arbitraries that build IRs directly (not via YAML) with `state` and `numeric_state` triggers, `for:`, conditions including opaque ones, service and `delay` actions, and modes `single`, `restart`, `queued`, `parallel`, plus a matching `Layout`; generated `delay` and `for:` durations are always finite and non-negative, so generated IRs never hit `invalid_duration`
     - `commands.ts`: an arbitrary for valid `EnvCommand` lists against a generated layout, including `Advance` values from the explorer set and `to_next_timer`
     - `stubPort.ts`: a scripted, deterministic stub `EnvironmentPort` that turns `SetAmbient` and scripted steps into `scheduleSensorReport` calls; no M3 physics
     - `seed.ts`: a helper that formats the simulator seed into assertion messages
     - _Requirements: 12.1, 12.2, 14.1, 14.2, 14.3_
 
-  - [ ] 8.2 Write unit tests for the environment port in `test/sim/environmentPort.test.ts`
+  - [x] 8.2 Write unit tests for the environment port in `test/sim/environmentPort.test.ts`
     - `onStateChanged` is called when a `StateChanged` is dequeued and before trigger matching; `onEnvCommand` is called when an `EnvCommand` is dequeued
     - `scheduleSensorReport` with an earlier time is clamped to `now`; a cancelled report never produces a `sensor` step; a processed report writes `String(value)` with no cause
     - With no port the S2-shaped automation still runs
     - _Requirements: 11.5, 14.1, 14.2, 14.3, 14.4_
 
-  - [ ] 8.3 Wire the public exports
+  - [x] 8.3 Wire the public exports
     - `sim/index.ts`: export `createSimulator`, `simulate`, `AOrdFifo`, `DEFAULT_CASCADE_BOUND`, `DEFAULT_HORIZON_MS` and the public simulator types
     - `simulate(ir, commands, options)`: create the simulator, apply commands in order, stop at the first error or runaway, return `{ trace, warnings, last, finalState }` with the earlier trace intact; a creation error is returned as `last`
     - Re-export from `packages/engine/src/index.ts` next to `parseAutomations`
     - _Requirements: 1.1, 15.4_
 
-  - [ ] 8.4 Write unit tests for `apply` outcomes and `simulate` in `test/sim/apply.test.ts`
+  - [x] 8.4 Write unit tests for `apply` outcomes and `simulate` in `test/sim/apply.test.ts`
     - `QuiescentOutcome` reports the half-open step range, `eventsProcessed`, `maxSameInstantEvents` and `horizonReached` for simple commands
     - `simulate` stops at the first error and at a runaway, keeping the earlier trace; imports go through `@hauntproof/engine` exports
     - _Requirements: 15.1, 15.4, 15.5_
 
-- [ ] 9. Checkpoint: simulator loop wired
+- [x] 9. Checkpoint: simulator loop wired
   - Run `pnpm -F engine test` and `pnpm typecheck`. Ensure all tests pass, ask the user if questions arise.
 
 - [ ] 10. Test creation, time, trace shape and errors
@@ -281,10 +289,10 @@ Rules that apply to every task:
 
   - [ ] 10.7 Write tests for errors as values in `test/sim/errors.test.ts`
     - **Property 17: error as value**
-    - Unknown area, `FireOpaque` on a missing automation, `FireOpaque` on a non-opaque trigger and a negative `Advance` each return `ok: false` with the matching code and leave the trace length and snapshot unchanged; the simulator accepts a valid command afterwards
+    - Unknown area for `Motion`, `SetAmbient` with an unknown area, `FireOpaque` on a missing automation, `FireOpaque` on a non-opaque trigger and a negative `Advance` each return `ok: false` with the matching code and leave the trace length and snapshot unchanged; the simulator accepts a valid command afterwards
     - No test-only hook or extra export is added to production code to reach Requirement 13.6
     - The timer registry's `take` in `sim/timers.ts` is part of that module's designed exports and returns `undefined` for an unknown id. Unit-test it directly in this file and name the test "R-13.6: take returns undefined for an unregistered timer id"
-    - The `internal_invariant` path itself lives only inside the `createSimulator` closure (`onTimerFired`). Write a short comment in `test/sim/errors.test.ts` stating that Requirement 13.6 is unreachable from the public API and is intentionally untested. Requirement 13.6 is recorded here as intentionally untested end to end
+    - The `internal_invariant` paths themselves live only inside the `createSimulator` closure: `onTimerFired` for an unknown timer id, and `handleFire` when `runs.start` returns `undefined`. Write a short comment in `test/sim/errors.test.ts` stating that both paths of Requirement 13.6 are unreachable from the public API and are intentionally untested. Requirement 13.6 is recorded here as intentionally untested end to end
     - **Validates: Requirements 13.2, 13.3, 13.4, 13.5**
 
   - [ ] 10.8 Write test for the horizon in `test/sim/horizon.test.ts`
@@ -454,7 +462,7 @@ Rules that apply to every task:
     { "id": 12, "tasks": ["7.5"] },
     { "id": 13, "tasks": ["7.6"] },
     { "id": 14, "tasks": ["7.7"] },
-    { "id": 15, "tasks": ["8.1", "8.3"] },
+    { "id": 15, "tasks": ["7.8", "8.1", "8.3"] },
     { "id": 16, "tasks": ["8.2", "8.4"] },
     { "id": 17, "tasks": ["9"] },
     { "id": 18, "tasks": ["10.1", "10.2", "10.3", "10.4", "10.5", "10.6", "10.7", "10.8", "11.1", "11.2", "11.3", "12.1", "12.2", "12.3", "12.4", "12.5", "12.6", "12.7", "13.1", "13.3"] },

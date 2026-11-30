@@ -67,6 +67,7 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 7. WHEN `initialStates` provides a value for an entity, THE Simulator SHALL use that value in place of the domain default of assumption R-26 for that entity.
 8. WHEN the Simulator finishes initialising the state store, THE Simulator SHALL initialise the Armed_Flag of each `numeric_state` trigger and each of its entities, in IR order, setting the flag only where the entity's initial state classifies as `no_match`, following R-09.
 9. THE Simulator SHALL NOT model a reload or restart event, so Wait and `delay` timers are never lost through reload, following R-32 (a Home Assistant behaviour that is not modelled here).
+10. IF the IR contains a `delay` action duration or a trigger `for:` duration that is negative or not finite (`NaN`, `Infinity` or `-Infinity`), THEN THE Simulator SHALL return, without throwing and before building any state, a failure value with SimError code `invalid_duration` carrying the automation id, the path of the offending duration (`triggers.<i>.for` or `actions.<j>.delay`) and the value, reporting only the first offending duration in IR order (automation index ascending; within an automation, triggers by index, then actions by index), and SHALL accept a duration of zero (R-18).
 
 ### Requirement 2: Advance virtual time by event jumps within the horizon
 
@@ -226,11 +227,11 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 #### Acceptance Criteria
 
 1. THE Simulator SHALL contain no `try`/`catch` and SHALL return every expected failure as a SimError value rather than throwing.
-2. IF a command names an unknown area, THEN THE Simulator SHALL return a failure value with the matching SimError and SHALL leave the trace unchanged.
+2. IF a `Motion` or `SetAmbient` command names an area that is not in the layout (or no layout is given), THEN THE Simulator SHALL return a failure value with SimError code `unknown_area` and the area, and SHALL leave the trace unchanged.
 3. IF a `FireOpaque` command names a missing automation or a trigger that is not opaque, THEN THE Simulator SHALL return a failure value with the matching SimError and SHALL leave the trace unchanged.
 4. IF an `Advance` command carries a negative delta, THEN THE Simulator SHALL return a failure value with SimError code `negative_advance` and SHALL leave the trace unchanged.
 5. WHEN a command is invalid, THE Simulator SHALL validate it before emitting any Trace_Step, so a rejected command leaves no half-applied state (Property 17).
-6. IF a queued timer refers to a timer that does not exist, THEN THE Simulator SHALL return a failure value with SimError code `internal_invariant` and halt, without throwing or catching.
+6. IF a queued timer refers to a timer that does not exist, or the run table refuses to start a Run because the automation already has a live Run, THEN THE Simulator SHALL return a failure value with SimError code `internal_invariant` and halt, without throwing or catching.
 
 ### Requirement 14: Expose the environment port for M3
 
@@ -310,7 +311,7 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 | PB | Criteria |
 |---|---|
 | PB-3 | 12.1, 12.2 |
-| PB-4 | 2.2 |
+| PB-4 | 2.2, 1.10 |
 | PB-5 | 9.6 |
 | PB-6 | 9.4 |
 | PB-7 | 6.1, 6.2, 6.3 |

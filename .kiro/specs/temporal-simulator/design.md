@@ -290,6 +290,7 @@ export function simulate(
 
 **Responsibilities**:
 - Validate inputs and return `SimError` values (never throw, never catch).
+- `createSimulator` validates the IR before building any state: first the duplicate-id check (`duplicate_automation_id`), then every duration. A `delay` duration or trigger `for:` duration that is negative or not finite (`NaN`, `Infinity`, `-Infinity`) returns `{ ok: false, error: { code: "invalid_duration", automationId, path, value } }`. Durations are checked in IR order: automation index ascending; within an automation, triggers by index (path `triggers.<i>.for`), then actions by index (path `actions.<j>.delay`). Only the first offending duration is reported. Zero is valid (R-18). This protects PB-4: a negative or NaN duration would schedule a timer before `now` or at no comparable time, so the clock could move backwards or the queue could never drain that entry.
 - Initialise the `numeric_state` armed table from the initial state store (R-09).
 - Run the event loop to quiescence per command.
 - Keep the trace append-only and ordered.
@@ -330,6 +331,8 @@ export interface RunawayOutcome {
 
 export type SimError =
   | { code: "duplicate_automation_id"; automationId: string }
+  /** createSimulator only. path is "triggers.<i>.for" or "actions.<j>.delay". */
+  | { code: "invalid_duration"; automationId: string; path: string; value: number }
   | { code: "unknown_area"; area: string }
   | { code: "unknown_automation"; automationId: string }
   | { code: "not_an_opaque_trigger"; automationId: string; triggerIndex: number }
@@ -364,7 +367,7 @@ export interface SimSnapshot {
 
 The explorer (M4) turns a `RunawayOutcome` into the `RunawayLoop` ghost (ghost class `runaway`).
 
-`internal_invariant` is returned as a value if a queue entry refers to a timer that does not exist. It indicates an engine bug, and it halts the simulator. No exception is thrown or caught.
+`internal_invariant` is returned as a value if a queue entry refers to a timer that does not exist, or if `runs.start` in `handleFire` returns `undefined` (a second live run for one automation). Both indicate an engine bug, and both halt the simulator. No exception is thrown or caught.
 
 ### Component: EnvironmentPort (M3 hook)
 
@@ -567,6 +570,28 @@ interface Run {
 
 Run table: `Map<automationIndex, Run>` holding only live runs. Because `queued` and `parallel` are simulated as `single` (R-19), it holds at most one entry per automation (PB-5).
 
+```ts
+// sim/modes.ts
+export interface RunTable {
+  live(automationIndex: number): Run | undefined;
+  /** Returns undefined and changes nothing if the automation already has a live run. */
+  start(automationIndex: number, link: CausalLink, automationStep: number): Run | undefined;
+  remove(automationIndex: number): Run | undefined;
+  byId(runId: number): Run | undefined;
+  /**
+   * Live runs in ascending automation index order, at most one per automation.
+   * Loops i = 0 .. automationCount - 1 and yields byAutomation.get(i) when present.
+   * The map's insertion order is not used: after a restart (remove, then start) of a
+   * lower-index automation its run would come last. No .sort( (ordering lives only
+   * in ordering.ts). Precondition: every index passed to start is < automationCount.
+   */
+  list(automationCount: number): Run[];
+}
+export function createRunTable(): RunTable;
+```
+
+`snapshot().activeRuns` is built from `runs.list(ir.automations.length)`, mapping each run to `{ automationId, runId, actionIndex, waitingOnTimer: delayTimerId }`.
+
 ### Numeric armed table (R-08, R-09)
 
 ```ts
@@ -706,7 +731,7 @@ function advanceTo(target: TimeMs): { kind: "advanced"; horizonReached: boolean 
 ```ts
 function apply(cmd: EnvCommand): ApplyResult {
   if (halted) return { ok: false, error: { code: "halted", reason: halted } };
-  const err = validate(cmd);                       // area exists, opaque trigger valid, deltaMs >= 0
+  const err = validate(cmd);                       // area exists for Motion and SetAmbient (unknown_area), opaque trigger valid, deltaMs >= 0
   if (err) return { ok: false, error: err };
   const first = trace.length;
   eventsThisApply = 0;                             // per-command counters; instantCount is NOT reset here
@@ -723,7 +748,7 @@ function apply(cmd: EnvCommand): ApplyResult {
 ```
 
 **Preconditions:** none beyond a valid `EnvCommand` (invalid ones are returned as errors).
-**Postconditions:** On `ok: true` and `quiescent`, no live event exists at or before `now`. On error, the trace is unchanged. Commands are validated before any trace step is emitted, so a rejected command leaves no half-applied state. `finish` builds `QuiescentOutcome` from `eventsThisApply` and `maxThisApply`.
+**Postconditions:** On `ok: true` and `quiescent`, no live event exists at or before `now`. On error, the trace is unchanged. Commands are validated before any trace step is emitted, so a rejected command leaves no half-applied state. `validate` checks the area of `SetAmbient` itself, with the same rule and error shape as `resolveCommand` uses for `Motion` (`{ code: "unknown_area", area }`, looked up by `Area.id`, no layout counts as unknown), because `resolveCommand` yields no writes for `SetAmbient` and does not look at its area. `finish` builds `QuiescentOutcome` from `eventsThisApply` and `maxThisApply`.
 
 ### Dispatch
 
@@ -788,7 +813,8 @@ function onStateChanged(ev: StateChangedEvent): SimError | undefined {
 
   // (4) runs start in A-ORD-3 order; two triggers of one automation give two calls (R-35)
   for (const m of ordering.orderMatches(matches)) {
-    handleFire(m.automationIndex, m.triggerIndex, m.description, ev, ev.originStep);
+    const err = handleFire(m.automationIndex, m.triggerIndex, m.description, ev, ev.originStep);
+    if (err) return err;                                           // internal_invariant: halts in drainInstant
   }
   return undefined;
 }
@@ -934,8 +960,8 @@ function onTimerFired(id: string): SimError | undefined {
   if (rec === undefined) return { code: "internal_invariant", detail: `timer ${id} not registered` };
   const step = emit({ channel: "timer", event: { kind: "TimerFired", id } });
   if (rec.kind === "wait") {
-    handleFire(rec.automationIndex, rec.triggerIndex,
-               describeWaitExpiry(rec), { kind: "TimerFired", id }, step);   // conditions at expiry (R-13)
+    return handleFire(rec.automationIndex, rec.triggerIndex,
+                      describeWaitExpiry(rec), { kind: "TimerFired", id }, step);   // conditions at expiry (R-13)
   } else {
     const run = runs.byId(rec.runId);
     if (run && run.status === "waiting") advanceRun(run);
@@ -949,20 +975,20 @@ Because cancelled timers are removed from the queue, a `TimerFired` for an unkno
 ### Fire: conditions, then mode (R-12, R-14 to R-17)
 
 ```ts
-function handleFire(ai: number, ti: number, description: string, event: SimEvent, causedByStep: number) {
+function handleFire(ai: number, ti: number, description: string, event: SimEvent, causedByStep: number): SimError | undefined {
   const auto = ir.automations[ai];
   const conds = evaluateConditions(auto, ai);            // once; stops at first failure; records every result
   const baseLink = { automationId: auto.id, triggerIndex: ti, triggerDescription: description,
                      conditions: conds.results, causedByStep };
   if (!conds.passed) {
     emit({ channel: "automation", event, cause: { ...baseLink, runOutcome: "skipped_conditions_failed" } });
-    return;                                               // the existing run, if any, is untouched (R-14)
+    return undefined;                                     // the existing run, if any, is untouched (R-14)
   }
   const existing = runs.live(ai);
   const mode = effectiveMode(auto);                       // queued/parallel -> single (R-19)
   if (existing && mode === "single") {
     emit({ channel: "automation", event, cause: { ...baseLink, runOutcome: "ignored_already_running" } });
-    return;
+    return undefined;
   }
   let outcome: "started" | "restarted" = "started";
   if (existing && mode === "restart") {
@@ -974,10 +1000,16 @@ function handleFire(ai: number, ti: number, description: string, event: SimEvent
   const link = { ...baseLink, runOutcome: outcome };
   const autoStep = emit({ channel: "automation", event, cause: link });
   const run = runs.start(ai, link, autoStep);
+  if (run === undefined) {                                // a second live run: engine defect (PB-5)
+    return { code: "internal_invariant", detail: `automation ${auto.id} already has a live run` };
+  }                                                       // halts in drainInstant, like an unknown timer id
   startedThisInstant.noteFirstStart(auto.id);
   advanceRun(run);
+  return undefined;
 }
 ```
+
+`runs.start` returns `undefined` only if the automation still has a live run. Every path above removes the old run before starting a new one, so this cannot happen from valid inputs; it is handled exactly like the unknown-timer-id path in `onTimerFired`: the error is returned, `drainInstant` sets `halted = "internal_invariant"`, and the already emitted automation step stays in the append-only trace. The `FireOpaque` path in `onEnvCommand` returns the result of `handleFire` in the same way.
 
 **Preconditions:** The automation exists. The simulator is not halted.
 **Postconditions:**
@@ -1232,7 +1264,7 @@ The testing-and-security rule allows only `parseAutomations` to catch unexpected
 
 ### Scenario: invalid command
 
-**Condition**: unknown `area` for `Motion`, `FireOpaque` naming a missing automation or a non-opaque trigger, `Advance` with a negative delta.
+**Condition**: unknown `area` for `Motion` or `SetAmbient`, `FireOpaque` naming a missing automation or a non-opaque trigger, `Advance` with a negative delta.
 **Response**: `apply` returns `{ ok: false, error }`. Validation happens before any step is emitted, so nothing is half-applied.
 **Recovery**: the simulator remains usable. The caller may apply another command.
 
@@ -1241,6 +1273,12 @@ The testing-and-security rule allows only `parseAutomations` to catch unexpected
 **Condition**: two automations in the IR share an `id`.
 **Response**: `createSimulator` returns `{ ok: false, error: { code: "duplicate_automation_id" } }`.
 **Recovery**: the caller shows the error. The parser should already warn about duplicate ids, so this is a safety net.
+
+### Scenario: invalid IR duration
+
+**Condition**: a `delay` duration or trigger `for:` duration in the IR is negative or not finite (`NaN`, `Infinity`, `-Infinity`). Zero is valid (R-18).
+**Response**: `createSimulator` returns `{ ok: false, error: { code: "invalid_duration", automationId, path, value } }` for the first such duration in IR order, before building any state. It never throws.
+**Recovery**: the caller shows the error. This keeps PB-4 intact: no timer can be scheduled before `now` or at a non-comparable time.
 
 ### Scenario: runaway cascade
 
@@ -1256,7 +1294,7 @@ The testing-and-security rule allows only `parseAutomations` to catch unexpected
 
 ### Scenario: internal invariant failure
 
-**Condition**: a `TimerFired` for an unregistered timer.
+**Condition**: a `TimerFired` for an unregistered timer, or `runs.start` in `handleFire` returning `undefined` because the automation still has a live run.
 **Response**: `apply` returns `{ ok: false, error: { code: "internal_invariant" } }` and the simulator halts.
 **Recovery**: this means an engine defect. A regression test is required (every bug gets one).
 
@@ -1301,6 +1339,7 @@ Files under `packages/engine/test/sim/`.
 - `fixtures.test.ts`: S2 (`single`, `restart`) and S3 as simulated fixtures (SP-8 to SP-10). These are Hauntproof results only. The "real HA" columns stay empty until M9.
 - `cascade.test.ts`: planted zero-delay loop yields `runaway` at the 1,001st event, then `halted`. "R-30: commands at the same instant share one count": with a small `cascadeBound` (set through `bounds`), several commands applied at one instant without a time advance each stay below the bound alone but exceed it together, and the last one returns `runaway`. The test first asserts each command's own event count, so the setup is checked rather than assumed. Variants: `Advance(0)` and `Advance("to_next_timer")` with no live timer between the commands still give `runaway`; an `Advance` to a later instant between them does not.
 - `horizon.test.ts`: SP-18.
+- `simulator.validate.test.ts`: `invalid_duration` for negative and non-finite `delay` and `for:` durations (first offending one in IR order, zero accepted), and `RunTable.list()` order after a restart of a lower-index automation.
 - `trace.test.ts`: SP-16 shape and causal links on S2.
 
 Each register item has at least one test whose name contains its ID, so a missing test is easy to spot.

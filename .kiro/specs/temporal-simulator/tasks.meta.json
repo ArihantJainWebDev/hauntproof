@@ -374,6 +374,176 @@
         "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
         "timestamp": 1796037035773
       }
+    ],
+    "7.1 Implement `createSimulator`": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796037967545
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796038249365
+      }
+    ],
+    "7.2 Implement trace emission and `commitWrite`": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796038253042
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796038424159
+      }
+    ],
+    "7.3 Implement `moveClock`, `drainInstant` and `advanceTo`": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796038428252
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796038650019
+      }
+    ],
+    "7.4 Implement `apply`, validation, `finish`, `dispatch`, `onEnvCommand` and the environment context": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796038654026
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796038931523
+      }
+    ],
+    "7.5 Implement `onStateChanged` with the R-36 step order": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796038935293
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039116450
+      }
+    ],
+    "7.6 Implement `onTimerFired`, `handleFire`, `advanceRun` and runaway involvement": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039120162
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039417137
+      }
+    ],
+    "7.7 Implement the read-only accessors": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039421066
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039598190
+      }
+    ],
+    "7.8 Write unit tests for IR duration validation and the run table list in `test/sim/simulator.validate.test.ts`": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039602453
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039966497
+      }
+    ],
+    "8.1 Create simulator test helpers in `packages/engine/test/sim/helpers/`": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039603795
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039968009
+      }
+    ],
+    "8.3 Wire the public exports": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039603889
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039968191
+      }
+    ],
+    "7. Implement the simulator loop in `sim/simulator.ts`": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039966563
+      }
+    ],
+    "8.2 Write unit tests for the environment port in `test/sim/environmentPort.test.ts`": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039976556
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796040210378
+      }
+    ],
+    "8.4 Write unit tests for `apply` outcomes and `simulate` in `test/sim/apply.test.ts`": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796039977901
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796040210680
+      }
+    ],
+    "8. Environment port, test helpers and public exports": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796040210729
+      }
+    ],
+    "9. Checkpoint: simulator loop wired": [
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796040214543
+      },
+      {
+        "executionId": "ae987654-84ab-4640-ae1a-36aeca31323a",
+        "chatSessionId": "sess_9850f6a3-a361-4bf9-93d6-474546083cad",
+        "timestamp": 1796040289780
+      }
     ]
   }
 }

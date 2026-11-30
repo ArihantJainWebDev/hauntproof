@@ -18,7 +18,8 @@
  *   most one run per automation (PB-5). `start` refuses to start a second run for an
  *   automation that has a live one and returns `undefined`; the caller treats that
  *   as an engine defect. Run ids come from one counter per table (one table per
- *   simulator), starting at 1, so ids in traces are reproducible.
+ *   simulator), starting at 1, so ids in traces are reproducible. `list` returns live
+ *   runs by ascending automation index, for `snapshot().activeRuns`.
  *
  * Pure: no DOM, no network, no clock, no randomness, no try/catch, no sorting.
  */
@@ -67,6 +68,14 @@ export interface RunTable {
   remove(automationIndex: number): Run | undefined;
   /** The live run with id `runId`, if any. A removed run is not found. */
   byId(runId: number): Run | undefined;
+  /**
+   * Live runs in ascending automation index order, at most one per automation.
+   * Loops `i = 0 .. automationCount - 1` and yields the live run of `i` when present.
+   * The map's insertion order is not used: after a restart (remove, then start) of a
+   * lower-index automation its run would come last. No sorting (ordering lives only
+   * in sim/ordering.ts). Precondition: every index passed to `start` is `< automationCount`.
+   */
+  list(automationCount: number): Run[];
 }
 
 export function createRunTable(): RunTable {
@@ -104,6 +113,15 @@ export function createRunTable(): RunTable {
 
     byId(runId) {
       return byRunId.get(runId);
+    },
+
+    list(automationCount) {
+      const out: Run[] = [];
+      for (let i = 0; i < automationCount; i += 1) {
+        const run = byAutomation.get(i);
+        if (run !== undefined) out.push(run);
+      }
+      return out;
     },
   };
 }

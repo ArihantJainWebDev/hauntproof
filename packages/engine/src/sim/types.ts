@@ -99,6 +99,11 @@ export interface RunawayOutcome {
 /** Expected failures, returned as values. The simulator never throws or catches. */
 export type SimError =
   | { code: "duplicate_automation_id"; automationId: string }
+  /**
+   * createSimulator only: a trigger `for:` or `delay` duration that is negative or not
+   * finite. `path` is "triggers.<i>.for" or "actions.<j>.delay". Zero is valid (R-18).
+   */
+  | { code: "invalid_duration"; automationId: string; path: string; value: number }
   | { code: "unknown_area"; area: string }
   | { code: "unknown_automation"; automationId: string }
   | { code: "not_an_opaque_trigger"; automationId: string; triggerIndex: number }
