@@ -5,7 +5,8 @@
     "license": "MIT",
     "scripts": {
         "test": "pnpm -r --if-present test",
-        "typecheck": "tsc --noEmit --strict"
+        "typecheck": "tsc --noEmit --strict",
+        "verify": "pnpm typecheck && pnpm test"
     },
     "devDependencies": {
         "typescript": "7.0.2"
