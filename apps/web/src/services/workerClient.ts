@@ -14,6 +14,8 @@ export interface WorkerClientOptions {
   /** Starts the engine worker, or null while the build has no engine worker. */
   createWorker: (() => WorkerPort) | null;
   engineVersion: string;
+  /** Shown when `createWorker` is null. Defaults to INVESTIGATION_UNAVAILABLE. */
+  unavailableReason?: string;
 }
 
 export const WORKER_CRASHED = "The engine worker stopped unexpectedly.";
@@ -28,7 +30,7 @@ export function createWorkerInvestigationService(options: WorkerClientOptions): 
   if (!options.createWorker) {
     return {
       available: false,
-      unavailableReason: INVESTIGATION_UNAVAILABLE,
+      unavailableReason: options.unavailableReason ?? INVESTIGATION_UNAVAILABLE,
       isMock: false,
       engineVersion: options.engineVersion,
       start: () => ({ cancel() {} }),

@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { recordRequests, unexpectedAfterLoad } from "./helpers";
+import { expectNoSeriousAxeViolations, recordRequests, unexpectedAfterLoad } from "./helpers";
 
 test.describe("production build", () => {
-  test("séance disabled with the stub reason, no mock data, CSP clean", async ({ page, baseURL }) => {
+  test("no mock data, real EARS diagnostics, CSP clean", async ({ page, baseURL }) => {
     const errors: string[] = [];
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text());
@@ -12,8 +12,7 @@ test.describe("production build", () => {
     await requests.markLoaded();
 
     await expect(page.getByLabel("automations.yaml")).toHaveValue(/dark-motion-light/);
-    await expect(page.getByRole("button", { name: "Hold a séance" })).toBeDisabled();
-    await expect(page.getByText("The investigation engine is not connected in this build yet.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Hold a séance" })).toBeEnabled();
     // House-spec checking is the real EARS engine in production: no unavailable notice, real diagnostics.
     await expect(page.getByText("House-spec checking is not available in this build yet.")).toHaveCount(0);
     await expect(page.getByLabel("house.ears")).toHaveValue(/WHILE/);
@@ -35,5 +34,47 @@ test.describe("production build", () => {
     console.log(`after-load requests: ${requests.afterLoad.map((r) => new URL(r.url()).pathname).join(", ") || "none"}`);
     expect(unexpectedAfterLoad(requests.afterLoad, origin)).toEqual([]);
     expect(errors).toEqual([]);
+  });
+
+  test("real séance on the Hollow House: both P0 ghosts, replay from the worker's trace, nothing sent anywhere", async ({ page, baseURL }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    const requests = recordRequests(page);
+    await page.goto("/#/investigate?sample=hollow-house");
+    await requests.markLoaded();
+    await page.getByRole("button", { name: "Hold a séance" }).click();
+    const cards = page.getByTestId("finding-card");
+    await expect(cards.first()).toBeVisible({ timeout: 15_000 });
+    const classes = await page.getByTestId("ghost-class").allTextContents();
+    console.log(`hollow-house ghosts: ${classes.join(", ")}`);
+    expect(classes).toContain("Poltergeist");
+    expect(classes).toContain("Phantom");
+    await expect(page.getByText(/^Search complete within 300 sequences of ≤20 events\.$/)).toBeVisible();
+    await expect(page.getByText("Mock data")).toHaveCount(0);
+    // Fixes wait for M7: the button says so instead of pretending.
+    await expect(page.getByText("Available once fixes are connected.").first()).toBeVisible();
+    await expectNoSeriousAxeViolations(page, "production findings");
+    // The twin pane and the replay drawer show the worker's counterexample.
+    await expect(page.getByRole("group", { name: "Haunted twin at the first violation of Ghost 01" })).toBeVisible();
+    await page.getByRole("button", { name: "Replay Ghost 01" }).click();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByTestId("causal-row").first()).toBeVisible();
+    await page.getByRole("button", { name: "Last step" }).click();
+    await expect(drawer.getByText(/^First violation:/)).toBeVisible();
+    await expectNoSeriousAxeViolations(page, "production replay drawer");
+    const origin = new URL(baseURL!).origin;
+    console.log(`after-load requests (séance): ${requests.afterLoad.map((r) => new URL(r.url()).pathname).join(", ") || "none"}`);
+    expect(unexpectedAfterLoad(requests.afterLoad, origin)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("real séance on the Quiet House: no ghosts, stated as a bound", async ({ page }) => {
+    await page.goto("/#/investigate?sample=quiet-house");
+    await page.getByRole("button", { name: "Hold a séance" }).click();
+    await expect(page.getByText(/^No ghosts found in 300 sequences of ≤20 events\. That's a bound, not a blessing\./)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId("finding-card")).toHaveCount(0);
   });
 });

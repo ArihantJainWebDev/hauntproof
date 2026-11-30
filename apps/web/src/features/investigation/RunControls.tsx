@@ -45,7 +45,6 @@ export function RunControls({ state, budget, disabledReason, idleHint, diagnosti
 
   return (
     <div className="p-4">
-      <p className="mb-2 font-mono text-[12px] tabular-nums text-text-2">Budget {budget.numRuns} · seed {budget.seed}</p>
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-control border border-border bg-border">
         {running
           ? <>

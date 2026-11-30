@@ -83,7 +83,7 @@ Process constraints (recorded for the tasks phase, not product behaviour):
 6. THE Landing_Screen SHALL show a trust strip with the text "Runs entirely in your browser. Nothing is uploaded."
 7. THE Landing_Screen SHALL omit the Home Assistant agreement statement ("Agrees with real Home Assistant on N/N tested scenarios") in this milestone, because the agreement harness has not run.
 8. THE Landing_Screen SHALL show a footer with the supported subset, the main unsupported constructs, and a link to the GitHub repository.
-9. THE Landing_Screen SHALL reserve the hero replay area with a static, labelled placeholder until a real replay recording exists, and SHALL NOT show a fabricated replay.
+9. THE Landing_Screen SHALL show, below the hero heading, an interactive explanation of the Hollow House lux loop built from the sample's automations, labelled "An explanation built from the sample's automations, not a live result.", and SHALL NOT present it as a replay recording or a live result. (Revised on 30 Nov 2026 by the UI owner. The earlier wording asked for a static placeholder.)
 
 ### Requirement 2: Workspace layout and responsive behaviour
 
@@ -196,7 +196,7 @@ Process constraints (recorded for the tasks phase, not product behaviour):
 1. WHEN the Investigation_Service completes with an `InvestigationResult`, THE Findings_List SHALL show one Finding_Card per `Finding`, in the order of `InvestigationResult.findings`.
 2. THE Finding_Card SHALL show the Case_Number, the Ghost_Glyph and the ghost-class name as text ("Poltergeist", "Phantom", "Runaway" or "Unmet response"), the `title`, the `violation.sentence`, and each ID in `involvedAutomationIds`.
 3. THE Finding_Card SHALL render the title in Instrument Serif and entity IDs and automation IDs in JetBrains Mono as text nodes.
-4. THE Finding_Card SHALL show Replay and Fix buttons that are disabled in this milestone, each with the visible or accessible reason "Available once replay is connected." for Replay and "Available once fixes are connected." for Fix.
+4. THE Finding_Card SHALL show Replay and Fix buttons. Replay SHALL open the replay drawer from `haunted-twin-ui`. Fix SHALL be enabled when the fix service is available, and otherwise disabled with the visible reason "Available once fixes are connected." (Revised on 30 Nov 2026: M8b connected Replay, so the M8a disabled state no longer applies.)
 5. WHEN new Finding_Cards are added to the Findings_List, THE Web_App SHALL announce each new finding's class and title through an `aria-live="polite"` region.
 6. WHEN the Investigation_Service completes with zero findings, THE Findings_List SHALL show "No ghosts found in <sequences> sequences of ≤<maxCommands> events. That's a bound, not a blessing. See assumptions.", using `InvestigationResult.bound`, where "See assumptions" opens the Assumptions_Panel.
 7. FOR ALL lists of Findings, THE Findings_List SHALL render exactly one Finding_Card per Finding with Case_Numbers `Ghost 01` to `Ghost NN` in order (property test).

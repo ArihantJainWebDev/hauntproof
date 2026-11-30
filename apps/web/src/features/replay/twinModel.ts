@@ -1,4 +1,4 @@
-import type { Assumptions, Finding, TraceStep } from "@hauntproof/engine";
+import type { Area, Assumptions, Finding, Layout, TraceStep } from "@hauntproof/engine";
 
 /**
  * Pure facts the twin draws for the selected step. Each one comes from the
@@ -65,4 +65,40 @@ export function auraOpacity(lux: number | null, assumptions: Assumptions | null)
   return Math.round(Math.min(0.4, 0.04 + ratio * 0.36) * 1000) / 1000;
 }
 
+/** Lux meter fill from 0 to 1, against the daylight ambient level. Null when lux is not reported. */
+export function luxMeter(lux: number | null, assumptions: Assumptions | null): number | null {
+  if (lux === null || !Number.isFinite(lux)) return null;
+  const daylight = assumptions?.ambientLux.day ?? 600;
+  if (daylight <= 0) return lux > 0 ? 1 : 0;
+  return Math.round(Math.min(1, Math.max(0, lux) / daylight) * 1000) / 1000;
+}
+
 export const formatSeconds = (ms: number) => `${(ms / 1000).toFixed(3)} s`;
+
+/** Entity the violated rule is about: the counted, forbidden or required entity, else the violating step's. */
+export function violatedEntity(finding: Finding): string | null {
+  const monitor = finding.violation.monitor;
+  if (monitor !== "oscillation" && monitor !== "runaway_loop") {
+    if (monitor.kind === "Stability") return monitor.entityId;
+    if (monitor.kind === "Invariant") return monitor.forbidden.entityId;
+    return monitor.required.entityId;
+  }
+  return stepEntity(finding.counterexample.trace[finding.violation.stepIndex]);
+}
+
+const areaHolds = (area: Area, entityId: string) =>
+  area.lights.some((light) => light.entityId === entityId)
+  || area.luxSensors.includes(entityId)
+  || area.motionSensors.includes(entityId)
+  || area.doors.includes(entityId);
+
+/**
+ * Room the ghost lives in: the layout area holding the violated entity, else the
+ * first room whose modelled lux the trace records. Null when neither is known.
+ */
+export function hauntedAreaOf(finding: Finding | null, layout: Layout | null): string | null {
+  if (!finding) return null;
+  const entity = violatedEntity(finding);
+  const area = entity && layout ? layout.areas.find((candidate) => areaHolds(candidate, entity)) : undefined;
+  return area?.id ?? finding.counterexample.trace.find((step) => step.lux)?.lux?.area ?? null;
+}

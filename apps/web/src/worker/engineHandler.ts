@@ -2,34 +2,12 @@
  * Message handling inside the engine Web Worker (haunted-twin-ui 1.2). Pure at
  * the boundary: it receives protocol requests, calls the injected engine, and
  * posts protocol events. No DOM, network or React. `engine.worker.ts` binds it
- * to `self` once the explorer (M4) exports `explore`.
- *
- * The engine API mirrors `.kiro/specs/explorer/design.md` ("explore(input)").
+ * to `self`; tests inject a fake or the real engine.
  */
-import type { Budget, Diagnostic, EnvCommand, HouseSpec, InvestigationResult, IR, KnownEntities, Layout, Monitor } from "@hauntproof/engine";
+import type { Diagnostic, ExploreError, ExploreInput, ExploreResult, HouseSpec, IR, KnownEntities, Layout } from "@hauntproof/engine";
 import { PROTOCOL_VERSION, type WorkerEvent, type WorkerRequest } from "./protocol";
 
-export interface ExploreProgress {
-  sequences: number;
-  findings: number;
-  numRuns: number;
-}
-
-export type ExploreError =
-  | { code: "invalid_budget"; field: keyof Budget; value: unknown }
-  | { code: "simulator_rejected"; error: unknown }
-  | { code: "environment_rejected"; error: unknown }
-  | { code: "run_failed"; detail: string; seed: number; commands: EnvCommand[] };
-
-export type ExploreResult = { ok: true; result: InvestigationResult } | { ok: false; error: ExploreError };
-
-export interface ExploreInput {
-  ir: IR;
-  monitors: Monitor[];
-  layout: Layout;
-  options?: { budget?: Partial<Budget>; clock?: () => number; onProgress?: (p: ExploreProgress) => void };
-}
-
+/** The engine functions the worker calls, typed from `@hauntproof/engine`'s public entry. */
 export interface EngineApi {
   explore(input: ExploreInput): ExploreResult;
   parseHouseSpec(text: string, known: KnownEntities): HouseSpec;

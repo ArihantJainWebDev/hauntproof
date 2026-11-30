@@ -18,14 +18,10 @@ interface EntityGlyphProps {
   active: boolean;
   /** The selected step is a report from this sensor. */
   reported: boolean;
+  /** Changes the key of the report pulse, so it plays once per reporting step. */
+  step: number;
   /** Present when the trace changes this entity; selects its next change. */
   onSelect?: () => void;
-}
-
-/** Short visible label; the full entity ID is in the accessible name and title. */
-function shortId(entityId: string): string {
-  const name = entityId.includes(".") ? entityId.slice(entityId.indexOf(".") + 1) : entityId;
-  return name.length > 12 ? `${name.slice(0, 11)}…` : name;
 }
 
 export function glyphName(glyph: GlyphBox, value: string | null, active: boolean, reported: boolean): string {
@@ -35,9 +31,17 @@ export function glyphName(glyph: GlyphBox, value: string | null, active: boolean
   return parts.join(", ");
 }
 
-export function EntityGlyph({ glyph, value, active, reported, onSelect }: EntityGlyphProps) {
+function iconClass(kind: GlyphKind, on: boolean, active: boolean): string {
+  if (active) return "text-accent";
+  if (on || kind === "lux_sensor") return "text-env-lux";
+  if (kind === "motion") return "text-text";
+  return "text-text-2";
+}
+
+export function EntityGlyph({ glyph, value, active, reported, step, onSelect }: EntityGlyphProps) {
   const { cx, cy, kind } = glyph;
   const on = kind === "light" && value === "on";
+  const engaged = on || ((kind === "motion" || kind === "door") && (value === "on" || value === "open"));
   const Icon = kind === "light" ? Lightbulb : kind === "lux_sensor" ? Gauge : kind === "motion" ? Footprints : value === "on" || value === "open" ? DoorOpen : DoorClosed;
   const name = glyphName(glyph, value, active, reported);
   const interactive = onSelect !== undefined;
@@ -46,6 +50,7 @@ export function EntityGlyph({ glyph, value, active, reported, onSelect }: Entity
     event.preventDefault();
     onSelect?.();
   };
+  const ring = active ? "stroke-accent" : on ? "stroke-env-lux" : engaged ? "stroke-text-2" : "stroke-border";
   return (
     <g data-entity={glyph.entityId}>
       <g
@@ -58,21 +63,28 @@ export function EntityGlyph({ glyph, value, active, reported, onSelect }: Entity
         tabIndex={interactive ? 0 : undefined}
       >
         <title>{name}</title>
-        {reported && <circle className="fill-none stroke-env-lux" cx={cx} cy={cy} r={GLYPH_RADIUS + 6} strokeDasharray="3 3" strokeWidth={1.5} />}
+        {reported && (
+          <>
+            <circle className="fill-none stroke-env-lux" cx={cx} cy={cy} r={GLYPH_RADIUS + 6} strokeDasharray="3 3" strokeWidth={1.5} />
+            {/* One pulse per report, keyed by step; reduced motion leaves only the dashed ring. */}
+            <circle className="twin-pulse fill-none stroke-env-lux" cx={cx} cy={cy} key={step} r={GLYPH_RADIUS + 6} strokeWidth={1.5} />
+          </>
+        )}
+        {active && <circle className="fill-none stroke-accent" cx={cx} cy={cy} r={GLYPH_RADIUS + 4} strokeOpacity={0.35} strokeWidth={4} />}
         <circle
-          className={`${on ? "fill-env-lux" : "fill-surface"} ${active ? "stroke-accent" : "stroke-border"}`}
+          className={`twin-dot ${on ? "fill-env-lux" : "fill-bg"} ${ring}`}
           cx={cx}
           cy={cy}
-          fillOpacity={on ? 0.22 : 1}
+          fillOpacity={on ? 0.24 : 1}
           r={GLYPH_RADIUS}
-          strokeWidth={active ? 2 : 1}
+          strokeWidth={active ? 2 : 1.25}
         />
-        <Icon aria-hidden="true" className={on || kind === "lux_sensor" ? "text-env-lux" : kind === "motion" ? "text-accent" : "text-text-2"} height={20} strokeWidth={1.5} width={20} x={cx - 10} y={cy - 10} />
+        <Icon aria-hidden="true" className={iconClass(kind, on, active)} height={18} strokeWidth={1.5} width={18} x={cx - 9} y={cy - 9} />
       </g>
       {/* Shortened visible labels; the full facts are in the accessible name above. */}
       <g aria-hidden="true">
-        <text className="fill-text font-mono text-[11px]" textAnchor="middle" x={cx} y={cy + GLYPH_RADIUS + 15}>{shortId(glyph.entityId)}</text>
-        <text className={`${active ? "fill-accent" : "fill-text-2"} font-mono text-[11px]`} textAnchor="middle" x={cx} y={cy + GLYPH_RADIUS + 29}>{value ?? "–"}</text>
+        <text className="fill-text-2 font-mono text-[11px]" textAnchor="middle" x={cx} y={cy + GLYPH_RADIUS + 16}>{glyph.label}</text>
+        <text className={`${active ? "fill-accent" : on ? "fill-env-lux" : "fill-text"} font-mono text-[12px] font-medium`} textAnchor="middle" x={cx} y={cy + GLYPH_RADIUS + 31}>{value ?? "–"}</text>
       </g>
     </g>
   );

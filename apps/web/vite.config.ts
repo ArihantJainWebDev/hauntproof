@@ -16,6 +16,8 @@ const CONTENT_SECURITY_POLICY = [
   "font-src 'self'",
   "img-src 'self' data:",
   "connect-src 'self'",
+  // The engine runs in a same-origin module worker (src/worker/engine.worker.ts).
+  "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -64,5 +66,9 @@ export default defineConfig({
     // Emit every asset as a same-origin file. Inlined data: fonts would be
     // blocked by `font-src 'self'`.
     assetsInlineLimit: 0,
+  },
+  // The engine worker is an ES module (`new Worker(url, { type: "module" })`).
+  worker: {
+    format: "es",
   },
 });

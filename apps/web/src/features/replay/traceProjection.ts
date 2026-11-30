@@ -7,7 +7,10 @@ import type { Area, Layout, TimeMs, TraceChannel, TraceStep } from "@hauntproof/
  */
 export interface RoomProjection {
   area: Area;
+  /** Modelled lux when the trace records it, else the room's latest lux sensor report. */
   lux: number | null;
+  /** Where `lux` comes from: the environment model, a sensor report, or nothing yet. */
+  luxSource: "model" | "sensor" | null;
   lights: Array<{ entityId: string; state: string | null; active: boolean }>;
   sensors: Array<{ entityId: string; value: number | null; reported: boolean }>;
   doors: Array<{ entityId: string; state: string | null }>;
@@ -82,14 +85,19 @@ export function projectTrace(trace: readonly TraceStep[], layout: Layout | null,
   const selected = trace.length === 0 ? null : trace[selectedIndex];
   const reportedNow = selected?.event.kind === "SensorReport" ? selected.event.entityId : null;
   const activeNow = selected?.effect?.entityId ?? null;
-  const rooms: RoomProjection[] = (layout?.areas ?? []).map((area) => ({
+  const rooms: RoomProjection[] = (layout?.areas ?? []).map((area) => {
+    const modelled = lux[area.id];
+    const reported = area.luxSensors.map((entityId) => values.get(entityId)).find((value) => value !== undefined);
+    return {
     area,
-    lux: lux[area.id] ?? null,
+    lux: modelled ?? reported ?? null,
+    luxSource: modelled !== undefined ? "model" as const : reported !== undefined ? "sensor" as const : null,
     lights: area.lights.map(({ entityId }) => ({ entityId, state: states.get(entityId) ?? null, active: entityId === activeNow })),
     sensors: area.luxSensors.map((entityId) => ({ entityId, value: values.get(entityId) ?? null, reported: entityId === reportedNow })),
     doors: area.doors.map((entityId) => ({ entityId, state: states.get(entityId) ?? null })),
     motion: area.motionSensors.map((entityId) => ({ entityId, state: states.get(entityId) ?? null })),
-  }));
+    };
+  });
   return {
     selected,
     selectedIndex,

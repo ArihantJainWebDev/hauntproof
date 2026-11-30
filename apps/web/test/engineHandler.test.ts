@@ -1,13 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
-import { collectKnownEntities, parseAutomations, parseHouseSpec } from "@hauntproof/engine";
-import type { InvestigationResult } from "@hauntproof/engine";
+import { collectKnownEntities, explore, parseAutomations, parseHouseSpec } from "@hauntproof/engine";
+import type { ExploreInput, ExploreResult, ExploreStats, InvestigationResult } from "@hauntproof/engine";
+import { parseLayout, sampleById } from "../src/samples";
 import { mockAssumptions, mockLayout, mockLuxLoopFinding } from "../src/services/mock/fixtures";
-import { createEngineHandler, FIXES_NOT_CONNECTED, SPEC_HAS_ERRORS, type EngineApi, type ExploreInput, type ExploreResult } from "../src/worker/engineHandler";
+import { createEngineHandler, FIXES_NOT_CONNECTED, SPEC_HAS_ERRORS, type EngineApi } from "../src/worker/engineHandler";
 import { parseWorkerEvent, type WorkerEvent, type WorkerRequest } from "../src/worker/protocol";
 
 const IR = parseAutomations("- id: a\n  triggers:\n    - platform: state\n      entity_id: binary_sensor.living_room_motion\n      to: \"on\"\n  actions:\n    - service: light.turn_on\n      target:\n        entity_id: light.living_room\n");
 const BUDGET = { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 };
 const SPEC = "THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 10 TIMES IN 1 minute";
+
+const STATS: ExploreStats = { segments: 0, runLimits: 0, shrinkCandidates: 0, minimalityReruns: 0, duplicateViolations: 0, runsSkippedAfterDeadline: 0 };
 
 const result = (overrides: Partial<InvestigationResult> = {}): InvestigationResult => ({
   findings: [mockLuxLoopFinding(42)],
@@ -45,7 +48,7 @@ describe("engine worker handler", () => {
     const done = result();
     const { events, calls, handle, start } = setup(({ options }) => {
       options?.onProgress?.({ sequences: 10, findings: 0, numRuns: 300 });
-      return { ok: true, result: done };
+      return { ok: true, result: done, stats: STATS };
     });
     handle(start());
     expect(calls).toHaveLength(1);
@@ -74,11 +77,11 @@ describe("engine worker handler", () => {
 
   it("time limit with no findings is a timeout; with findings it is a result that keeps timedOut", () => {
     const empty = result({ findings: [], bound: { sequences: 120, maxCommands: 20, seeds: [42], timedOut: true } });
-    const a = setup(() => ({ ok: true, result: empty }));
+    const a = setup(() => ({ ok: true, result: empty, stats: STATS }));
     a.handle(a.start());
     expect(a.events).toEqual([{ version: 1, kind: "timeout", runId: "run-1", bound: empty.bound, assumptions: empty.assumptions }]);
     const partial = result({ bound: { sequences: 120, maxCommands: 20, seeds: [42], timedOut: true } });
-    const b = setup(() => ({ ok: true, result: partial }));
+    const b = setup(() => ({ ok: true, result: partial, stats: STATS }));
     b.handle(b.start());
     expect(b.events.at(-1)).toMatchObject({ kind: "done", result: { bound: { timedOut: true } } });
   });
@@ -88,14 +91,14 @@ describe("engine worker handler", () => {
       options?.onProgress?.({ sequences: 1, findings: 0, numRuns: 300 });
       inner({ version: 1, kind: "cancel", runId: "run-1" });
       options?.onProgress?.({ sequences: 2, findings: 0, numRuns: 300 });
-      return { ok: true, result: result() };
+      return { ok: true, result: result(), stats: STATS };
     });
     handle(start());
     expect(events.map((e) => e.kind)).toEqual(["progress"]);
   });
 
   it("fix and reverify requests answer that fixes are not connected", () => {
-    const { events, handle } = setup(() => ({ ok: true, result: result() }));
+    const { events, handle } = setup(() => ({ ok: true, result: result(), stats: STATS }));
     const finding = mockLuxLoopFinding(42);
     handle({ version: 1, kind: "fix", requestId: "fix-1", finding, template: "hysteresis", ir: IR, spec: SPEC, budget: BUDGET });
     expect(events).toEqual([{ version: 1, kind: "failed", id: "fix-1", scope: "fix", message: FIXES_NOT_CONNECTED }]);
@@ -107,5 +110,44 @@ describe("engine worker handler", () => {
     handle({ ...start(), version: 2 } as unknown as WorkerRequest);
     expect(explore).not.toHaveBeenCalled();
     expect(events).toEqual([]);
+  });
+});
+
+describe("engine worker handler with the real explorer", () => {
+  // The same handler the worker binds, with the real engine and a monotonic clock.
+  const runSample = (id: string) => {
+    const sample = sampleById(id);
+    if (!sample) throw new Error(`sample ${id} missing`);
+    const layout = parseLayout(sample.layout);
+    if (!layout) throw new Error(`sample ${id} has no layout`);
+    const events: WorkerEvent[] = [];
+    const handle = createEngineHandler({ explore, parseHouseSpec, collectKnownEntities }, (event) => events.push(structuredClone(event)), () => performance.now());
+    handle({ version: 1, kind: "start", runId: "real-1", ir: parseAutomations(sample.yaml), spec: sample.spec, layout, budget: BUDGET });
+    for (const event of events) expect(parseWorkerEvent(event).ok).toBe(true);
+    return events;
+  };
+
+  it("Hollow House, seed 42: progress events, then both P0 ghosts with replayable seed and path", () => {
+    const events = runSample("hollow-house");
+    const last = events.at(-1);
+    expect(events.slice(0, -1).every((event) => event.kind === "progress")).toBe(true);
+    expect(events.filter((event) => event.kind === "progress").length).toBeGreaterThan(0);
+    expect(last?.kind).toBe("done");
+    if (last?.kind !== "done") return;
+    const classes = last.result.findings.map((finding) => finding.ghostClass).sort();
+    expect(classes).toContain("poltergeist");
+    expect(classes).toContain("phantom");
+    for (const finding of last.result.findings) {
+      expect(finding.counterexample.trace.length).toBeGreaterThan(0);
+      expect(typeof finding.counterexample.path).toBe("string");
+    }
+  });
+
+  it("Quiet House, seed 42: no ghosts within the full budget", () => {
+    const last = runSample("quiet-house").at(-1);
+    expect(last?.kind).toBe("done");
+    if (last?.kind !== "done") return;
+    expect(last.result.findings).toEqual([]);
+    expect(last.result.bound.sequences).toBe(BUDGET.numRuns);
   });
 });

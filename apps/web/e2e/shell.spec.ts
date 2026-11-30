@@ -113,6 +113,8 @@ test.describe("test-mode build (labelled mocks)", () => {
 
   for (const theme of ["seance", "daylight"] as const) {
     test(`axe: no critical or serious violations in ${theme}`, async ({ page }) => {
+      // About a dozen full-page axe scans; this took 35.7 s on upstream main, over the 30 s default.
+      test.setTimeout(90_000);
       await page.goto("/");
       await setTheme(page, theme);
       await expectNoSeriousAxeViolations(page, `${theme} landing`);

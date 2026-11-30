@@ -250,9 +250,37 @@
   .twin-glyph:focus-visible {
     outline: none;
   }
-  .twin-glyph:focus-visible > circle:not([stroke-dasharray]) {
+  .twin-glyph:focus-visible > .twin-dot {
     stroke: var(--accent);
     stroke-width: 3px;
+  }
+  .twin-glyph[role="button"]:hover > .twin-dot {
+    stroke: var(--accent);
+  }
+  /* Séance dims the rooms the trace never touches, so the haunting stands out.
+     Only glyph marks dim; room names and values keep full contrast. */
+  :root[data-theme="seance"] .twin-idle .twin-glyph {
+    opacity: 0.45;
+  }
+  :root[data-theme="seance"] .twin-idle > rect.fill-surface {
+    fill: var(--bg);
+  }
+  /* The sensor report pulse: plays once when the sensor reports (05 §2.5), never loops. */
+  .twin-pulse {
+    animation: twin-pulse 480ms ease-out 1 both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes twin-pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
   }
 }
 

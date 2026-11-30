@@ -1,6 +1,6 @@
 # Implementation Plan: ui-shell
 
-## Status (30 Nov 2026, branch `ui-m8a`)
+## Status (30 Nov 2026, branch `m8-polish`)
 
 A box is ticked only when every sub-item and its tests pass. The ordered list of what is left, and what is blocked on the engine, is in `docs/UI_HANDOFF.md`.
 
@@ -10,17 +10,18 @@ A box is ticked only when every sub-item and its tests pass. The ordered list of
 | 2.1 Tokens, fonts | Done. A Vite plugin copies each `@fontsource/*` OFL licence to `dist/licenses/`, checked by the build scan. |
 | 2.2 Theme toggle | Done, with the contrast test over `TEXT_PAIRS`. |
 | 3.1 Routing, layout | Done: ≥1280 px three panes, 900–1279 px Sources drawer, <900 px tabs. |
-| 4.1 Landing | Built, with `test/landing.test.tsx` on an injected samples list. Only the Hollow House enables its action now (it used to fall back to the first sample). Icons are 16 px (Req 13.5). Open: hero vs Req 1.9 needs a decision (see handoff). |
+| 4.1 Landing | Done, with `test/landing.test.tsx` on an injected samples list. Only the Hollow House enables its action. Icons are 16 px (Req 13.5). Req 1.9 now describes the shipped interactive lux-loop explanation and its "not a live result" label (UI owner's decision, 30 Nov). |
 | 6.1–6.3 Editor, diagnostics, coverage | Done, with properties 1 and 4 and focusable per-line gutter markers. |
 | 7.1 Spec editor service | Done. |
 | 8.1 File import | Done, with property 2 and the `onerror` test. |
 | 8.2 Sample loader | Done, with the overwrite confirmation. |
 | 9.1–9.2 Investigation service, run controls | Done, with property 6 and the cancel test. |
-| 9.3 Findings | Done except one deliberate deviation: in dev/test builds Replay is enabled and opens the M8b replay drawer, and Fix is enabled when the fix service is available. Production shows no findings, so the M8a disabled-button copy never appears there. |
+| 9.3 Findings | Done. Req 9.4 now matches the build: Replay opens the M8b replay drawer, and Fix is enabled when the fix service is available, otherwise disabled with "Available once fixes are connected." |
 | 11.1 Assumptions, empty states | Done, with the Forbidden_Word scan. |
 | 11.2 Persistence | Done, with property 5. |
 | 12.1–12.2 Scans, e2e | Done: `test/buildOutput.test.ts` and `pnpm -F @hauntproof/web e2e` (11 tests). |
 | 12.3 Journal | Done. |
+| 13 Final checkpoint | Done on `m8-polish` (30 Nov): root typecheck, web Vitest 218 passed, engine Vitest 1,379 passed and 1 skipped, production build, and Playwright 12 passed with the installed Chrome. |
 
 ## Overview
 
@@ -60,9 +61,9 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 2.1, 2.2, 2.3, 2.5, 2.6, 15.7, 15.8_
 
-- [ ] 4. Landing screen
-  - [ ] 4.1 Landing content and actions
-    - Add the Instrument Serif heading, the two actions, the trust strip (no HA agreement statement), the static labelled hero placeholder, and the footer with the supported subset, unsupported constructs and GitHub link
+- [x] 4. Landing screen
+  - [x] 4.1 Landing content and actions
+    - Add the Instrument Serif heading, the two actions, the trust strip (no HA agreement statement), the labelled lux-loop explanation (Req 1.9 as revised), and the footer with the supported subset, unsupported constructs and GitHub link
     - "Bring your own automations" opens the Workspace with empty editors and focus in the YAML_Editor; "Investigate the Hollow House" is enabled only when that Sample_Fixture exists, and otherwise disabled with the stated text
     - Unit tests for each criterion, including both Hollow House states with an injected samples list
     - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
@@ -112,7 +113,7 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
     - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
 
-- [ ] 9. Investigation service, run controls and findings
+- [x] 9. Investigation service, run controls and findings
   - [x] 9.1 Stub, mock and run state
     - Add `investigationStub.ts` (`available: false`) and `mock/investigationMock.ts` (scenarios findings, zero, timeout, failure, slow; typed with frozen types; mock comment and `HP_MOCK_MARKER`)
     - Implement the `useInvestigation` reducer (idle, running, done, timeout, failed) and `diagnosticsBlob`
@@ -124,8 +125,8 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Show the timeout bound with "Raise budget", and the failure heading with Retry and Copy diagnostics
     - Unit tests per state, and a cancel test that returns to idle within 500 ms using fake timers
     - _Requirements: 7.1, 7.2, 7.3, 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 13.4_
-  - [ ] 9.3 FindingsList, FindingCard and ghost glyphs
-    - Build `GhostGlyph` (four line glyphs, `aria-hidden` next to the label) and `FindingCard` (evidence tag: mono case number, `--ghost` hairline, glyph and class name, serif title, sentence, mono IDs, disabled Replay/Fix with reasons, Mock_Label)
+  - [x] 9.3 FindingsList, FindingCard and ghost glyphs
+    - Build `GhostGlyph` (four line glyphs, `aria-hidden` next to the label) and `FindingCard` (evidence tag: mono case number, `--ghost` hairline, glyph and class name, serif title, sentence, mono IDs, Replay and Fix as in Req 9.4 (revised), Mock_Label)
     - Add the `aria-live="polite"` announcer and the zero-findings copy built from `result.bound`, with "See assumptions"
     - Property test for Property 3; unit tests for aria-live and zero findings
     - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
@@ -164,7 +165,7 @@ Build the M8a web shell in `apps/web` with Vite, React, TypeScript and Tailwind 
     - Add a `docs/KIRO_JOURNAL.md` entry written only from real command outputs
     - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
 
-- [ ] 13. Final checkpoint - Ensure all tests pass and the Tailwind build is clean
+- [x] 13. Final checkpoint - Ensure all tests pass and the Tailwind build is clean
   - Run `pnpm test`, `pnpm typecheck`, both builds and `pnpm -F @hauntproof/web e2e`; fix failures; ask the user if questions arise
   - Commit and push to `upstream` (`git push -u upstream ui-m8a`)
 

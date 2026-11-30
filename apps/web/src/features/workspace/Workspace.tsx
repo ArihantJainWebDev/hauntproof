@@ -48,6 +48,11 @@ type Confirm =
   | { kind: "share"; workspace: SharedWorkspace; bytes: number }
   | { kind: "clear" };
 
+/** Shown instead of starting a séance on partly unreadable YAML (haunted-twin-ui 2.2). */
+export function yamlErrorReason(count: number): string {
+  return `automations.yaml has ${count} ${count === 1 ? "error" : "errors"}. Fix the marked ${count === 1 ? "line" : "lines"}, then hold the séance.`;
+}
+
 export const SHARE_INVALID = "This share link could not be opened. It is damaged or not a Hauntproof link. Your workspace was not changed.";
 export const SHARE_TOO_LARGE = "This share link is larger than the limit, so it was not opened. Your workspace was not changed.";
 
@@ -238,13 +243,16 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     if (!gate.ok) setImportAlert(rejectionMessage(file, gate.reason));
   };
 
+  const yamlErrors = yamlIr.diagnostics.filter((diagnostic) => diagnostic.severity === "error").length;
   const disabledReason = !investigationService.available
     ? investigationService.unavailableReason ?? "The investigation engine is not available."
     : !yaml.trim()
       ? "Paste or import automations to begin."
       : !hasAutomations
         ? "No automations parsed."
-        : null;
+        : yamlErrors > 0
+          ? yamlErrorReason(yamlErrors)
+          : null;
 
   const idleHint = result
     ? `Search complete within ${result.bound.sequences} sequences of ≤${result.bound.maxCommands} events.`
@@ -303,13 +311,14 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
       emptyAction={samples[0] && !selectedSample ? { label: `Load the ${samples[0].name}`, onClick: () => requestSample(samples[0].id) } : null}
       finding={firstFinding}
       layout={layout}
+      onReplay={(finding) => setDetail({ finding, tab: "replay" })}
       quiet={!yaml.trim()}
     />
   );
 
   const investigationPane = (
     <>
-      <PaneHeader meta={<span className="font-mono">seed {budget.seed}</span>} title="Investigation" />
+      <PaneHeader meta={<span className="font-mono tabular-nums">{`Budget ${budget.numRuns} · seed ${budget.seed}`}</span>} title="Investigation" />
       <RunControls
         budget={budget}
         diagnostics={diagnostics}
@@ -342,7 +351,8 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const bound = run.state.status === "done" ? run.state.result.bound : run.state.status === "timeout" ? run.state.bound : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-text">
+    // At 900 px and wider the workspace is an instrument that fits the window: panes scroll, the timeline stays docked.
+    <div className={`flex flex-col bg-bg text-text ${layoutMode === "tabs" ? "min-h-screen" : "h-screen overflow-hidden"}`}>
       <Header
         coverage={yamlIr.coverage}
         isMock={isMock}
@@ -357,14 +367,16 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         theme={theme}
       />
 
-      <div className="flex flex-wrap items-end justify-between gap-4 px-4 pb-1 pt-5 threepane:px-6">
-        <div className="min-w-0">
-          <p className="text-[12px] text-text-2">Investigation</p>
-          <h1 className="mt-1 truncate font-display text-[34px] leading-none tracking-[-0.015em] text-text">{sample?.name ?? "Untitled house"}</h1>
-          <p className="mt-2 text-[13px] text-text-2">
-            {yamlIr.automations.length} automation{yamlIr.automations.length === 1 ? "" : "s"}
-            <span aria-hidden="true" className="px-1.5">·</span>{layout ? `${layout.areas.length} rooms` : "no layout"}
-            <span aria-hidden="true" className="px-1.5">·</span>{ruleCount} house rule{ruleCount === 1 ? "" : "s"}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 pt-4 threepane:px-6">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <h1 className="truncate font-display text-[28px] leading-[32px] tracking-[-0.01em] text-text">{sample?.name ?? "Untitled house"}</h1>
+          <p className="flex flex-wrap items-center gap-x-1.5 text-[13px] text-text-2">
+            <span className="sr-only">Investigation: </span>
+            <span><span className="font-mono tabular-nums text-text">{yamlIr.automations.length}</span> automation{yamlIr.automations.length === 1 ? "" : "s"}</span>
+            <span aria-hidden="true">·</span>
+            <span>{layout ? <><span className="font-mono tabular-nums text-text">{layout.areas.length}</span> rooms</> : "no layout"}</span>
+            <span aria-hidden="true">·</span>
+            <span><span className="font-mono tabular-nums text-text">{ruleCount}</span> house rule{ruleCount === 1 ? "" : "s"}</span>
           </p>
         </div>
         <span className="sm:hidden"><CoverageChip coverage={yamlIr.coverage} onOpen={() => setDrawer("coverage")} /></span>
@@ -382,16 +394,16 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
       {shareError && <p className="mx-4 mt-3 rounded-control border border-warn/50 bg-surface px-3 py-2 text-[13px] text-text threepane:mx-6" role="alert">{shareError}</p>}
 
       <main
-        className={`grid flex-1 gap-4 p-4 threepane:p-6 ${layoutMode === "three" ? "grid-cols-[minmax(340px,420px)_minmax(0,1fr)_minmax(300px,360px)]" : layoutMode === "two" ? "grid-cols-[minmax(0,1fr)_minmax(300px,360px)]" : "grid-cols-1"}`}
+        className={`grid flex-1 gap-4 p-4 threepane:px-6 ${layoutMode === "tabs" ? "" : "min-h-0"} ${layoutMode === "three" ? "grid-cols-[minmax(340px,420px)_minmax(0,1fr)_minmax(300px,360px)]" : layoutMode === "two" ? "grid-cols-[minmax(0,1fr)_minmax(300px,360px)]" : "grid-cols-1"}`}
         data-layout={layoutMode}
       >
         {layoutMode === "three" && <Pane label="Sources">{sourcesPane}</Pane>}
-        {(layoutMode !== "tabs" || tab === "twin") && <Pane className="min-h-[420px]" label="Haunted twin" tab={layoutMode === "tabs" ? "twin" : undefined}>{twinPane}</Pane>}
+        {(layoutMode !== "tabs" || tab === "twin") && <Pane className={layoutMode === "tabs" ? "min-h-[420px]" : ""} label="Haunted twin" tab={layoutMode === "tabs" ? "twin" : undefined}>{twinPane}</Pane>}
         {(layoutMode !== "tabs" || tab === "findings") && <Pane label="Investigation" tab={layoutMode === "tabs" ? "findings" : undefined}>{investigationPane}</Pane>}
         {layoutMode === "tabs" && tab === "sources" && <Pane label="Sources" tab="sources">{sourcesPane}</Pane>}
       </main>
 
-      <section aria-label="Timeline" className={`panel mx-4 mb-4 threepane:mx-6 threepane:mb-6 ${layoutMode === "tabs" ? "sticky bottom-2 z-20" : ""}`}>
+      <section aria-label="Timeline" className={`panel mx-4 mb-4 shrink-0 threepane:mx-6 ${layoutMode === "tabs" ? "sticky bottom-2 z-20" : ""}`}>
         <TimelinePane finding={firstFinding} onOpen={(finding, index) => setDetail({ finding, tab: "replay", index })} />
       </section>
 
@@ -469,7 +481,9 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
 
 function Pane({ label, tab, className = "", children }: { label: string; tab?: Tab; className?: string; children: ReactNode }) {
   const tabProps = tab ? { role: "tabpanel", id: `panel-${tab}`, "aria-labelledby": `tab-${tab}` } : { "aria-label": label };
-  return <section className={`panel flex min-w-0 flex-col ${className}`} {...tabProps}>{children}</section>;
+  // A pane that scrolls on its own is focusable, so keyboard users can scroll it even when it holds no control.
+  const scrolls = !tab;
+  return <section className={`panel flex min-w-0 flex-col ${scrolls ? "min-h-0 overflow-y-auto overscroll-contain" : ""} ${className}`} tabIndex={scrolls ? 0 : undefined} {...tabProps}>{children}</section>;
 }
 
 function Tabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void }) {
