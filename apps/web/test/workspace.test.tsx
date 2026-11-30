@@ -11,7 +11,8 @@ import { parseRoute } from "../src/route";
 import { THEME_KEY, WORKSPACE_KEY, createWorkspaceStore, isSavedWorkspace } from "../src/store/workspaceStore";
 import { FILE_SIZE_CAP } from "../src/import/fileGate";
 import { assertProperty, fc } from "./helpers/fc";
-import { HOLLOW_YAML, MemoryStorage, TEST_SAMPLES, renderWorkspace } from "./helpers/render";
+import { HOLLOW_YAML, MemoryStorage, TEST_SAMPLES, renderWorkspace, testServices } from "./helpers/render";
+import { parserService } from "../src/services/parser";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -288,5 +289,42 @@ describe("routing", () => {
     expect(window.localStorage.getItem(THEME_KEY)).toBe("daylight");
     expect(screen.getByRole("button", { name: "Daylight theme" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "Séance theme" }).getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("editor and empty states", () => {
+  it("parses the YAML once, 300 ms after the last edit", () => {
+    vi.useFakeTimers();
+    const parse = vi.fn((text: string) => parserService.parse(text));
+    renderWorkspace({ services: testServices({ parser: { parse } }) });
+    parse.mockClear();
+    fireEvent.change(editor("automations.yaml"), { target: { value: "- id: a" } });
+    act(() => vi.advanceTimersByTime(200));
+    fireEvent.change(editor("automations.yaml"), { target: { value: "- id: ab" } });
+    act(() => vi.advanceTimersByTime(299));
+    expect(parse).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(1));
+    expect(parse.mock.calls).toEqual([["- id: ab"]]);
+  });
+
+  it("keeps editor text as plain text", () => {
+    renderWorkspace();
+    fireEvent.change(editor("automations.yaml"), { target: { value: "<img src=x onerror=alert(1)><b>bold</b>" } });
+    expect(document.querySelector("img, b")).toBeNull();
+    expect(editor("automations.yaml").value).toBe("<img src=x onerror=alert(1)><b>bold</b>");
+  });
+
+  it("“Add a rule →” focuses the house-spec editor", () => {
+    renderWorkspace({ sample: null });
+    fireEvent.click(screen.getByRole("button", { name: "Add a rule →" }));
+    expect(document.activeElement).toBe(editor("house.ears"));
+  });
+
+  it("the empty workspace offers the sample and the assumptions say they appear after a séance", () => {
+    renderWorkspace();
+    expect(screen.getByRole("button", { name: "Load the Hollow House" })).toBeTruthy();
+    expect(document.activeElement).toBe(editor("automations.yaml"));
+    fireEvent.click(screen.getByRole("button", { name: "Open assumptions" }));
+    expect(within(screen.getByRole("dialog", { name: "Assumptions" })).getByText("Assumptions and bounds appear here after a séance.")).toBeTruthy();
   });
 });
