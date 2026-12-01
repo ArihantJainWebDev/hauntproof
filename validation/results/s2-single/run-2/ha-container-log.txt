@@ -1,0 +1,226 @@
+--- stdout ---
+--- stderr ---
+/package/admin/s6-overlay/libexec/preinit: info: container permissions: uid=0 (root), euid=0, gid=0 (root), egid=0
+/package/admin/s6-overlay/libexec/preinit: info: /run permissions: uid=0 (root), gid=0 (root), perms=oxorgxgruxuwur
+s6-rc-compile: warning: source /etc/s6-overlay/s6-rc.d is empty
+s6-rc: info: service s6rc-oneshot-runner: starting
+s6-rc: info: service fix-attrs: starting
+s6-rc: info: service s6rc-oneshot-runner successfully started
+s6-rc: info: service legacy-cont-init: starting
+s6-rc: info: service fix-attrs successfully started
+s6-rc: info: service legacy-services: starting
+s6-rc: info: service legacy-cont-init successfully started
+services-up: info: copying legacy longrun home-assistant (no readiness notification)
+s6-rc: info: service legacy-services successfully started
+[32m2026-12-01 15:52:47.202+00:00 INFO (MainThread) [homeassistant.setup] Setting up network[0m
+[32m2026-12-01 15:52:47.267+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain system_log took 0.07 seconds[0m
+[32m2026-12-01 15:52:47.267+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain logger took 0.07 seconds[0m
+[32m2026-12-01 15:52:47.268+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain network took 0.07 seconds[0m
+[32m2026-12-01 15:52:47.333+00:00 INFO (MainThread) [homeassistant.setup] Setting up labs[0m
+[32m2026-12-01 15:52:47.335+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain labs took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.336+00:00 INFO (MainThread) [homeassistant.setup] Setting up http[0m
+[32m2026-12-01 15:52:47.337+00:00 INFO (MainThread) [homeassistant.setup] Setting up device_automation[0m
+[32m2026-12-01 15:52:47.337+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain device_automation took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.404+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain http took 0.07 seconds[0m
+[32m2026-12-01 15:52:47.405+00:00 INFO (MainThread) [homeassistant.setup] Setting up repairs[0m
+[32m2026-12-01 15:52:47.406+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain repairs took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.406+00:00 INFO (MainThread) [homeassistant.setup] Setting up api[0m
+[32m2026-12-01 15:52:47.408+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain api took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.409+00:00 INFO (MainThread) [homeassistant.setup] Setting up websocket_api[0m
+[32m2026-12-01 15:52:47.409+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain websocket_api took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.409+00:00 INFO (MainThread) [homeassistant.setup] Setting up diagnostics[0m
+[32m2026-12-01 15:52:47.410+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain diagnostics took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.411+00:00 INFO (MainThread) [homeassistant.setup] Setting up auth[0m
+[32m2026-12-01 15:52:47.413+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain auth took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.413+00:00 INFO (MainThread) [homeassistant.setup] Setting up config[0m
+[32m2026-12-01 15:52:47.420+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain config took 0.01 seconds[0m
+[32m2026-12-01 15:52:47.420+00:00 INFO (MainThread) [homeassistant.setup] Setting up file_upload[0m
+[32m2026-12-01 15:52:47.420+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain file_upload took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.421+00:00 INFO (MainThread) [homeassistant.setup] Setting up search[0m
+[32m2026-12-01 15:52:47.421+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain search took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.421+00:00 INFO (MainThread) [homeassistant.setup] Setting up onboarding[0m
+[32m2026-12-01 15:52:47.426+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain onboarding took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.427+00:00 INFO (MainThread) [homeassistant.setup] Setting up lovelace[0m
+[32m2026-12-01 15:52:47.444+00:00 INFO (MainThread) [homeassistant.setup] Setting up map_tiles[0m
+[32m2026-12-01 15:52:47.447+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain map_tiles took 0.00 seconds[0m
+[32m2026-12-01 15:52:47.447+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain lovelace took 0.02 seconds[0m
+[32m2026-12-01 15:52:47.449+00:00 INFO (MainThread) [homeassistant.setup] Setting up frontend[0m
+[32m2026-12-01 15:52:47.464+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain frontend took 0.02 seconds[0m
+[32m2026-12-01 15:52:47.465+00:00 INFO (MainThread) [homeassistant.setup] Setting up recorder[0m
+[32m2026-12-01 15:52:47.472+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain http took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.212+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain recorder took 0.75 seconds[0m
+[32m2026-12-01 15:52:48.213+00:00 INFO (MainThread) [homeassistant.setup] Setting up media_player[0m
+[32m2026-12-01 15:52:48.222+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain media_player took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.231+00:00 INFO (MainThread) [homeassistant.setup] Setting up event[0m
+[32m2026-12-01 15:52:48.232+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain event took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.233+00:00 INFO (MainThread) [homeassistant.setup] Setting up valve[0m
+[32m2026-12-01 15:52:48.235+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain valve took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.240+00:00 INFO (MainThread) [homeassistant.setup] Setting up zone[0m
+[32m2026-12-01 15:52:48.241+00:00 INFO (MainThread) [homeassistant.setup] Setting up climate[0m
+[32m2026-12-01 15:52:48.251+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain climate took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.252+00:00 INFO (MainThread) [homeassistant.setup] Setting up vacuum[0m
+[32m2026-12-01 15:52:48.256+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain vacuum took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.257+00:00 INFO (MainThread) [homeassistant.setup] Setting up binary_sensor[0m
+[32m2026-12-01 15:52:48.257+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain binary_sensor took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.261+00:00 INFO (MainThread) [homeassistant.setup] Setting up light[0m
+[32m2026-12-01 15:52:48.264+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain light took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.264+00:00 INFO (MainThread) [homeassistant.setup] Setting up sensor[0m
+[32m2026-12-01 15:52:48.265+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain sensor took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.267+00:00 INFO (MainThread) [homeassistant.setup] Setting up switch[0m
+[32m2026-12-01 15:52:48.268+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain switch took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.268+00:00 INFO (MainThread) [homeassistant.setup] Setting up notify[0m
+[32m2026-12-01 15:52:48.269+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain notify took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.271+00:00 INFO (MainThread) [homeassistant.setup] Setting up water_heater[0m
+[32m2026-12-01 15:52:48.275+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain water_heater took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.276+00:00 INFO (MainThread) [homeassistant.setup] Setting up fan[0m
+[32m2026-12-01 15:52:48.280+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain fan took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.280+00:00 INFO (MainThread) [homeassistant.setup] Setting up button[0m
+[32m2026-12-01 15:52:48.281+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain button took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.281+00:00 INFO (MainThread) [homeassistant.setup] Setting up number[0m
+[32m2026-12-01 15:52:48.282+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain number took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.283+00:00 INFO (MainThread) [homeassistant.setup] Setting up lock[0m
+[32m2026-12-01 15:52:48.283+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain lock took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.284+00:00 INFO (MainThread) [homeassistant.setup] Setting up scene[0m
+[32m2026-12-01 15:52:48.294+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain scene took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.295+00:00 INFO (MainThread) [homeassistant.setup] Setting up alarm_control_panel[0m
+[32m2026-12-01 15:52:48.295+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain alarm_control_panel took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.296+00:00 INFO (MainThread) [homeassistant.setup] Setting up cover[0m
+[32m2026-12-01 15:52:48.300+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain cover took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.302+00:00 INFO (MainThread) [homeassistant.setup] Setting up blueprint[0m
+[32m2026-12-01 15:52:48.303+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain blueprint took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.303+00:00 INFO (MainThread) [homeassistant.setup] Setting up trace[0m
+[32m2026-12-01 15:52:48.303+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain trace took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.304+00:00 INFO (MainThread) [homeassistant.setup] Setting up script[0m
+[32m2026-12-01 15:52:48.304+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain script took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.305+00:00 INFO (MainThread) [homeassistant.setup] Setting up image_upload[0m
+[32m2026-12-01 15:52:48.316+00:00 INFO (MainThread) [homeassistant.setup] Setting up input_number[0m
+[32m2026-12-01 15:52:48.317+00:00 INFO (MainThread) [homeassistant.setup] Setting up backup[0m
+[32m2026-12-01 15:52:48.324+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain zone took 0.08 seconds[0m
+[32m2026-12-01 15:52:48.324+00:00 INFO (MainThread) [homeassistant.setup] Setting up wake_word[0m
+[32m2026-12-01 15:52:48.324+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain wake_word took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.338+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain image_upload took 0.03 seconds[0m
+[32m2026-12-01 15:52:48.339+00:00 INFO (MainThread) [homeassistant.setup] Setting up device_tracker[0m
+[32m2026-12-01 15:52:48.340+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain device_tracker took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.341+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain input_number took 0.02 seconds[0m
+[32m2026-12-01 15:52:48.341+00:00 INFO (MainThread) [homeassistant.setup] Setting up person[0m
+[32m2026-12-01 15:52:48.350+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain backup took 0.03 seconds[0m
+[32m2026-12-01 15:52:48.351+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain person took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.357+00:00 INFO (MainThread) [homeassistant.setup] Setting up update[0m
+[32m2026-12-01 15:52:48.359+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain update took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.384+00:00 INFO (MainThread) [homeassistant.setup] Setting up text[0m
+[32m2026-12-01 15:52:48.385+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain text took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.400+00:00 INFO (MainThread) [homeassistant.setup] Setting up datetime[0m
+[32m2026-12-01 15:52:48.400+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain datetime took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.464+00:00 INFO (MainThread) [homeassistant.setup] Setting up image[0m
+[32m2026-12-01 15:52:48.466+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain image took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.514+00:00 INFO (MainThread) [homeassistant.setup] Setting up infrared[0m
+[32m2026-12-01 15:52:48.515+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain infrared took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.584+00:00 INFO (MainThread) [homeassistant.setup] Setting up intent[0m
+[32m2026-12-01 15:52:48.585+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain intent took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.609+00:00 INFO (MainThread) [homeassistant.setup] Setting up llm[0m
+[32m2026-12-01 15:52:48.610+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain llm took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.610+00:00 INFO (MainThread) [homeassistant.setup] Setting up media_source[0m
+[32m2026-12-01 15:52:48.611+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain media_source took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.628+00:00 INFO (MainThread) [homeassistant.setup] Setting up web_rtc[0m
+[32m2026-12-01 15:52:48.628+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain web_rtc took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.638+00:00 INFO (MainThread) [homeassistant.setup] Setting up siren[0m
+[32m2026-12-01 15:52:48.639+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain siren took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.675+00:00 INFO (MainThread) [homeassistant.setup] Setting up radio_frequency[0m
+[32m2026-12-01 15:52:48.675+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain radio_frequency took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.697+00:00 INFO (MainThread) [homeassistant.setup] Setting up stt[0m
+[32m2026-12-01 15:52:48.698+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain stt took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.726+00:00 INFO (MainThread) [homeassistant.setup] Setting up ffmpeg[0m
+[32m2026-12-01 15:52:48.726+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain ffmpeg took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.742+00:00 INFO (MainThread) [homeassistant.setup] Setting up remote[0m
+[32m2026-12-01 15:52:48.747+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain remote took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.770+00:00 INFO (MainThread) [homeassistant.setup] Setting up lawn_mower[0m
+[32m2026-12-01 15:52:48.771+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain lawn_mower took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.783+00:00 INFO (MainThread) [homeassistant.setup] Setting up air_quality[0m
+[32m2026-12-01 15:52:48.783+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain air_quality took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.803+00:00 INFO (MainThread) [homeassistant.setup] Setting up time[0m
+[32m2026-12-01 15:52:48.804+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain time took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.818+00:00 INFO (MainThread) [homeassistant.setup] Setting up geo_location[0m
+[32m2026-12-01 15:52:48.819+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain geo_location took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.832+00:00 INFO (MainThread) [homeassistant.setup] Setting up date[0m
+[32m2026-12-01 15:52:48.833+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain date took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.852+00:00 INFO (MainThread) [homeassistant.setup] Setting up select[0m
+[32m2026-12-01 15:52:48.854+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain select took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.873+00:00 INFO (MainThread) [homeassistant.setup] Setting up humidifier[0m
+[32m2026-12-01 15:52:48.875+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain humidifier took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.895+00:00 INFO (MainThread) [homeassistant.setup] Setting up weather[0m
+[32m2026-12-01 15:52:48.896+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain weather took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.902+00:00 INFO (MainThread) [homeassistant.setup] Setting up power[0m
+[32m2026-12-01 15:52:48.902+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain power took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.910+00:00 INFO (MainThread) [homeassistant.setup] Setting up timer[0m
+[32m2026-12-01 15:52:48.911+00:00 INFO (MainThread) [homeassistant.setup] Setting up input_text[0m
+[32m2026-12-01 15:52:48.918+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain input_text took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.919+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain timer took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.928+00:00 INFO (MainThread) [homeassistant.setup] Setting up counter[0m
+[32m2026-12-01 15:52:48.931+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain counter took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.934+00:00 INFO (MainThread) [homeassistant.setup] Setting up humidity[0m
+[32m2026-12-01 15:52:48.935+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain humidity took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.938+00:00 INFO (MainThread) [homeassistant.setup] Setting up moisture[0m
+[32m2026-12-01 15:52:48.938+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain moisture took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.945+00:00 INFO (MainThread) [homeassistant.setup] Setting up input_datetime[0m
+[32m2026-12-01 15:52:48.950+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain input_datetime took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.964+00:00 INFO (MainThread) [homeassistant.setup] Setting up schedule[0m
+[32m2026-12-01 15:52:48.970+00:00 INFO (MainThread) [homeassistant.setup] Setting up automation[0m
+[32m2026-12-01 15:52:48.973+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain automation took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.973+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain schedule took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.974+00:00 INFO (MainThread) [homeassistant.setup] Setting up input_button[0m
+[32m2026-12-01 15:52:48.977+00:00 INFO (MainThread) [homeassistant.setup] Setting up input_select[0m
+[32m2026-12-01 15:52:48.984+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain input_button took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.986+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain input_select took 0.01 seconds[0m
+[32m2026-12-01 15:52:48.988+00:00 INFO (MainThread) [homeassistant.setup] Setting up motion[0m
+[32m2026-12-01 15:52:48.989+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain motion took 0.00 seconds[0m
+[32m2026-12-01 15:52:48.993+00:00 INFO (MainThread) [homeassistant.setup] Setting up window[0m
+[32m2026-12-01 15:52:48.993+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain window took 0.00 seconds[0m
+[32m2026-12-01 15:52:49.000+00:00 INFO (MainThread) [homeassistant.setup] Setting up battery[0m
+[32m2026-12-01 15:52:49.000+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain battery took 0.00 seconds[0m
+[32m2026-12-01 15:52:49.009+00:00 INFO (MainThread) [homeassistant.setup] Setting up hardware[0m
+[32m2026-12-01 15:52:49.043+00:00 INFO (MainThread) [homeassistant.setup] Setting up temperature[0m
+[32m2026-12-01 15:52:49.043+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain temperature took 0.00 seconds[0m
+[32m2026-12-01 15:52:49.050+00:00 INFO (MainThread) [homeassistant.setup] Setting up garage_door[0m
+[32m2026-12-01 15:52:49.051+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain garage_door took 0.00 seconds[0m
+[32m2026-12-01 15:52:49.069+00:00 INFO (MainThread) [homeassistant.setup] Setting up gate[0m
+[32m2026-12-01 15:52:49.069+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain gate took 0.00 seconds[0m
+[32m2026-12-01 15:52:49.078+00:00 INFO (MainThread) [homeassistant.setup] Setting up system_health[0m
+[32m2026-12-01 15:52:49.078+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain system_health took 0.00 seconds[0m
+[32m2026-12-01 15:52:49.110+00:00 INFO (MainThread) [homeassistant.setup] Setting up illuminance[0m
+[32m2026-12-01 15:52:49.111+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain illuminance took 0.00 seconds[0m
+[32m2026-12-01 15:52:49.179+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain hardware took 0.17 seconds[0m
+[32m2026-12-01 15:52:51.000+00:00 INFO (MainThread) [homeassistant.setup] Setting up analytics[0m
+[32m2026-12-01 15:52:51.001+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain analytics took 0.00 seconds[0m
+[32m2026-12-01 15:52:51.006+00:00 INFO (MainThread) [homeassistant.setup] Setting up vibration[0m
+[32m2026-12-01 15:52:51.006+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain vibration took 0.00 seconds[0m
+[32m2026-12-01 15:52:51.009+00:00 INFO (MainThread) [homeassistant.setup] Setting up door[0m
+[32m2026-12-01 15:52:51.010+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain door took 0.00 seconds[0m
+[32m2026-12-01 15:52:51.013+00:00 INFO (MainThread) [homeassistant.setup] Setting up occupancy[0m
+[32m2026-12-01 15:52:51.013+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain occupancy took 0.00 seconds[0m
+[32m2026-12-01 15:52:51.014+00:00 INFO (MainThread) [homeassistant.setup] Setting up input_boolean[0m
+[32m2026-12-01 15:52:51.019+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain input_boolean took 0.01 seconds[0m
+[32m2026-12-01 15:52:51.023+00:00 INFO (MainThread) [homeassistant.setup] Setting up brands[0m
+[32m2026-12-01 15:52:51.025+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain brands took 0.00 seconds[0m
+[32m2026-12-01 15:52:51.033+00:00 INFO (MainThread) [homeassistant.setup] Setting up tag[0m
+[32m2026-12-01 15:52:51.039+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain tag took 0.01 seconds[0m
+[32m2026-12-01 15:52:51.088+00:00 INFO (MainThread) [homeassistant.setup] Setting up marketplace[0m
+[32m2026-12-01 15:52:51.088+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain marketplace took 0.00 seconds[0m
+[32m2026-12-01 15:52:51.095+00:00 INFO (MainThread) [homeassistant.setup] Setting up application_credentials[0m
+[32m2026-12-01 15:52:51.099+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain application_credentials took 0.00 seconds[0m
+[32m2026-12-01 15:52:51.359+00:00 INFO (MainThread) [homeassistant.setup] Setting up conversation[0m
+[32m2026-12-01 15:52:51.360+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain conversation took 0.00 seconds[0m
+[32m2026-12-01 15:52:51.894+00:00 INFO (MainThread) [homeassistant.setup] Setting up camera[0m
+[32m2026-12-01 15:52:51.902+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain camera took 0.01 seconds[0m
+[32m2026-12-01 15:52:52.007+00:00 INFO (MainThread) [homeassistant.setup] Setting up tts[0m
+[32m2026-12-01 15:52:52.026+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain tts took 0.02 seconds[0m
+[32m2026-12-01 15:52:52.035+00:00 INFO (MainThread) [homeassistant.setup] Setting up ai_task[0m
+[32m2026-12-01 15:52:52.040+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain ai_task took 0.00 seconds[0m
+[32m2026-12-01 15:52:52.047+00:00 INFO (MainThread) [homeassistant.setup] Setting up image_processing[0m
+[32m2026-12-01 15:52:52.047+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain image_processing took 0.00 seconds[0m
+[32m2026-12-01 15:52:52.103+00:00 INFO (MainThread) [homeassistant.setup] Setting up assist_pipeline[0m
+[32m2026-12-01 15:52:52.109+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain assist_pipeline took 0.01 seconds[0m
+[32m2026-12-01 15:52:52.124+00:00 INFO (MainThread) [homeassistant.setup] Setting up assist_satellite[0m
+[32m2026-12-01 15:52:52.128+00:00 INFO (MainThread) [homeassistant.setup] Setup of domain assist_satellite took 0.00 seconds[0m
+[32m2026-12-01 15:52:52.147+00:00 INFO (MainThread) [homeassistant.components.automation.s2_motion_light_single] Initialized trigger S2 motion light (single)[0m
+[32m2026-12-01 15:52:53.575+00:00 INFO (MainThread) [homeassistant.components.automation.s2_motion_light_single] S2 motion light (single): Running automation actions[0m
+[33m2026-12-01 15:53:00.571+00:00 WARNING (MainThread) [homeassistant.components.automation.s2_motion_light_single] S2 motion light (single): Already running[0m

@@ -1,0 +1,68 @@
+{
+  "automationsOn": {
+    "allOn": true,
+    "entities": [
+      "automation.s2_motion_light_single"
+    ],
+    "status": 200
+  },
+  "driverCalls": [
+    {
+      "contextId": "01M8S514EGXSZNVTMHZ9TXX0G6",
+      "entityId": "input_boolean.living_motion",
+      "localSendIso": "2026-12-01T15:54:30.707Z",
+      "path": "/api/services/input_boolean/turn_on",
+      "scheduledAtMs": 0,
+      "sentAtMs": 0,
+      "status": 200
+    },
+    {
+      "contextId": "01M8S517BVNY5XEF059NM3F88B",
+      "entityId": "input_boolean.living_motion",
+      "localSendIso": "2026-12-01T15:54:33.721Z",
+      "path": "/api/services/input_boolean/turn_off",
+      "scheduledAtMs": 3000,
+      "sentAtMs": 3014,
+      "status": 200
+    },
+    {
+      "contextId": "01M8S51B8Q5N11YYS5GC4SQY6F",
+      "entityId": "input_boolean.living_motion",
+      "localSendIso": "2026-12-01T15:54:37.716Z",
+      "path": "/api/services/input_boolean/turn_on",
+      "scheduledAtMs": 7000,
+      "sentAtMs": 7009,
+      "status": 200
+    }
+  ],
+  "files": {
+    "generated": "generated/",
+    "haCheckConfig": "ha-check-config.txt",
+    "haContainerLog": "ha-container-log.txt",
+    "haTraces": "ha-traces/",
+    "rawCapture": "raw-capture.json",
+    "scenario": "scenario/"
+  },
+  "finishedAtIso": "2026-12-01T15:54:51.766Z",
+  "flipsSeen": 2,
+  "gitCommit": "fe4da9ff3f601a99ed5400bf840410b27e8fd2a9",
+  "haVersion": "2026.11.3",
+  "imageDigest": "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847",
+  "nodeVersion": "v24.21.0",
+  "run": 3,
+  "safetyStop": {
+    "automations": [
+      "automation.s2_motion_light_single"
+    ],
+    "offsetMs": 20015,
+    "reason": "schedule_end"
+  },
+  "scenarioId": "s2-single",
+  "scenarioSha256": "101c7629dfa1979344d81b7391defe44d44d74ef2df4abacb1e048477ed761a0",
+  "schema": "hauntproof.ha-run/1",
+  "status": "completed",
+  "statusReason": null,
+  "t0HaIso": "2026-12-01T15:54:30.737062+00:00",
+  "warnings": [],
+  "windowEndMs": 20000
+}

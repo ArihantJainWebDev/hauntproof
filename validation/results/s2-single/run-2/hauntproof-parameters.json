@@ -1,0 +1,166 @@
+{
+  "assumptions": {
+    "ambientLux": {
+      "dark": 5,
+      "day": 600,
+      "dusk": 80
+    },
+    "cascadeBound": 1000,
+    "deadbandLux": 5,
+    "defaultLightContributionLux": 350,
+    "environmentEnabled": false,
+    "horizonMs": 86400000,
+    "ordering": "A-ORD-fifo",
+    "reportIntervalMs": 2000
+  },
+  "commands": [
+    {
+      "area": "living",
+      "kind": "Motion",
+      "on": true
+    },
+    {
+      "deltaMs": 3000,
+      "kind": "Advance"
+    },
+    {
+      "area": "living",
+      "kind": "Motion",
+      "on": false
+    },
+    {
+      "deltaMs": 4000,
+      "kind": "Advance"
+    },
+    {
+      "area": "living",
+      "kind": "Motion",
+      "on": true
+    },
+    {
+      "deltaMs": 13000,
+      "kind": "Advance"
+    }
+  ],
+  "initialStates": {
+    "input_boolean.living_light": "off",
+    "input_boolean.living_motion": "off"
+  },
+  "ir": {
+    "automations": [
+      {
+        "actions": [
+          {
+            "entityIds": [
+              "input_boolean.living_light"
+            ],
+            "kind": "service",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 14
+              },
+              "start": {
+                "col": 7,
+                "line": 11
+              }
+            },
+            "service": "input_boolean.turn_on"
+          },
+          {
+            "duration": 10000,
+            "kind": "delay",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 16
+              },
+              "start": {
+                "col": 7,
+                "line": 14
+              }
+            }
+          },
+          {
+            "entityIds": [
+              "input_boolean.living_light"
+            ],
+            "kind": "service",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 19
+              },
+              "start": {
+                "col": 7,
+                "line": 16
+              }
+            },
+            "service": "input_boolean.turn_off"
+          }
+        ],
+        "alias": "S2 motion light (single)",
+        "conditions": [],
+        "id": "s2_motion_light",
+        "mode": "single",
+        "range": {
+          "end": {
+            "col": 1,
+            "line": 19
+          },
+          "start": {
+            "col": 3,
+            "line": 1
+          }
+        },
+        "triggers": [
+          {
+            "entityIds": [
+              "input_boolean.living_motion"
+            ],
+            "kind": "state",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 10
+              },
+              "start": {
+                "col": 7,
+                "line": 7
+              }
+            },
+            "to": [
+              "on"
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "supported": 5,
+      "total": 5,
+      "unsupported": []
+    },
+    "diagnostics": []
+  },
+  "layout": {
+    "areas": [
+      {
+        "doors": [],
+        "id": "living",
+        "lights": [
+          {
+            "contributionLux": 0,
+            "entityId": "input_boolean.living_light"
+          }
+        ],
+        "luxSensors": [],
+        "motionSensors": [
+          "input_boolean.living_motion"
+        ],
+        "name": "living"
+      }
+    ]
+  },
+  "seed": 42
+}
