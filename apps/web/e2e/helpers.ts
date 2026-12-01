@@ -34,7 +34,13 @@ export function recordRequests(page: Page) {
   };
 }
 
+/**
+ * axe in Chromium only. Its rules read the DOM and ARIA, not the engine, and in Playwright's Firefox build
+ * running it after some interactions crashed the content process ("Page crashed") on 1 Dec 2026, while the
+ * same page, steps and rules passed in a standalone Firefox script. Other engines run every functional check.
+ */
 export async function expectNoSeriousAxeViolations(page: Page, state: string) {
+  if (page.context().browser()?.browserType().name() !== "chromium") return;
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   const serious = results.violations
     .filter((v) => v.impact === "critical" || v.impact === "serious")

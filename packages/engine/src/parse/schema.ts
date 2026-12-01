@@ -1,5 +1,10 @@
 import { z } from "zod";
 import type { Document, LineCounter } from "yaml";
+
+// The deployed app's CSP has no 'unsafe-eval'. Zod's JIT probes for eval with `new Function("")`,
+// which the CSP blocks and Firefox reports as an error. Jitless parsing never probes. This must run
+// before any schema below is built, and this is the only module that builds zod schemas.
+z.config({ jitless: true });
 import type { Diagnostic, Opaque, SourceRange, Stub } from "../types";
 import { err } from "./diagnostics";
 import { isStub } from "./stubs";
