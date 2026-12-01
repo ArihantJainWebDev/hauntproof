@@ -1,6 +1,7 @@
 import type { Finding, Layout, TraceStep } from "@hauntproof/engine";
 import { parseLayout } from "../../samples";
 import { checkTrace } from "../replay/traceProjection";
+import { isAutomationFlipOf } from "../replay/twinModel";
 
 /**
  * The recorded lux-loop counterexample the landing hero plays back (Req 1.9).
@@ -69,11 +70,11 @@ export function parseHeroTrace(value: unknown): HeroTrace | null {
   };
 }
 
-/** The light whose state the trace changes most often: the one the loop flips. */
+/** The light automations flip most often in the trace: the one the loop flips. */
 export function flippedEntity(hero: HeroTrace): string | null {
   const counts = new Map<string, number>();
   for (const step of hero.trace) {
-    if (step.effect && step.effect.entityId.startsWith("light.") && step.effect.old !== null && step.effect.old !== step.effect.new) {
+    if (step.effect && step.effect.entityId.startsWith("light.") && isAutomationFlipOf(step, step.effect.entityId)) {
       counts.set(step.effect.entityId, (counts.get(step.effect.entityId) ?? 0) + 1);
     }
   }
@@ -82,12 +83,10 @@ export function flippedEntity(hero: HeroTrace): string | null {
   return best;
 }
 
-/** Flips of `entityId` in the first `upTo + 1` steps. */
+/** Automation flips of `entityId` in the first `upTo + 1` steps, counted as the monitors count them. */
 export function flipsUpTo(trace: readonly TraceStep[], entityId: string, upTo: number): number {
   let flips = 0;
-  for (const step of trace.slice(0, upTo + 1)) {
-    if (step.effect?.entityId === entityId && step.effect.old !== null && step.effect.old !== step.effect.new) flips += 1;
-  }
+  for (const step of trace.slice(0, upTo + 1)) if (isAutomationFlipOf(step, entityId)) flips += 1;
   return flips;
 }
 
