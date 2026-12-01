@@ -1,0 +1,230 @@
+{
+  "assumptions": {
+    "ambientLux": {
+      "dark": 10,
+      "day": 600,
+      "dusk": 80
+    },
+    "cascadeBound": 1000,
+    "deadbandLux": 0,
+    "defaultLightContributionLux": 350,
+    "environmentEnabled": true,
+    "horizonMs": 86400000,
+    "ordering": "A-ORD-fifo",
+    "reportIntervalMs": 2000
+  },
+  "commands": [
+    {
+      "area": "living",
+      "kind": "SetAmbient",
+      "level": "dark"
+    },
+    {
+      "area": "living",
+      "kind": "Motion",
+      "on": true
+    },
+    {
+      "deltaMs": 30000,
+      "kind": "Advance"
+    }
+  ],
+  "initialStates": {
+    "input_boolean.living_light": "off",
+    "input_boolean.living_motion": "off",
+    "input_number.living_ambient": "10",
+    "input_number.living_lux": "10"
+  },
+  "ir": {
+    "automations": [
+      {
+        "actions": [
+          {
+            "entityIds": [
+              "input_boolean.living_light"
+            ],
+            "kind": "service",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 24
+              },
+              "start": {
+                "col": 7,
+                "line": 21
+              }
+            },
+            "service": "input_boolean.turn_on"
+          }
+        ],
+        "alias": "S1 A: motion on or lux below 50 turns the light on",
+        "conditions": [
+          {
+            "entityId": "input_boolean.living_motion",
+            "kind": "state",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 17
+              },
+              "start": {
+                "col": 7,
+                "line": 14
+              }
+            },
+            "state": [
+              "on"
+            ]
+          },
+          {
+            "below": 50,
+            "entityId": "input_number.living_lux",
+            "kind": "numeric_state",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 20
+              },
+              "start": {
+                "col": 7,
+                "line": 17
+              }
+            }
+          }
+        ],
+        "id": "s1_a_light_on",
+        "mode": "single",
+        "range": {
+          "end": {
+            "col": 1,
+            "line": 24
+          },
+          "start": {
+            "col": 3,
+            "line": 1
+          }
+        },
+        "triggers": [
+          {
+            "entityIds": [
+              "input_boolean.living_motion"
+            ],
+            "kind": "state",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 10
+              },
+              "start": {
+                "col": 7,
+                "line": 7
+              }
+            },
+            "to": [
+              "on"
+            ]
+          },
+          {
+            "below": 50,
+            "entityIds": [
+              "input_number.living_lux"
+            ],
+            "kind": "numeric_state",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 13
+              },
+              "start": {
+                "col": 7,
+                "line": 10
+              }
+            }
+          }
+        ]
+      },
+      {
+        "actions": [
+          {
+            "entityIds": [
+              "input_boolean.living_light"
+            ],
+            "kind": "service",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 37
+              },
+              "start": {
+                "col": 7,
+                "line": 34
+              }
+            },
+            "service": "input_boolean.turn_off"
+          }
+        ],
+        "alias": "S1 B: lux above 300 turns the light off",
+        "conditions": [],
+        "id": "s1_b_light_off",
+        "mode": "single",
+        "range": {
+          "end": {
+            "col": 1,
+            "line": 37
+          },
+          "start": {
+            "col": 3,
+            "line": 24
+          }
+        },
+        "triggers": [
+          {
+            "above": 300,
+            "entityIds": [
+              "input_number.living_lux"
+            ],
+            "kind": "numeric_state",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 33
+              },
+              "start": {
+                "col": 7,
+                "line": 30
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "supported": 9,
+      "total": 9,
+      "unsupported": []
+    },
+    "diagnostics": []
+  },
+  "layout": {
+    "areas": [
+      {
+        "doors": [],
+        "id": "living",
+        "lights": [
+          {
+            "contributionLux": 350,
+            "entityId": "input_boolean.living_light"
+          }
+        ],
+        "luxSensors": [
+          "input_number.living_lux"
+        ],
+        "motionSensors": [
+          "input_boolean.living_motion"
+        ],
+        "name": "living"
+      }
+    ]
+  },
+  "seed": 42
+}

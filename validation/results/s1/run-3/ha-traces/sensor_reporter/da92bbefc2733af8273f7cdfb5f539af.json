@@ -1,0 +1,141 @@
+{
+  "blueprint_inputs": null,
+  "config": {
+    "actions": [
+      {
+        "delay": {
+          "seconds": 2
+        }
+      },
+      {
+        "action": "input_number.set_value",
+        "data": {
+          "value": "{{ (states('input_number.living_ambient') | float) + (350 if is_state('input_boolean.living_light', 'on') else 0) }}"
+        },
+        "target": {
+          "entity_id": "input_number.living_lux"
+        }
+      }
+    ],
+    "alias": "Sensor reporter (lux = ambient + 350 if light on)",
+    "id": "sensor_reporter",
+    "mode": "restart",
+    "trace": {
+      "stored_traces": 50
+    },
+    "triggers": [
+      {
+        "entity_id": "input_boolean.living_light",
+        "trigger": "state"
+      },
+      {
+        "entity_id": "input_number.living_ambient",
+        "trigger": "state"
+      }
+    ]
+  },
+  "context": {
+    "id": "01M8S2SJAD7SK3X2WGDQEPR3F6",
+    "parent_id": "01M8S2SJACDF5A0AY6T0WFH5HJ",
+    "user_id": null
+  },
+  "domain": "automation",
+  "item_id": "sensor_reporter",
+  "last_step": "action/0",
+  "run_id": "da92bbefc2733af8273f7cdfb5f539af",
+  "script_execution": "cancelled",
+  "state": "stopped",
+  "timestamp": {
+    "finish": "2026-12-01T15:15:27.539614+00:00",
+    "start": "2026-12-01T15:15:25.645817+00:00"
+  },
+  "trace": {
+    "action/0": [
+      {
+        "changed_variables": {
+          "context": {
+            "id": "01M8S2SJAD7SK3X2WGDQEPR3F6",
+            "parent_id": "01M8S2SJACDF5A0AY6T0WFH5HJ",
+            "user_id": null
+          }
+        },
+        "path": "action/0",
+        "result": {
+          "delay": 2,
+          "done": false
+        },
+        "timestamp": "2026-12-01T15:15:25.649696+00:00"
+      }
+    ],
+    "trigger/0": [
+      {
+        "changed_variables": {
+          "this": {
+            "attributes": {
+              "current": 1,
+              "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+              "id": "sensor_reporter",
+              "last_triggered": "2026-12-01T15:15:23.641298+00:00",
+              "mode": "restart"
+            },
+            "context": {
+              "id": "01M8S2SGBP8CFMV6AX3GJ4Z6XK",
+              "parent_id": "01M8S2SGBNMTRM0V22AQD181EM",
+              "user_id": null
+            },
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "last_changed": "2026-12-01T15:14:57.100911+00:00",
+            "last_reported": "2026-12-01T15:15:23.641345+00:00",
+            "last_updated": "2026-12-01T15:15:23.641345+00:00",
+            "state": "on"
+          },
+          "trigger": {
+            "alias": null,
+            "attribute": null,
+            "description": "state of input_boolean.living_light",
+            "entity_id": "input_boolean.living_light",
+            "for": null,
+            "from_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2SGBNMTRM0V22AQD181EM",
+                "parent_id": "01M8S2SED1EWR6JS6VGZB0E9T3",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:15:23.638074+00:00",
+              "last_reported": "2026-12-01T15:15:23.638074+00:00",
+              "last_updated": "2026-12-01T15:15:23.638074+00:00",
+              "state": "off"
+            },
+            "id": "0",
+            "idx": "0",
+            "platform": "state",
+            "to_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2SJACDF5A0AY6T0WFH5HJ",
+                "parent_id": "01M8S2SGBP8CFMV6AX3GJ4Z6XK",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:15:25.645102+00:00",
+              "last_reported": "2026-12-01T15:15:25.645102+00:00",
+              "last_updated": "2026-12-01T15:15:25.645102+00:00",
+              "state": "on"
+            }
+          }
+        },
+        "path": "trigger/0",
+        "timestamp": "2026-12-01T15:15:25.645858+00:00"
+      }
+    ]
+  },
+  "trigger": "state of input_boolean.living_light"
+}

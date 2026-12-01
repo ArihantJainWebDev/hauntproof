@@ -1,0 +1,4568 @@
+{
+  "entries": [
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WDTYF7MQDJ75R82CTC91",
+            "parent_id": null,
+            "user_id": "44af0aae2dbd4212985390cbca66cebe"
+          },
+          "data": {
+            "entity_id": "input_boolean.living_motion",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S2WDTYF7MQDJ75R82CTC91",
+                "parent_id": null,
+                "user_id": "44af0aae2dbd4212985390cbca66cebe"
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T15:16:59.360149+00:00",
+              "last_reported": "2026-12-01T15:16:59.360149+00:00",
+              "last_updated": "2026-12-01T15:16:59.360149+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S2WAJP4S2ZV4GFCQYTDK68",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T15:16:56.022079+00:00",
+              "last_reported": "2026-12-01T15:16:56.022079+00:00",
+              "last_updated": "2026-12-01T15:16:56.022079+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:16:59.360149+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:16:59.360149+00:00",
+      "localReceiptIso": "2026-12-01T15:16:59.378Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+            "parent_id": "01M8S2WDTYF7MQDJ75R82CTC91",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:16:59.360738+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "parent_id": "01M8S2WDTYF7MQDJ75R82CTC91",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:16:59.360814+00:00",
+              "last_updated": "2026-12-01T15:16:59.360814+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": null,
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WC6WB7GT2ZH9CMWS4PHK",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:16:57.692791+00:00",
+              "last_updated": "2026-12-01T15:16:57.692791+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:16:59.360814+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:16:59.360814+00:00",
+      "localReceiptIso": "2026-12-01T15:16:59.382Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+            "parent_id": "01M8S2WDTYF7MQDJ75R82CTC91",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "parent_id": "01M8S2WDTYF7MQDJ75R82CTC91",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:16:59.363272+00:00",
+              "last_reported": "2026-12-01T15:16:59.363272+00:00",
+              "last_updated": "2026-12-01T15:16:59.363272+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WAJNMMFKAD7N35V61RGM",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:16:56.021318+00:00",
+              "last_reported": "2026-12-01T15:16:56.021318+00:00",
+              "last_updated": "2026-12-01T15:16:56.021318+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:16:59.363272+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:16:59.363272+00:00",
+      "localReceiptIso": "2026-12-01T15:16:59.383Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+            "parent_id": "01M8S2WDTYF7MQDJ75R82CTC91",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:16:59.360738+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "parent_id": "01M8S2WDTYF7MQDJ75R82CTC91",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:16:59.363507+00:00",
+              "last_updated": "2026-12-01T15:16:59.363507+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:16:59.360738+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "parent_id": "01M8S2WDTYF7MQDJ75R82CTC91",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:16:59.360814+00:00",
+              "last_updated": "2026-12-01T15:16:59.360814+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:16:59.363507+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:16:59.363507+00:00",
+      "localReceiptIso": "2026-12-01T15:16:59.384Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+            "parent_id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:16:59.364311+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "parent_id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:16:59.365376+00:00",
+              "last_updated": "2026-12-01T15:16:59.364361+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": null,
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WC6Z090Q96W0D3H0ZCTV",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:16:57.695832+00:00",
+              "last_updated": "2026-12-01T15:16:57.695832+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:16:59.364361+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:16:59.364361+00:00",
+      "localReceiptIso": "2026-12-01T15:16:59.388Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+            "parent_id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "parent_id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:01.368236+00:00",
+              "last_reported": "2026-12-01T15:17:01.368236+00:00",
+              "last_updated": "2026-12-01T15:17:01.368236+00:00",
+              "state": "360.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2W7TS22FT9VH7J5EFHT6T",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:16:53.209286+00:00",
+              "last_reported": "2026-12-01T15:16:53.209286+00:00",
+              "last_updated": "2026-12-01T15:16:53.209286+00:00",
+              "state": "10.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:01.368236+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:01.368236+00:00",
+      "localReceiptIso": "2026-12-01T15:17:01.371Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WFSRG8A855DJG4H45FPG",
+            "parent_id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:01.368592+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "parent_id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:01.368655+00:00",
+              "last_updated": "2026-12-01T15:17:01.368655+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": null,
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WC6ZEGA1NGY37B5QSMVD",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:16:57.695267+00:00",
+              "last_updated": "2026-12-01T15:16:57.695267+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:01.368655+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:01.368655+00:00",
+      "localReceiptIso": "2026-12-01T15:17:01.374Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WFSRG8A855DJG4H45FPG",
+            "parent_id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "parent_id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:01.369213+00:00",
+              "last_reported": "2026-12-01T15:17:01.369213+00:00",
+              "last_updated": "2026-12-01T15:17:01.369213+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "parent_id": "01M8S2WDTYF7MQDJ75R82CTC91",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:16:59.363272+00:00",
+              "last_reported": "2026-12-01T15:16:59.363272+00:00",
+              "last_updated": "2026-12-01T15:16:59.363272+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:01.369213+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:01.369213+00:00",
+      "localReceiptIso": "2026-12-01T15:17:01.374Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WFSRG8A855DJG4H45FPG",
+            "parent_id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:01.368592+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "parent_id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:01.369344+00:00",
+              "last_updated": "2026-12-01T15:17:01.369344+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:01.368592+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "parent_id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:01.368655+00:00",
+              "last_updated": "2026-12-01T15:17:01.368655+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:01.369344+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:01.369344+00:00",
+      "localReceiptIso": "2026-12-01T15:17:01.375Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WFSS1RNZ7GPCX67YR039",
+            "parent_id": "01M8S2WFSRG8A855DJG4H45FPG",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:01.371971+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "parent_id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:01.372062+00:00",
+              "last_updated": "2026-12-01T15:17:01.372062+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:16:59.364311+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "parent_id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:16:59.365376+00:00",
+              "last_updated": "2026-12-01T15:16:59.364361+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:01.372062+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:01.372062+00:00",
+      "localReceiptIso": "2026-12-01T15:17:01.375Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WFSS1RNZ7GPCX67YR039",
+            "parent_id": "01M8S2WFSRG8A855DJG4H45FPG",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "parent_id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:03.374836+00:00",
+              "last_reported": "2026-12-01T15:17:03.374836+00:00",
+              "last_updated": "2026-12-01T15:17:03.374836+00:00",
+              "state": "10.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "parent_id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:01.368236+00:00",
+              "last_reported": "2026-12-01T15:17:01.368236+00:00",
+              "last_updated": "2026-12-01T15:17:01.368236+00:00",
+              "state": "360.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:03.374836+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:03.374836+00:00",
+      "localReceiptIso": "2026-12-01T15:17:03.381Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+            "parent_id": "01M8S2WFSS1RNZ7GPCX67YR039",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:03.375308+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "parent_id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:03.375346+00:00",
+              "last_updated": "2026-12-01T15:17:03.375346+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:16:59.360738+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WDV0VS1Z540W9NX4RGEM",
+                "parent_id": "01M8S2WDTYF7MQDJ75R82CTC91",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:16:59.363507+00:00",
+              "last_updated": "2026-12-01T15:16:59.363507+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:03.375346+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:03.375346+00:00",
+      "localReceiptIso": "2026-12-01T15:17:03.382Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+            "parent_id": "01M8S2WFSS1RNZ7GPCX67YR039",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "parent_id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:03.375952+00:00",
+              "last_reported": "2026-12-01T15:17:03.375952+00:00",
+              "last_updated": "2026-12-01T15:17:03.375952+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "parent_id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:01.369213+00:00",
+              "last_reported": "2026-12-01T15:17:01.369213+00:00",
+              "last_updated": "2026-12-01T15:17:01.369213+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:03.375952+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:03.375952+00:00",
+      "localReceiptIso": "2026-12-01T15:17:03.382Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+            "parent_id": "01M8S2WFSS1RNZ7GPCX67YR039",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:03.375308+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "parent_id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:03.376155+00:00",
+              "last_updated": "2026-12-01T15:17:03.376155+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:03.375308+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "parent_id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:03.375346+00:00",
+              "last_updated": "2026-12-01T15:17:03.375346+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:03.376155+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:03.376155+00:00",
+      "localReceiptIso": "2026-12-01T15:17:03.383Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+            "parent_id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:03.379558+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "parent_id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:03.379626+00:00",
+              "last_updated": "2026-12-01T15:17:03.379626+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:01.371971+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "parent_id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:01.372062+00:00",
+              "last_updated": "2026-12-01T15:17:01.372062+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:03.379626+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:03.379626+00:00",
+      "localReceiptIso": "2026-12-01T15:17:03.383Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+            "parent_id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "parent_id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:05.382053+00:00",
+              "last_reported": "2026-12-01T15:17:05.382053+00:00",
+              "last_updated": "2026-12-01T15:17:05.382053+00:00",
+              "state": "360.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "parent_id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:03.374836+00:00",
+              "last_reported": "2026-12-01T15:17:03.374836+00:00",
+              "last_updated": "2026-12-01T15:17:03.374836+00:00",
+              "state": "10.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:05.382053+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:05.382053+00:00",
+      "localReceiptIso": "2026-12-01T15:17:05.387Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+            "parent_id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:05.382291+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "parent_id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:05.382327+00:00",
+              "last_updated": "2026-12-01T15:17:05.382327+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:01.368592+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WFSRG8A855DJG4H45FPG",
+                "parent_id": "01M8S2WDV4DYEBQH5RQBKQWPZ3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:01.369344+00:00",
+              "last_updated": "2026-12-01T15:17:01.369344+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:05.382327+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:05.382327+00:00",
+      "localReceiptIso": "2026-12-01T15:17:05.387Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+            "parent_id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "parent_id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:05.382859+00:00",
+              "last_reported": "2026-12-01T15:17:05.382859+00:00",
+              "last_updated": "2026-12-01T15:17:05.382859+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "parent_id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:03.375952+00:00",
+              "last_reported": "2026-12-01T15:17:03.375952+00:00",
+              "last_updated": "2026-12-01T15:17:03.375952+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:05.382859+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:05.382859+00:00",
+      "localReceiptIso": "2026-12-01T15:17:05.388Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+            "parent_id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:05.382291+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "parent_id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:05.382956+00:00",
+              "last_updated": "2026-12-01T15:17:05.382956+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:05.382291+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "parent_id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:05.382327+00:00",
+              "last_updated": "2026-12-01T15:17:05.382327+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:05.382956+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:05.382956+00:00",
+      "localReceiptIso": "2026-12-01T15:17:05.388Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+            "parent_id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:05.385957+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "parent_id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:05.386014+00:00",
+              "last_updated": "2026-12-01T15:17:05.386014+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:03.379558+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "parent_id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:03.379626+00:00",
+              "last_updated": "2026-12-01T15:17:03.379626+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:05.386014+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:05.386014+00:00",
+      "localReceiptIso": "2026-12-01T15:17:05.389Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+            "parent_id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "parent_id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:07.388555+00:00",
+              "last_reported": "2026-12-01T15:17:07.388555+00:00",
+              "last_updated": "2026-12-01T15:17:07.388555+00:00",
+              "state": "10.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "parent_id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:05.382053+00:00",
+              "last_reported": "2026-12-01T15:17:05.382053+00:00",
+              "last_updated": "2026-12-01T15:17:05.382053+00:00",
+              "state": "360.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:07.388555+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:07.388555+00:00",
+      "localReceiptIso": "2026-12-01T15:17:07.392Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+            "parent_id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:07.388928+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "parent_id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:07.388958+00:00",
+              "last_updated": "2026-12-01T15:17:07.388958+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:03.375308+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WHRF8F5JW7AN8PAZ0TS6",
+                "parent_id": "01M8S2WFSS1RNZ7GPCX67YR039",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:03.376155+00:00",
+              "last_updated": "2026-12-01T15:17:03.376155+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:07.388958+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:07.388958+00:00",
+      "localReceiptIso": "2026-12-01T15:17:07.393Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+            "parent_id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "parent_id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:07.389493+00:00",
+              "last_reported": "2026-12-01T15:17:07.389493+00:00",
+              "last_updated": "2026-12-01T15:17:07.389493+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "parent_id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:05.382859+00:00",
+              "last_reported": "2026-12-01T15:17:05.382859+00:00",
+              "last_updated": "2026-12-01T15:17:05.382859+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:07.389493+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:07.389493+00:00",
+      "localReceiptIso": "2026-12-01T15:17:07.395Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+            "parent_id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:07.388928+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "parent_id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:07.389615+00:00",
+              "last_updated": "2026-12-01T15:17:07.389615+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:07.388928+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "parent_id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:07.388958+00:00",
+              "last_updated": "2026-12-01T15:17:07.388958+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:07.389615+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:07.389615+00:00",
+      "localReceiptIso": "2026-12-01T15:17:07.395Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+            "parent_id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:07.392369+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "parent_id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:07.392419+00:00",
+              "last_updated": "2026-12-01T15:17:07.392419+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:05.385957+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "parent_id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:05.386014+00:00",
+              "last_updated": "2026-12-01T15:17:05.386014+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:07.392419+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:07.392419+00:00",
+      "localReceiptIso": "2026-12-01T15:17:07.395Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+            "parent_id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "parent_id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:09.394770+00:00",
+              "last_reported": "2026-12-01T15:17:09.394770+00:00",
+              "last_updated": "2026-12-01T15:17:09.394770+00:00",
+              "state": "360.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "parent_id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:07.388555+00:00",
+              "last_reported": "2026-12-01T15:17:07.388555+00:00",
+              "last_updated": "2026-12-01T15:17:07.388555+00:00",
+              "state": "10.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:09.394770+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:09.394770+00:00",
+      "localReceiptIso": "2026-12-01T15:17:09.399Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WQMJ3H00S56AMJ2A3083",
+            "parent_id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:09.395118+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "parent_id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:09.395159+00:00",
+              "last_updated": "2026-12-01T15:17:09.395159+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:05.382291+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WKQ6J41Z6TKE4PGWY82E",
+                "parent_id": "01M8S2WHRG6A7TXZJQXR888FZ2",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:05.382956+00:00",
+              "last_updated": "2026-12-01T15:17:05.382956+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:09.395159+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:09.395159+00:00",
+      "localReceiptIso": "2026-12-01T15:17:09.400Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WQMJ3H00S56AMJ2A3083",
+            "parent_id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "parent_id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:09.395951+00:00",
+              "last_reported": "2026-12-01T15:17:09.395951+00:00",
+              "last_updated": "2026-12-01T15:17:09.395951+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "parent_id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:07.389493+00:00",
+              "last_reported": "2026-12-01T15:17:07.389493+00:00",
+              "last_updated": "2026-12-01T15:17:07.389493+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:09.395951+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:09.395951+00:00",
+      "localReceiptIso": "2026-12-01T15:17:09.402Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WQMJ3H00S56AMJ2A3083",
+            "parent_id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:09.395118+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "parent_id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:09.396135+00:00",
+              "last_updated": "2026-12-01T15:17:09.396135+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:09.395118+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "parent_id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:09.395159+00:00",
+              "last_updated": "2026-12-01T15:17:09.395159+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:09.396135+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:09.396135+00:00",
+      "localReceiptIso": "2026-12-01T15:17:09.402Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+            "parent_id": "01M8S2WQMJ3H00S56AMJ2A3083",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:09.398818+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "parent_id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:09.398873+00:00",
+              "last_updated": "2026-12-01T15:17:09.398873+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:07.392369+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "parent_id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:07.392419+00:00",
+              "last_updated": "2026-12-01T15:17:07.392419+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:09.398873+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:09.398873+00:00",
+      "localReceiptIso": "2026-12-01T15:17:09.402Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+            "parent_id": "01M8S2WQMJ3H00S56AMJ2A3083",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "parent_id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:11.401379+00:00",
+              "last_reported": "2026-12-01T15:17:11.401379+00:00",
+              "last_updated": "2026-12-01T15:17:11.401379+00:00",
+              "state": "10.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "parent_id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:09.394770+00:00",
+              "last_reported": "2026-12-01T15:17:09.394770+00:00",
+              "last_updated": "2026-12-01T15:17:09.394770+00:00",
+              "state": "360.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:11.401379+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:11.401379+00:00",
+      "localReceiptIso": "2026-12-01T15:17:11.405Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WSK9KDNVC06MA18FEBY7",
+            "parent_id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:11.401760+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "parent_id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:11.401796+00:00",
+              "last_updated": "2026-12-01T15:17:11.401796+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:07.388928+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WNNWWKH046H9TWNEDYRZ",
+                "parent_id": "01M8S2WKQ7CWQKE14V83F7XRTT",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:07.389615+00:00",
+              "last_updated": "2026-12-01T15:17:07.389615+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:11.401796+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:11.401796+00:00",
+      "localReceiptIso": "2026-12-01T15:17:11.405Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WSK9KDNVC06MA18FEBY7",
+            "parent_id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "parent_id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:11.402347+00:00",
+              "last_reported": "2026-12-01T15:17:11.402347+00:00",
+              "last_updated": "2026-12-01T15:17:11.402347+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "parent_id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:09.395951+00:00",
+              "last_reported": "2026-12-01T15:17:09.395951+00:00",
+              "last_updated": "2026-12-01T15:17:09.395951+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:11.402347+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:11.402347+00:00",
+      "localReceiptIso": "2026-12-01T15:17:11.406Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WSK9KDNVC06MA18FEBY7",
+            "parent_id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:11.401760+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "parent_id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:11.402452+00:00",
+              "last_updated": "2026-12-01T15:17:11.402452+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:11.401760+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "parent_id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:11.401796+00:00",
+              "last_updated": "2026-12-01T15:17:11.401796+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:11.402452+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:11.402452+00:00",
+      "localReceiptIso": "2026-12-01T15:17:11.407Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WSKA2AGANKGPP89B22F3",
+            "parent_id": "01M8S2WSK9KDNVC06MA18FEBY7",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:11.405753+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "parent_id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:11.405802+00:00",
+              "last_updated": "2026-12-01T15:17:11.405802+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:09.398818+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "parent_id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:09.398873+00:00",
+              "last_updated": "2026-12-01T15:17:09.398873+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:11.405802+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:11.405802+00:00",
+      "localReceiptIso": "2026-12-01T15:17:11.408Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WSKA2AGANKGPP89B22F3",
+            "parent_id": "01M8S2WSK9KDNVC06MA18FEBY7",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "parent_id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:13.408639+00:00",
+              "last_reported": "2026-12-01T15:17:13.408639+00:00",
+              "last_updated": "2026-12-01T15:17:13.408639+00:00",
+              "state": "360.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "parent_id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:11.401379+00:00",
+              "last_reported": "2026-12-01T15:17:11.401379+00:00",
+              "last_updated": "2026-12-01T15:17:11.401379+00:00",
+              "state": "10.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:13.408639+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:13.408639+00:00",
+      "localReceiptIso": "2026-12-01T15:17:13.414Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WVJ01HE4H99M6BYMMF29",
+            "parent_id": "01M8S2WSKA2AGANKGPP89B22F3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:13.408928+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "parent_id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:13.408958+00:00",
+              "last_updated": "2026-12-01T15:17:13.408958+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:09.395118+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WQMJ3H00S56AMJ2A3083",
+                "parent_id": "01M8S2WNNXV62085Q3BVRHVFDJ",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:09.396135+00:00",
+              "last_updated": "2026-12-01T15:17:09.396135+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:13.408958+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:13.408958+00:00",
+      "localReceiptIso": "2026-12-01T15:17:13.415Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WVJ01HE4H99M6BYMMF29",
+            "parent_id": "01M8S2WSKA2AGANKGPP89B22F3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "parent_id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:13.409625+00:00",
+              "last_reported": "2026-12-01T15:17:13.409625+00:00",
+              "last_updated": "2026-12-01T15:17:13.409625+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "parent_id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:11.402347+00:00",
+              "last_reported": "2026-12-01T15:17:11.402347+00:00",
+              "last_updated": "2026-12-01T15:17:11.402347+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:13.409625+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:13.409625+00:00",
+      "localReceiptIso": "2026-12-01T15:17:13.416Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WVJ01HE4H99M6BYMMF29",
+            "parent_id": "01M8S2WSKA2AGANKGPP89B22F3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:13.408928+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "parent_id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:13.409758+00:00",
+              "last_updated": "2026-12-01T15:17:13.409758+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:13.408928+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "parent_id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:13.408958+00:00",
+              "last_updated": "2026-12-01T15:17:13.408958+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:13.409758+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:13.409758+00:00",
+      "localReceiptIso": "2026-12-01T15:17:13.416Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+            "parent_id": "01M8S2WVJ01HE4H99M6BYMMF29",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:13.412816+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "parent_id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:13.412864+00:00",
+              "last_updated": "2026-12-01T15:17:13.412864+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:11.405753+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "parent_id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:11.405802+00:00",
+              "last_updated": "2026-12-01T15:17:11.405802+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:13.412864+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:13.412864+00:00",
+      "localReceiptIso": "2026-12-01T15:17:13.416Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+            "parent_id": "01M8S2WVJ01HE4H99M6BYMMF29",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "parent_id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:15.415310+00:00",
+              "last_reported": "2026-12-01T15:17:15.415310+00:00",
+              "last_updated": "2026-12-01T15:17:15.415310+00:00",
+              "state": "10.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "parent_id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:13.408639+00:00",
+              "last_reported": "2026-12-01T15:17:13.408639+00:00",
+              "last_updated": "2026-12-01T15:17:13.408639+00:00",
+              "state": "360.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:15.415310+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:15.415310+00:00",
+      "localReceiptIso": "2026-12-01T15:17:15.420Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+            "parent_id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:15.415788+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "parent_id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:15.415855+00:00",
+              "last_updated": "2026-12-01T15:17:15.415855+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:11.401760+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WSK9KDNVC06MA18FEBY7",
+                "parent_id": "01M8S2WQMM9E7F94VTBT9JYE1K",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:11.402452+00:00",
+              "last_updated": "2026-12-01T15:17:11.402452+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:15.415855+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:15.415855+00:00",
+      "localReceiptIso": "2026-12-01T15:17:15.421Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+            "parent_id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "parent_id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:15.416544+00:00",
+              "last_reported": "2026-12-01T15:17:15.416544+00:00",
+              "last_updated": "2026-12-01T15:17:15.416544+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "parent_id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:13.409625+00:00",
+              "last_reported": "2026-12-01T15:17:13.409625+00:00",
+              "last_updated": "2026-12-01T15:17:13.409625+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:15.416544+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:15.416544+00:00",
+      "localReceiptIso": "2026-12-01T15:17:15.422Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+            "parent_id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:15.415788+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "parent_id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:15.416694+00:00",
+              "last_updated": "2026-12-01T15:17:15.416694+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:15.415788+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "parent_id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:15.415855+00:00",
+              "last_updated": "2026-12-01T15:17:15.415855+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:15.416694+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:15.416694+00:00",
+      "localReceiptIso": "2026-12-01T15:17:15.422Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WXGRB70NW98MG1GPMW9V",
+            "parent_id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:15.419835+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "parent_id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:15.419899+00:00",
+              "last_updated": "2026-12-01T15:17:15.419899+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:13.412816+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "parent_id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:13.412864+00:00",
+              "last_updated": "2026-12-01T15:17:13.412864+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:15.419899+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:15.419899+00:00",
+      "localReceiptIso": "2026-12-01T15:17:15.422Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WXGRB70NW98MG1GPMW9V",
+            "parent_id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "parent_id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:17.422619+00:00",
+              "last_reported": "2026-12-01T15:17:17.422619+00:00",
+              "last_updated": "2026-12-01T15:17:17.422619+00:00",
+              "state": "360.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "parent_id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:15.415310+00:00",
+              "last_reported": "2026-12-01T15:17:15.415310+00:00",
+              "last_updated": "2026-12-01T15:17:15.415310+00:00",
+              "state": "10.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:17.422619+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:17.422619+00:00",
+      "localReceiptIso": "2026-12-01T15:17:17.428Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WZFEMPSPMDGD2X803YTC",
+            "parent_id": "01M8S2WXGRB70NW98MG1GPMW9V",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:17.422893+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "parent_id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:17.422934+00:00",
+              "last_updated": "2026-12-01T15:17:17.422934+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:13.408928+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WVJ01HE4H99M6BYMMF29",
+                "parent_id": "01M8S2WSKA2AGANKGPP89B22F3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:13.409758+00:00",
+              "last_updated": "2026-12-01T15:17:13.409758+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:17.422934+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:17.422934+00:00",
+      "localReceiptIso": "2026-12-01T15:17:17.428Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WZFEMPSPMDGD2X803YTC",
+            "parent_id": "01M8S2WXGRB70NW98MG1GPMW9V",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "parent_id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:17.423455+00:00",
+              "last_reported": "2026-12-01T15:17:17.423455+00:00",
+              "last_updated": "2026-12-01T15:17:17.423455+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "parent_id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:15.416544+00:00",
+              "last_reported": "2026-12-01T15:17:15.416544+00:00",
+              "last_updated": "2026-12-01T15:17:15.416544+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:17.423455+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:17.423455+00:00",
+      "localReceiptIso": "2026-12-01T15:17:17.429Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WZFEMPSPMDGD2X803YTC",
+            "parent_id": "01M8S2WXGRB70NW98MG1GPMW9V",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:17.422893+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "parent_id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:17.423563+00:00",
+              "last_updated": "2026-12-01T15:17:17.423563+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:17.422893+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "parent_id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:17.422934+00:00",
+              "last_updated": "2026-12-01T15:17:17.422934+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:17.423563+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:17.423563+00:00",
+      "localReceiptIso": "2026-12-01T15:17:17.429Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+            "parent_id": "01M8S2WZFEMPSPMDGD2X803YTC",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:17.427075+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "parent_id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:17.427131+00:00",
+              "last_updated": "2026-12-01T15:17:17.427131+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:15.419835+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "parent_id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:15.419899+00:00",
+              "last_updated": "2026-12-01T15:17:15.419899+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:17.427131+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:17.427131+00:00",
+      "localReceiptIso": "2026-12-01T15:17:17.429Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+            "parent_id": "01M8S2WZFEMPSPMDGD2X803YTC",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "parent_id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:19.430126+00:00",
+              "last_reported": "2026-12-01T15:17:19.430126+00:00",
+              "last_updated": "2026-12-01T15:17:19.430126+00:00",
+              "state": "10.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "parent_id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:17.422619+00:00",
+              "last_reported": "2026-12-01T15:17:17.422619+00:00",
+              "last_updated": "2026-12-01T15:17:17.422619+00:00",
+              "state": "360.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:19.430126+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:19.430126+00:00",
+      "localReceiptIso": "2026-12-01T15:17:19.433Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+            "parent_id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:19.430472+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "parent_id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:19.430509+00:00",
+              "last_updated": "2026-12-01T15:17:19.430509+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:15.415788+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WXGQY3DC1SQDYC1NZE4M",
+                "parent_id": "01M8S2WVJ25AN0GRFNJ4G8TN9X",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:15.416694+00:00",
+              "last_updated": "2026-12-01T15:17:15.416694+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:19.430509+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:19.430509+00:00",
+      "localReceiptIso": "2026-12-01T15:17:19.435Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+            "parent_id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "parent_id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:19.431073+00:00",
+              "last_reported": "2026-12-01T15:17:19.431073+00:00",
+              "last_updated": "2026-12-01T15:17:19.431073+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "parent_id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:17.423455+00:00",
+              "last_reported": "2026-12-01T15:17:17.423455+00:00",
+              "last_updated": "2026-12-01T15:17:17.423455+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:19.431073+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:19.431073+00:00",
+      "localReceiptIso": "2026-12-01T15:17:19.435Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+            "parent_id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:19.430472+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "parent_id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:19.431187+00:00",
+              "last_updated": "2026-12-01T15:17:19.431187+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:19.430472+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "parent_id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:19.430509+00:00",
+              "last_updated": "2026-12-01T15:17:19.430509+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:19.431187+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:19.431187+00:00",
+      "localReceiptIso": "2026-12-01T15:17:19.436Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+            "parent_id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:19.433880+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "parent_id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:19.433933+00:00",
+              "last_updated": "2026-12-01T15:17:19.433933+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:17.427075+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "parent_id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:17.427131+00:00",
+              "last_updated": "2026-12-01T15:17:17.427131+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:19.433933+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:19.433933+00:00",
+      "localReceiptIso": "2026-12-01T15:17:19.436Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+            "parent_id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "parent_id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:21.435944+00:00",
+              "last_reported": "2026-12-01T15:17:21.435944+00:00",
+              "last_updated": "2026-12-01T15:17:21.435944+00:00",
+              "state": "360.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "parent_id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:19.430126+00:00",
+              "last_reported": "2026-12-01T15:17:19.430126+00:00",
+              "last_updated": "2026-12-01T15:17:19.430126+00:00",
+              "state": "10.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:21.435944+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:21.435944+00:00",
+      "localReceiptIso": "2026-12-01T15:17:21.439Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X3CW0FG14531BV24BADT",
+            "parent_id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:21.436291+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X3CW0FG14531BV24BADT",
+                "parent_id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:21.436332+00:00",
+              "last_updated": "2026-12-01T15:17:21.436332+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:17.422893+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2WZFEMPSPMDGD2X803YTC",
+                "parent_id": "01M8S2WXGRB70NW98MG1GPMW9V",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:17.423563+00:00",
+              "last_updated": "2026-12-01T15:17:17.423563+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:21.436332+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:21.436332+00:00",
+      "localReceiptIso": "2026-12-01T15:17:21.439Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X3CW0FG14531BV24BADT",
+            "parent_id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2X3CW0FG14531BV24BADT",
+                "parent_id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:21.436891+00:00",
+              "last_reported": "2026-12-01T15:17:21.436891+00:00",
+              "last_updated": "2026-12-01T15:17:21.436891+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "parent_id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:19.431073+00:00",
+              "last_reported": "2026-12-01T15:17:19.431073+00:00",
+              "last_updated": "2026-12-01T15:17:19.431073+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:21.436891+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:21.436891+00:00",
+      "localReceiptIso": "2026-12-01T15:17:21.440Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X3CW0FG14531BV24BADT",
+            "parent_id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:21.436291+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X3CW0FG14531BV24BADT",
+                "parent_id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:21.436985+00:00",
+              "last_updated": "2026-12-01T15:17:21.436985+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:21.436291+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X3CW0FG14531BV24BADT",
+                "parent_id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:21.436332+00:00",
+              "last_updated": "2026-12-01T15:17:21.436332+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:21.436985+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:21.436985+00:00",
+      "localReceiptIso": "2026-12-01T15:17:21.440Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+            "parent_id": "01M8S2X3CW0FG14531BV24BADT",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:21.439365+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "parent_id": "01M8S2X3CW0FG14531BV24BADT",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:21.439408+00:00",
+              "last_updated": "2026-12-01T15:17:21.439408+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:19.433880+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "parent_id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:19.433933+00:00",
+              "last_updated": "2026-12-01T15:17:19.433933+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:21.439408+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:21.439408+00:00",
+      "localReceiptIso": "2026-12-01T15:17:21.440Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+            "parent_id": "01M8S2X3CW0FG14531BV24BADT",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "parent_id": "01M8S2X3CW0FG14531BV24BADT",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:23.442443+00:00",
+              "last_reported": "2026-12-01T15:17:23.442443+00:00",
+              "last_updated": "2026-12-01T15:17:23.442443+00:00",
+              "state": "10.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "parent_id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:21.435944+00:00",
+              "last_reported": "2026-12-01T15:17:21.435944+00:00",
+              "last_updated": "2026-12-01T15:17:21.435944+00:00",
+              "state": "360.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:23.442443+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:23.442443+00:00",
+      "localReceiptIso": "2026-12-01T15:17:23.446Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X5BJJXR11P33QM9GFN7B",
+            "parent_id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:23.442872+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "parent_id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:23.442914+00:00",
+              "last_updated": "2026-12-01T15:17:23.442914+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:19.430472+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X1E6CEWP0HZY56RH3MZ3",
+                "parent_id": "01M8S2WZFF3XMNGY3SDM07N3C9",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:19.431187+00:00",
+              "last_updated": "2026-12-01T15:17:19.431187+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:23.442914+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:23.442914+00:00",
+      "localReceiptIso": "2026-12-01T15:17:23.447Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X5BJJXR11P33QM9GFN7B",
+            "parent_id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "parent_id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:23.443612+00:00",
+              "last_reported": "2026-12-01T15:17:23.443612+00:00",
+              "last_updated": "2026-12-01T15:17:23.443612+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2X3CW0FG14531BV24BADT",
+                "parent_id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:21.436891+00:00",
+              "last_reported": "2026-12-01T15:17:21.436891+00:00",
+              "last_updated": "2026-12-01T15:17:21.436891+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:23.443612+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:23.443612+00:00",
+      "localReceiptIso": "2026-12-01T15:17:23.447Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X5BJJXR11P33QM9GFN7B",
+            "parent_id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:23.442872+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "parent_id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:23.443749+00:00",
+              "last_updated": "2026-12-01T15:17:23.443749+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:23.442872+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "parent_id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:23.442914+00:00",
+              "last_updated": "2026-12-01T15:17:23.442914+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:23.443749+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:23.443749+00:00",
+      "localReceiptIso": "2026-12-01T15:17:23.447Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+            "parent_id": "01M8S2X5BJJXR11P33QM9GFN7B",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:23.446897+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "parent_id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:23.446956+00:00",
+              "last_updated": "2026-12-01T15:17:23.446956+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:21.439365+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "parent_id": "01M8S2X3CW0FG14531BV24BADT",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:21.439408+00:00",
+              "last_updated": "2026-12-01T15:17:21.439408+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:23.446956+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:23.446956+00:00",
+      "localReceiptIso": "2026-12-01T15:17:23.449Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+            "parent_id": "01M8S2X5BJJXR11P33QM9GFN7B",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "parent_id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:25.451093+00:00",
+              "last_reported": "2026-12-01T15:17:25.451093+00:00",
+              "last_updated": "2026-12-01T15:17:25.451093+00:00",
+              "state": "360.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "parent_id": "01M8S2X3CW0FG14531BV24BADT",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:23.442443+00:00",
+              "last_reported": "2026-12-01T15:17:23.442443+00:00",
+              "last_updated": "2026-12-01T15:17:23.442443+00:00",
+              "state": "10.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:25.451093+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:25.451093+00:00",
+      "localReceiptIso": "2026-12-01T15:17:25.457Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+            "parent_id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:25.451325+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+                "parent_id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:25.451352+00:00",
+              "last_updated": "2026-12-01T15:17:25.451352+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:21.436291+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X3CW0FG14531BV24BADT",
+                "parent_id": "01M8S2X1E7K0M6NJ81FFQQ5P3D",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:21.436985+00:00",
+              "last_updated": "2026-12-01T15:17:21.436985+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:25.451352+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:25.451352+00:00",
+      "localReceiptIso": "2026-12-01T15:17:25.457Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+            "parent_id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+                "parent_id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:25.451811+00:00",
+              "last_reported": "2026-12-01T15:17:25.451811+00:00",
+              "last_updated": "2026-12-01T15:17:25.451811+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "parent_id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:23.443612+00:00",
+              "last_reported": "2026-12-01T15:17:23.443612+00:00",
+              "last_updated": "2026-12-01T15:17:23.443612+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:25.451811+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:25.451811+00:00",
+      "localReceiptIso": "2026-12-01T15:17:25.458Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+            "parent_id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:25.451325+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+                "parent_id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:25.451899+00:00",
+              "last_updated": "2026-12-01T15:17:25.451899+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:25.451325+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+                "parent_id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:25.451352+00:00",
+              "last_updated": "2026-12-01T15:17:25.451352+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:25.451899+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:25.451899+00:00",
+      "localReceiptIso": "2026-12-01T15:17:25.458Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+            "parent_id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:25.454594+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+                "parent_id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:25.454648+00:00",
+              "last_updated": "2026-12-01T15:17:25.454648+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:23.446897+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "parent_id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:23.446956+00:00",
+              "last_updated": "2026-12-01T15:17:23.446956+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:25.454648+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:25.454648+00:00",
+      "localReceiptIso": "2026-12-01T15:17:25.458Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+            "parent_id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_number.living_lux",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+                "parent_id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:27.457319+00:00",
+              "last_reported": "2026-12-01T15:17:27.457319+00:00",
+              "last_updated": "2026-12-01T15:17:27.457319+00:00",
+              "state": "10.0"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "parent_id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:17:25.451093+00:00",
+              "last_reported": "2026-12-01T15:17:25.451093+00:00",
+              "last_updated": "2026-12-01T15:17:25.451093+00:00",
+              "state": "360.0"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:27.457319+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:27.457319+00:00",
+      "localReceiptIso": "2026-12-01T15:17:27.460Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X9916G16QS8Z05BBAQA2",
+            "parent_id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:27.457596+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X9916G16QS8Z05BBAQA2",
+                "parent_id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:27.457620+00:00",
+              "last_updated": "2026-12-01T15:17:27.457620+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:23.442872+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X5BJJXR11P33QM9GFN7B",
+                "parent_id": "01M8S2X3CXZDJB1ZFQVYBTG5HP",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:23.443749+00:00",
+              "last_updated": "2026-12-01T15:17:23.443749+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:27.457620+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:27.457620+00:00",
+      "localReceiptIso": "2026-12-01T15:17:27.460Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X9916G16QS8Z05BBAQA2",
+            "parent_id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2X9916G16QS8Z05BBAQA2",
+                "parent_id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:27.458127+00:00",
+              "last_reported": "2026-12-01T15:17:27.458127+00:00",
+              "last_updated": "2026-12-01T15:17:27.458127+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+                "parent_id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T15:17:25.451811+00:00",
+              "last_reported": "2026-12-01T15:17:25.451811+00:00",
+              "last_updated": "2026-12-01T15:17:25.451811+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:27.458127+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:27.458127+00:00",
+      "localReceiptIso": "2026-12-01T15:17:27.463Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X9916G16QS8Z05BBAQA2",
+            "parent_id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:27.457596+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X9916G16QS8Z05BBAQA2",
+                "parent_id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:27.458223+00:00",
+              "last_updated": "2026-12-01T15:17:27.458223+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:27.457596+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X9916G16QS8Z05BBAQA2",
+                "parent_id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:27.457620+00:00",
+              "last_updated": "2026-12-01T15:17:27.457620+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:27.458223+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:27.458223+00:00",
+      "localReceiptIso": "2026-12-01T15:17:27.463Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2X992YBDPGZ6V3PSKZJJ5",
+            "parent_id": "01M8S2X9916G16QS8Z05BBAQA2",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:27.460709+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X992YBDPGZ6V3PSKZJJ5",
+                "parent_id": "01M8S2X9916G16QS8Z05BBAQA2",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:27.460758+00:00",
+              "last_updated": "2026-12-01T15:17:27.460758+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:25.454594+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+                "parent_id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:25.454648+00:00",
+              "last_updated": "2026-12-01T15:17:25.454648+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:27.460758+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:27.460758+00:00",
+      "localReceiptIso": "2026-12-01T15:17:27.464Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2XB3YJPVPYBQ4099JMFFQ",
+            "parent_id": null,
+            "user_id": "44af0aae2dbd4212985390cbca66cebe"
+          },
+          "data": {
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:27.457596+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2XB3YJPVPYBQ4099JMFFQ",
+                "parent_id": null,
+                "user_id": "44af0aae2dbd4212985390cbca66cebe"
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:17:29.342955+00:00",
+              "last_reported": "2026-12-01T15:17:29.342955+00:00",
+              "last_updated": "2026-12-01T15:17:29.342955+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+                "id": "s1_a_light_on",
+                "last_triggered": "2026-12-01T15:17:27.457596+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X9916G16QS8Z05BBAQA2",
+                "parent_id": "01M8S2X7ACFR2CCSYJGFMYZXTT",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+              "last_changed": "2026-12-01T15:16:57.692791+00:00",
+              "last_reported": "2026-12-01T15:17:27.458223+00:00",
+              "last_updated": "2026-12-01T15:17:27.458223+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:29.342955+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:29.342955+00:00",
+      "localReceiptIso": "2026-12-01T15:17:29.346Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2XB3YJPVPYBQ4099JMFFQ",
+            "parent_id": null,
+            "user_id": "44af0aae2dbd4212985390cbca66cebe"
+          },
+          "data": {
+            "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:25.451325+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2XB3YJPVPYBQ4099JMFFQ",
+                "parent_id": null,
+                "user_id": "44af0aae2dbd4212985390cbca66cebe"
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:17:29.343152+00:00",
+              "last_reported": "2026-12-01T15:17:29.343152+00:00",
+              "last_updated": "2026-12-01T15:17:29.343152+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S1 B: lux above 300 turns the light off",
+                "id": "s1_b_light_off",
+                "last_triggered": "2026-12-01T15:17:25.451325+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S2X7AB5RJFZNFF7JM3TGX2",
+                "parent_id": "01M8S2X5BMR8PA6NX47ZRSDJW3",
+                "user_id": null
+              },
+              "entity_id": "automation.s1_b_lux_above_300_turns_the_light_off",
+              "last_changed": "2026-12-01T15:16:57.695267+00:00",
+              "last_reported": "2026-12-01T15:17:25.451899+00:00",
+              "last_updated": "2026-12-01T15:17:25.451899+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:29.343152+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:29.343152+00:00",
+      "localReceiptIso": "2026-12-01T15:17:29.348Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S2XB3YJPVPYBQ4099JMFFQ",
+            "parent_id": null,
+            "user_id": "44af0aae2dbd4212985390cbca66cebe"
+          },
+          "data": {
+            "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:27.460709+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2XB3YJPVPYBQ4099JMFFQ",
+                "parent_id": null,
+                "user_id": "44af0aae2dbd4212985390cbca66cebe"
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:17:29.344848+00:00",
+              "last_reported": "2026-12-01T15:17:29.344848+00:00",
+              "last_updated": "2026-12-01T15:17:29.344848+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "Sensor reporter (lux = ambient + 350 if light on)",
+                "id": "sensor_reporter",
+                "last_triggered": "2026-12-01T15:17:27.460709+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S2X992YBDPGZ6V3PSKZJJ5",
+                "parent_id": "01M8S2X9916G16QS8Z05BBAQA2",
+                "user_id": null
+              },
+              "entity_id": "automation.sensor_reporter_lux_ambient_350_if_light_on",
+              "last_changed": "2026-12-01T15:16:57.695832+00:00",
+              "last_reported": "2026-12-01T15:17:27.460758+00:00",
+              "last_updated": "2026-12-01T15:17:27.460758+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T15:17:29.344848+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T15:17:29.344848+00:00",
+      "localReceiptIso": "2026-12-01T15:17:29.348Z"
+    }
+  ],
+  "subscribedAtIso": "2026-12-01T15:16:59.329Z",
+  "t0HaIso": "2026-12-01T15:16:59.360149+00:00"
+}

@@ -1,0 +1,18 @@
+- id: s2_motion_light
+  alias: "S2 motion light (single)"
+  mode: single
+  trace:
+    stored_traces: 20
+  triggers:
+    - trigger: state
+      entity_id: input_boolean.living_motion
+      to: "on"
+  actions:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.living_light
+    - delay:
+        seconds: 10
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.living_light

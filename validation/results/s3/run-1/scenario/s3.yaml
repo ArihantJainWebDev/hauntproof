@@ -1,0 +1,15 @@
+- id: s3_door_alarm
+  alias: "S3 door open for 5 s turns the alarm on"
+  mode: single
+  trace:
+    stored_traces: 20
+  triggers:
+    - trigger: state
+      entity_id: input_boolean.front_door
+      to: "on"
+      for:
+        seconds: 5
+  actions:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.alarm

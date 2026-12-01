@@ -1,0 +1,182 @@
+{
+  "finalState": {
+    "input_boolean.alarm": "on",
+    "input_boolean.front_door": "on"
+  },
+  "trace": [
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "entityId": "input_boolean.front_door",
+          "kind": "Door",
+          "open": true
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 0,
+      "time": 0
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.front_door",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.front_door",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 1,
+      "time": 0
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "deltaMs": 3000,
+          "kind": "Advance"
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 2,
+      "time": 0
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "entityId": "input_boolean.front_door",
+          "kind": "Door",
+          "open": false
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 3,
+      "time": 3000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.front_door",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.front_door",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 4,
+      "time": 3000
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "deltaMs": 1000,
+          "kind": "Advance"
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 5,
+      "time": 3000
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "entityId": "input_boolean.front_door",
+          "kind": "Door",
+          "open": true
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 6,
+      "time": 4000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.front_door",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.front_door",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 7,
+      "time": 4000
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "deltaMs": 8000,
+          "kind": "Advance"
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 8,
+      "time": 4000
+    },
+    {
+      "channel": "timer",
+      "event": {
+        "id": "t2",
+        "kind": "TimerFired"
+      },
+      "index": 9,
+      "time": 9000
+    },
+    {
+      "cause": {
+        "automationId": "s3_door_alarm",
+        "causedByStep": 9,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "state input_boolean.front_door held for 5000 ms (for: wait expired)",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "id": "t2",
+        "kind": "TimerFired"
+      },
+      "index": 10,
+      "time": 9000
+    },
+    {
+      "cause": {
+        "automationId": "s3_door_alarm",
+        "causedByStep": 10,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "state input_boolean.front_door held for 5000 ms (for: wait expired)",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.alarm",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.alarm",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 11,
+      "time": 9000
+    }
+  ],
+  "warnings": []
+}

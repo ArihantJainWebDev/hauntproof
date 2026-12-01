@@ -1,0 +1,33 @@
+http:
+api:
+websocket_api:
+logger:
+  default: warning
+  logs:
+    homeassistant.setup: info
+    homeassistant.config: info
+    homeassistant.components.automation: info
+recorder:
+  commit_interval: 1
+automation: !include automations.yaml
+automation sensor_reporter: !include sensor_reporter.yaml
+input_boolean:
+  living_light:
+    name: "living_light"
+    initial: false
+  living_motion:
+    name: "living_motion"
+    initial: false
+input_number:
+  living_ambient:
+    name: "living_ambient"
+    initial: 10
+    min: 0
+    max: 1000
+    step: 1
+  living_lux:
+    name: "living_lux"
+    initial: 10
+    min: 0
+    max: 1000
+    step: 1

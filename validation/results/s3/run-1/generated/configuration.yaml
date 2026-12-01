@@ -1,0 +1,19 @@
+http:
+api:
+websocket_api:
+logger:
+  default: warning
+  logs:
+    homeassistant.setup: info
+    homeassistant.config: info
+    homeassistant.components.automation: info
+recorder:
+  commit_interval: 1
+automation: !include automations.yaml
+input_boolean:
+  front_door:
+    name: "front_door"
+    initial: false
+  alarm:
+    name: "alarm"
+    initial: false

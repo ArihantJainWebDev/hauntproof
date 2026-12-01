@@ -28,6 +28,6 @@ The real-HA columns stay empty until M9, when the validation harness runs these 
 
 | File | Scenario | Label | Real-HA result | Real-HA verdict |
 |---|---|---|---|---|
-| `S2-single.trace.json` | S2, `mode: single` | Hauntproof output, not an HA result | | |
-| `S2-restart.trace.json` | S2, `mode: restart` | Hauntproof output, not an HA result | | |
-| `S3.trace.json` | S3 | Hauntproof output, not an HA result | | |
+| `S2-single.trace.json` | S2, `mode: single` | Hauntproof output, not an HA result | [validation/REPORT.md](../../validation/REPORT.md) | agree |
+| `S2-restart.trace.json` | S2, `mode: restart` | Hauntproof output, not an HA result | [validation/REPORT.md](../../validation/REPORT.md) | agree |
+| `S3.trace.json` | S3 | Hauntproof output, not an HA result | [validation/REPORT.md](../../validation/REPORT.md) | agree |

@@ -1,0 +1,332 @@
+{
+  "agree": true,
+  "comparedWindowMs": 29000,
+  "diff": [],
+  "engineVersion": "0.0.0",
+  "entities": [
+    "input_boolean.living_light",
+    "input_boolean.living_motion",
+    "input_number.living_ambient",
+    "input_number.living_lux"
+  ],
+  "flips": {
+    "ha": {
+      "count": 15,
+      "offsets": [
+        3,
+        2009,
+        4015,
+        6022,
+        8029,
+        10035,
+        12042,
+        14049,
+        16056,
+        18063,
+        20071,
+        22076,
+        24083,
+        26091,
+        28098
+      ]
+    },
+    "hp": {
+      "count": 15,
+      "offsets": [
+        0,
+        2000,
+        4000,
+        6000,
+        8000,
+        10000,
+        12000,
+        14000,
+        16000,
+        18000,
+        20000,
+        22000,
+        24000,
+        26000,
+        28000
+      ]
+    }
+  },
+  "knownLimitations": [
+    "E-06: the Hauntproof environment model recomputes the lux sensor only when the computed lux changes; the HA Sensor_Reporter re-runs on every light or ambient Helper change.",
+    "Ambient is set by Ambient_Level (\"dark\") on the Hauntproof side, not by a number as the HA ambient Helper is.",
+    "E-01, E-05: the ambientLux override for \"dark\" (10 lx) differs from the engine default of 5 lx."
+  ],
+  "run": 4,
+  "scenarioId": "s1",
+  "scenarioSha256": "5aa064649b4764be3ea76235b01192599475564e624c7f5d9db4b4359bbdfd74",
+  "sequences": {
+    "ha": {
+      "input_boolean.living_light": [
+        {
+          "offsetMs": 3,
+          "value": "on"
+        },
+        {
+          "offsetMs": 2009,
+          "value": "off"
+        },
+        {
+          "offsetMs": 4015,
+          "value": "on"
+        },
+        {
+          "offsetMs": 6022,
+          "value": "off"
+        },
+        {
+          "offsetMs": 8029,
+          "value": "on"
+        },
+        {
+          "offsetMs": 10035,
+          "value": "off"
+        },
+        {
+          "offsetMs": 12042,
+          "value": "on"
+        },
+        {
+          "offsetMs": 14049,
+          "value": "off"
+        },
+        {
+          "offsetMs": 16056,
+          "value": "on"
+        },
+        {
+          "offsetMs": 18063,
+          "value": "off"
+        },
+        {
+          "offsetMs": 20071,
+          "value": "on"
+        },
+        {
+          "offsetMs": 22076,
+          "value": "off"
+        },
+        {
+          "offsetMs": 24083,
+          "value": "on"
+        },
+        {
+          "offsetMs": 26091,
+          "value": "off"
+        },
+        {
+          "offsetMs": 28098,
+          "value": "on"
+        }
+      ],
+      "input_boolean.living_motion": [
+        {
+          "offsetMs": 0,
+          "value": "on"
+        }
+      ],
+      "input_number.living_ambient": [],
+      "input_number.living_lux": [
+        {
+          "offsetMs": 2008,
+          "value": 360
+        },
+        {
+          "offsetMs": 4014,
+          "value": 10
+        },
+        {
+          "offsetMs": 6022,
+          "value": 360
+        },
+        {
+          "offsetMs": 8028,
+          "value": 10
+        },
+        {
+          "offsetMs": 10034,
+          "value": 360
+        },
+        {
+          "offsetMs": 12041,
+          "value": 10
+        },
+        {
+          "offsetMs": 14048,
+          "value": 360
+        },
+        {
+          "offsetMs": 16055,
+          "value": 10
+        },
+        {
+          "offsetMs": 18062,
+          "value": 360
+        },
+        {
+          "offsetMs": 20070,
+          "value": 10
+        },
+        {
+          "offsetMs": 22075,
+          "value": 360
+        },
+        {
+          "offsetMs": 24082,
+          "value": 10
+        },
+        {
+          "offsetMs": 26091,
+          "value": 360
+        },
+        {
+          "offsetMs": 28097,
+          "value": 10
+        }
+      ]
+    },
+    "hp": {
+      "input_boolean.living_light": [
+        {
+          "offsetMs": 0,
+          "value": "on"
+        },
+        {
+          "offsetMs": 2000,
+          "value": "off"
+        },
+        {
+          "offsetMs": 4000,
+          "value": "on"
+        },
+        {
+          "offsetMs": 6000,
+          "value": "off"
+        },
+        {
+          "offsetMs": 8000,
+          "value": "on"
+        },
+        {
+          "offsetMs": 10000,
+          "value": "off"
+        },
+        {
+          "offsetMs": 12000,
+          "value": "on"
+        },
+        {
+          "offsetMs": 14000,
+          "value": "off"
+        },
+        {
+          "offsetMs": 16000,
+          "value": "on"
+        },
+        {
+          "offsetMs": 18000,
+          "value": "off"
+        },
+        {
+          "offsetMs": 20000,
+          "value": "on"
+        },
+        {
+          "offsetMs": 22000,
+          "value": "off"
+        },
+        {
+          "offsetMs": 24000,
+          "value": "on"
+        },
+        {
+          "offsetMs": 26000,
+          "value": "off"
+        },
+        {
+          "offsetMs": 28000,
+          "value": "on"
+        },
+        {
+          "offsetMs": 30000,
+          "value": "off"
+        }
+      ],
+      "input_boolean.living_motion": [
+        {
+          "offsetMs": 0,
+          "value": "on"
+        }
+      ],
+      "input_number.living_ambient": [],
+      "input_number.living_lux": [
+        {
+          "offsetMs": 2000,
+          "value": 360
+        },
+        {
+          "offsetMs": 4000,
+          "value": 10
+        },
+        {
+          "offsetMs": 6000,
+          "value": 360
+        },
+        {
+          "offsetMs": 8000,
+          "value": 10
+        },
+        {
+          "offsetMs": 10000,
+          "value": 360
+        },
+        {
+          "offsetMs": 12000,
+          "value": 10
+        },
+        {
+          "offsetMs": 14000,
+          "value": 360
+        },
+        {
+          "offsetMs": 16000,
+          "value": 10
+        },
+        {
+          "offsetMs": 18000,
+          "value": 360
+        },
+        {
+          "offsetMs": 20000,
+          "value": 10
+        },
+        {
+          "offsetMs": 22000,
+          "value": 360
+        },
+        {
+          "offsetMs": 24000,
+          "value": 10
+        },
+        {
+          "offsetMs": 26000,
+          "value": 360
+        },
+        {
+          "offsetMs": 28000,
+          "value": 10
+        },
+        {
+          "offsetMs": 30000,
+          "value": 360
+        }
+      ]
+    }
+  },
+  "toleranceMs": 1000,
+  "windowEndMs": 30000
+}

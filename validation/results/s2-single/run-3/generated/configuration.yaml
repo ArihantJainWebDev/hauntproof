@@ -1,0 +1,19 @@
+http:
+api:
+websocket_api:
+logger:
+  default: warning
+  logs:
+    homeassistant.setup: info
+    homeassistant.config: info
+    homeassistant.components.automation: info
+recorder:
+  commit_interval: 1
+automation: !include automations.yaml
+input_boolean:
+  living_light:
+    name: "living_light"
+    initial: false
+  living_motion:
+    name: "living_motion"
+    initial: false

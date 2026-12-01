@@ -37,6 +37,12 @@ export const CLIENT_NAME = "hauntproof-validation";
 /** Lifespan of the long-lived access token, in days. */
 export const TOKEN_LIFESPAN_DAYS = 365;
 
+/** Onboarding owner username; the Run scrubs it from saved logs as `<HA_USER>`. */
+export const OWNER_USERNAME = "hauntproof";
+
+/** Onboarding owner display name; scrubbed like the username. */
+export const OWNER_NAME = "Hauntproof Validation";
+
 /** Default time allowed for the WebSocket token step (not a Scenario time; see the single-source check). */
 export const DEFAULT_WS_TIMEOUT_MS = 45_000;
 
@@ -228,8 +234,8 @@ export async function onboard(opts = {}, deps = {}) {
   const users = await postJson(fetchFn, `${baseUrl}/api/onboarding/users`, {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      name: "Hauntproof Validation",
-      username: "hauntproof",
+      name: OWNER_NAME,
+      username: OWNER_USERNAME,
       password,
       language: "en",
       client_id: CLIENT_ID,

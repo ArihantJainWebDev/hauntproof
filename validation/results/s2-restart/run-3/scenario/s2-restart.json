@@ -1,0 +1,21 @@
+{
+  "id": "s2-restart",
+  "usesLux": false,
+  "usesDoor": false,
+  "helpers": [
+    { "entityId": "input_boolean.living_light", "domain": "input_boolean", "role": "light", "initial": "off" },
+    { "entityId": "input_boolean.living_motion", "domain": "input_boolean", "role": "motion", "initial": "off" }
+  ],
+  "params": {},
+  "schedule": {
+    "stimuli": [
+      { "atMs": 0, "action": "input_boolean.turn_on", "entityId": "input_boolean.living_motion" },
+      { "atMs": 3000, "action": "input_boolean.turn_off", "entityId": "input_boolean.living_motion" },
+      { "atMs": 7000, "action": "input_boolean.turn_on", "entityId": "input_boolean.living_motion" }
+    ],
+    "endMs": 20000
+  },
+  "storedTracesPerAutomation": 20,
+  "expectedFromHaDocs": "expected from HA docs (docs/planning/07 §3.2, S2): \"`single`: light off at t10 while motion is on. `restart`: light off at t17.\"",
+  "seed": 42
+}

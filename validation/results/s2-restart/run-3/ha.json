@@ -1,0 +1,68 @@
+{
+  "automationsOn": {
+    "allOn": true,
+    "entities": [
+      "automation.s2_motion_light_restart"
+    ],
+    "status": 200
+  },
+  "driverCalls": [
+    {
+      "contextId": "01M8S6B6K8G0J85SF9J2NBSCE8",
+      "entityId": "input_boolean.living_motion",
+      "localSendIso": "2026-12-01T16:17:28.958Z",
+      "path": "/api/services/input_boolean/turn_on",
+      "scheduledAtMs": 0,
+      "sentAtMs": 0,
+      "status": 200
+    },
+    {
+      "contextId": "01M8S6B9A78SNYC1ESMEAGR8D9",
+      "entityId": "input_boolean.living_motion",
+      "localSendIso": "2026-12-01T16:17:31.973Z",
+      "path": "/api/services/input_boolean/turn_off",
+      "scheduledAtMs": 3000,
+      "sentAtMs": 3015,
+      "status": 200
+    },
+    {
+      "contextId": "01M8S6BD71YKZC1YK9EFZ6ZEGZ",
+      "entityId": "input_boolean.living_motion",
+      "localSendIso": "2026-12-01T16:17:35.967Z",
+      "path": "/api/services/input_boolean/turn_on",
+      "scheduledAtMs": 7000,
+      "sentAtMs": 7009,
+      "status": 200
+    }
+  ],
+  "files": {
+    "generated": "generated/",
+    "haCheckConfig": "ha-check-config.txt",
+    "haContainerLog": "ha-container-log.txt",
+    "haTraces": "ha-traces/",
+    "rawCapture": "raw-capture.json",
+    "scenario": "scenario/"
+  },
+  "finishedAtIso": "2026-12-01T16:17:49.782Z",
+  "flipsSeen": 2,
+  "gitCommit": "3b88779d875c4c1fb1d5951eb0580aaa4775a75a",
+  "haVersion": "2026.11.3",
+  "imageDigest": "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847",
+  "nodeVersion": "v24.21.0",
+  "run": 3,
+  "safetyStop": {
+    "automations": [
+      "automation.s2_motion_light_restart"
+    ],
+    "offsetMs": 20005,
+    "reason": "schedule_end"
+  },
+  "scenarioId": "s2-restart",
+  "scenarioSha256": "a38c68701eac616d649f3984340950fb592fb617079fcf5caddcdd56a2f886b6",
+  "schema": "hauntproof.ha-run/1",
+  "status": "completed",
+  "statusReason": null,
+  "t0HaIso": "2026-12-01T16:17:29.193240+00:00",
+  "warnings": [],
+  "windowEndMs": 20000
+}

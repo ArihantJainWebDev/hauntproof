@@ -1,0 +1,179 @@
+{
+  "blueprint_inputs": null,
+  "config": {
+    "actions": [
+      {
+        "action": "input_boolean.turn_on",
+        "target": {
+          "entity_id": "input_boolean.living_light"
+        }
+      },
+      {
+        "delay": {
+          "seconds": 10
+        }
+      },
+      {
+        "action": "input_boolean.turn_off",
+        "target": {
+          "entity_id": "input_boolean.living_light"
+        }
+      }
+    ],
+    "alias": "S2 motion light (restart)",
+    "id": "s2_motion_light",
+    "mode": "restart",
+    "trace": {
+      "stored_traces": 20
+    },
+    "triggers": [
+      {
+        "entity_id": "input_boolean.living_motion",
+        "to": "on",
+        "trigger": "state"
+      }
+    ]
+  },
+  "context": {
+    "id": "01M8S6BD72QSRZ25YCR7KEXQN0",
+    "parent_id": "01M8S6BD71YKZC1YK9EFZ6ZEGZ",
+    "user_id": null
+  },
+  "domain": "automation",
+  "item_id": "s2_motion_light",
+  "last_step": "action/2",
+  "run_id": "a7d686db626b4ffcb1061df685a6245b",
+  "script_execution": "finished",
+  "state": "stopped",
+  "timestamp": {
+    "finish": "2026-12-01T16:17:45.975204+00:00",
+    "start": "2026-12-01T16:17:35.970328+00:00"
+  },
+  "trace": {
+    "action/0": [
+      {
+        "changed_variables": {
+          "context": {
+            "id": "01M8S6BD72QSRZ25YCR7KEXQN0",
+            "parent_id": "01M8S6BD71YKZC1YK9EFZ6ZEGZ",
+            "user_id": null
+          }
+        },
+        "path": "action/0",
+        "result": {
+          "params": {
+            "domain": "input_boolean",
+            "service": "turn_on",
+            "service_data": {},
+            "target": {
+              "entity_id": [
+                "input_boolean.living_light"
+              ]
+            }
+          },
+          "running_script": false
+        },
+        "timestamp": "2026-12-01T16:17:35.972591+00:00"
+      }
+    ],
+    "action/1": [
+      {
+        "path": "action/1",
+        "result": {
+          "delay": 10,
+          "done": true
+        },
+        "timestamp": "2026-12-01T16:17:35.973152+00:00"
+      }
+    ],
+    "action/2": [
+      {
+        "path": "action/2",
+        "result": {
+          "params": {
+            "domain": "input_boolean",
+            "service": "turn_off",
+            "service_data": {},
+            "target": {
+              "entity_id": [
+                "input_boolean.living_light"
+              ]
+            }
+          },
+          "running_script": false
+        },
+        "timestamp": "2026-12-01T16:17:45.974436+00:00"
+      }
+    ],
+    "trigger/0": [
+      {
+        "changed_variables": {
+          "this": {
+            "attributes": {
+              "current": 1,
+              "friendly_name": "S2 motion light (restart)",
+              "id": "s2_motion_light",
+              "last_triggered": "2026-12-01T16:17:29.193577+00:00",
+              "mode": "restart"
+            },
+            "context": {
+              "id": "01M8S6B6K9T08QC8KA185HXB7Z",
+              "parent_id": "01M8S6B6K8G0J85SF9J2NBSCE8",
+              "user_id": null
+            },
+            "entity_id": "automation.s2_motion_light_restart",
+            "last_changed": "2026-12-01T16:17:25.730595+00:00",
+            "last_reported": "2026-12-01T16:17:29.194940+00:00",
+            "last_updated": "2026-12-01T16:17:29.193615+00:00",
+            "state": "on"
+          },
+          "trigger": {
+            "alias": null,
+            "attribute": null,
+            "description": "state of input_boolean.living_motion",
+            "entity_id": "input_boolean.living_motion",
+            "for": null,
+            "from_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S6B9A78SNYC1ESMEAGR8D9",
+                "parent_id": null,
+                "user_id": "2608e328c38c4c8b90bd52b54ee96d06"
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T16:17:31.976040+00:00",
+              "last_reported": "2026-12-01T16:17:31.976040+00:00",
+              "last_updated": "2026-12-01T16:17:31.976040+00:00",
+              "state": "off"
+            },
+            "id": "0",
+            "idx": "0",
+            "platform": "state",
+            "to_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S6BD71YKZC1YK9EFZ6ZEGZ",
+                "parent_id": null,
+                "user_id": "2608e328c38c4c8b90bd52b54ee96d06"
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T16:17:35.970231+00:00",
+              "last_reported": "2026-12-01T16:17:35.970231+00:00",
+              "last_updated": "2026-12-01T16:17:35.970231+00:00",
+              "state": "on"
+            }
+          }
+        },
+        "path": "trigger/0",
+        "timestamp": "2026-12-01T16:17:35.970370+00:00"
+      }
+    ]
+  },
+  "trigger": "state of input_boolean.living_motion"
+}

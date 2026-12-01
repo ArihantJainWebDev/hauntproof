@@ -1,0 +1,27 @@
+{
+  "id": "s1",
+  "usesLux": true,
+  "usesDoor": false,
+  "helpers": [
+    { "entityId": "input_boolean.living_light", "domain": "input_boolean", "role": "light", "initial": "off" },
+    { "entityId": "input_boolean.living_motion", "domain": "input_boolean", "role": "motion", "initial": "off" },
+    { "entityId": "input_number.living_ambient", "domain": "input_number", "role": "ambient", "initial": "10", "min": 0, "max": 1000, "step": 1 },
+    { "entityId": "input_number.living_lux", "domain": "input_number", "role": "lux", "initial": "10", "min": 0, "max": 1000, "step": 1 }
+  ],
+  "params": {
+    "ambientLux": 10,
+    "ambientLevel": "dark",
+    "lightContributionLux": 350,
+    "reportIntervalMs": 2000,
+    "deadbandLux": 0
+  },
+  "schedule": {
+    "stimuli": [
+      { "atMs": 0, "action": "input_boolean.turn_on", "entityId": "input_boolean.living_motion" }
+    ],
+    "endMs": 30000
+  },
+  "storedTracesPerAutomation": 50,
+  "expectedFromHaDocs": "expected from HA docs: Oscillation at about one flip per 2 s: light on → (2 s) lux 360 → B off → (2 s) lux 10 → A on → … The oscillation monitor fires. The flip count over 30 s is compared.",
+  "seed": 42
+}

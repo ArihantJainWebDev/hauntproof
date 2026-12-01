@@ -1,0 +1,68 @@
+{
+  "automationsOn": {
+    "allOn": true,
+    "entities": [
+      "automation.s3_door_open_for_5_s_turns_the_alarm_on"
+    ],
+    "status": 200
+  },
+  "driverCalls": [
+    {
+      "contextId": "01M8S6K3E96G35M73DE2E03M3B",
+      "entityId": "input_boolean.front_door",
+      "localSendIso": "2026-12-01T16:21:48.091Z",
+      "path": "/api/services/input_boolean/turn_on",
+      "scheduledAtMs": 0,
+      "sentAtMs": 0,
+      "status": 200
+    },
+    {
+      "contextId": "01M8S6K6C322T3SR285QZC4FPA",
+      "entityId": "input_boolean.front_door",
+      "localSendIso": "2026-12-01T16:21:51.104Z",
+      "path": "/api/services/input_boolean/turn_off",
+      "scheduledAtMs": 3000,
+      "sentAtMs": 3013,
+      "status": 200
+    },
+    {
+      "contextId": "01M8S6K7BBY658APRJJ1C0JKT2",
+      "entityId": "input_boolean.front_door",
+      "localSendIso": "2026-12-01T16:21:52.102Z",
+      "path": "/api/services/input_boolean/turn_on",
+      "scheduledAtMs": 4000,
+      "sentAtMs": 4011,
+      "status": 200
+    }
+  ],
+  "files": {
+    "generated": "generated/",
+    "haCheckConfig": "ha-check-config.txt",
+    "haContainerLog": "ha-container-log.txt",
+    "haTraces": "ha-traces/",
+    "rawCapture": "raw-capture.json",
+    "scenario": "scenario/"
+  },
+  "finishedAtIso": "2026-12-01T16:22:00.966Z",
+  "flipsSeen": 0,
+  "gitCommit": "c9924d69044730a3d27cf409e2d618f7121b4cae",
+  "haVersion": "2026.11.3",
+  "imageDigest": "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847",
+  "nodeVersion": "v24.21.0",
+  "run": 1,
+  "safetyStop": {
+    "automations": [
+      "automation.s3_door_open_for_5_s_turns_the_alarm_on"
+    ],
+    "offsetMs": 12012,
+    "reason": "schedule_end"
+  },
+  "scenarioId": "s3",
+  "scenarioSha256": "35a360fbcba6ad2c5cffc16a267e39d976f6aa07cea624416d234e37d12c321c",
+  "schema": "hauntproof.ha-run/1",
+  "status": "completed",
+  "statusReason": null,
+  "t0HaIso": "2026-12-01T16:21:48.105525+00:00",
+  "warnings": [],
+  "windowEndMs": 12000
+}

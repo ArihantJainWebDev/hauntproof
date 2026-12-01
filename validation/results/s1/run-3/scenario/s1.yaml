@@ -1,0 +1,36 @@
+- id: s1_a_light_on
+  alias: "S1 A: motion on or lux below 50 turns the light on"
+  mode: single
+  trace:
+    stored_traces: 50
+  triggers:
+    - trigger: state
+      entity_id: input_boolean.living_motion
+      to: "on"
+    - trigger: numeric_state
+      entity_id: input_number.living_lux
+      below: 50
+  conditions:
+    - condition: state
+      entity_id: input_boolean.living_motion
+      state: "on"
+    - condition: numeric_state
+      entity_id: input_number.living_lux
+      below: 50
+  actions:
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.living_light
+- id: s1_b_light_off
+  alias: "S1 B: lux above 300 turns the light off"
+  mode: single
+  trace:
+    stored_traces: 50
+  triggers:
+    - trigger: numeric_state
+      entity_id: input_number.living_lux
+      above: 300
+  actions:
+    - action: input_boolean.turn_off
+      target:
+        entity_id: input_boolean.living_light

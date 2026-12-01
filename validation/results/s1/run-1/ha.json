@@ -1,0 +1,33 @@
+{
+  "automationsOn": {
+    "allOn": false,
+    "entities": [],
+    "status": 400
+  },
+  "files": {
+    "generated": "generated/",
+    "haTraces": "ha-traces/",
+    "rawCapture": "raw-capture.json",
+    "scenario": "scenario/"
+  },
+  "finishedAtIso": "2026-12-01T14:39:49.578Z",
+  "gitCommit": "4d43b33686513a33b9ef38f4d63aa4af85e5f30e",
+  "haVersion": "2026.11.3",
+  "imageDigest": "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847",
+  "nodeVersion": "v24.21.0",
+  "run": 1,
+  "safetyStop": {
+    "automations": [],
+    "offsetMs": 0,
+    "reason": "error"
+  },
+  "scenarioId": "s1",
+  "scenarioSha256": "5aa064649b4764be3ea76235b01192599475564e624c7f5d9db4b4359bbdfd74",
+  "schema": "hauntproof.ha-run/1",
+  "status": "failed",
+  "statusReason": "automations_not_on",
+  "warnings": [
+    "automations_not_on: automation.turn_on returned HTTP 400; entities: none",
+    "safety_stop: automation.turn_off returned HTTP 400"
+  ]
+}
