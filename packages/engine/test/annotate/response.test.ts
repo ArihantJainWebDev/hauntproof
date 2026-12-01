@@ -134,7 +134,7 @@ describe("unmet response (Req 10; Hauntproof output, not an HA result)", () => {
         alias: "Lock when everyone leaves",
         verdict: "condition_failed",
         step: run.index,
-        text: `"Lock when everyone leaves" fired at step ${run.index + 1} but did not run: condition 1 failed (person.sam is home, needs not_home: failed)`,
+        text: `"Lock when everyone leaves" fired at step ${run.index + 1} but did not run: condition 1 failed (person.sam is home, needs not_home)`,
       },
     ]);
     expect(a.violation).toMatchObject({ source: "response", entityId: "lock.front_door", anchorStep: k });

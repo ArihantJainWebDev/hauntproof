@@ -18,7 +18,9 @@ import { explainUnmet } from "./response";
 import { setup } from "./setup";
 import {
   automationLine,
+  automationLineIgnored,
   automationLineSkipped,
+  checkText,
   conditionSummary,
   envLine,
   luxSuffix,
@@ -290,6 +292,7 @@ export function annotateCounterexample(input: AnnotateInput): AnnotateResult {
         const a = part.automation!;
         const name = nameById(a.automationId);
         if (a.outcome === "skipped_conditions_failed") return automationLineSkipped(name, a.triggerText, a.outcomeText, failedLeavesOf(part));
+        if (a.outcome === "ignored_already_running") return automationLineIgnored(name, a.triggerText, a.outcomeText);
         const top = automationOf(a.automationId)?.conditions.length ?? a.conditions.length;
         return automationLine(name, a.triggerText, conditionSummary(top), a.outcomeText);
       }
@@ -319,7 +322,7 @@ export function annotateCounterexample(input: AnnotateInput): AnnotateResult {
   return { ok: true, annotation };
 }
 
-/** Texts of the evaluated leaves under the failing top-level condition (all failed leaves when not exact). */
+/** Checks (leaf texts without their verdict) under the failing top-level condition; all failed leaves when not exact. */
 function failedLeavesOf(part: Part): string[] {
   const a = part.automation;
   if (a === undefined) return [];
@@ -328,7 +331,7 @@ function failedLeavesOf(part: Part): string[] {
     a.conditionsExact && ft !== null
       ? a.conditions.filter((c) => c.evaluated && (c.path === String(ft) || c.path.startsWith(`${ft}.`)))
       : a.conditions.filter((c) => c.passed === false);
-  return failed.map((c) => c.text);
+  return failed.map((c) => checkText(c.text));
 }
 
 /** A state line from the raw step, for steps the pass could not classify. */

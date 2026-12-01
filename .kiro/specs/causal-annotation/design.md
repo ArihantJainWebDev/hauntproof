@@ -497,7 +497,7 @@ The forward pass records `evalCondition` truth per step only when the violation 
 Responder texts:
 
 - `ran`: `"<name>" ran at step K: <outcomeText>`.
-- `condition_failed`: `"<name>" fired at step K but did not run: condition N failed (<leaf texts>)`.
+- `condition_failed`: `"<name>" fired at step K but did not run: condition N failed (<checks>)`, with the same checks as the step line.
 - `never_triggered`: `"<name>" never fired between step K and the deadline`.
 
 `text`: `<entity> was not <state> within D of step K. Automations that can set it: <responder texts joined by "; ">.`, or `<entity> was not <state> within D of step K. No automation in these automations sets <entity> to <state>.`
@@ -521,8 +521,9 @@ Responder texts:
 | timer `wait_expiry` | `The for: wait of <name> ended.` |
 | timer `delay_end` | `A delay in <name> ended (run started at step K).` |
 | timer `unclassified` | `Timer <id> fired; no state changed at this step.` |
-| automation, run not skipped | `<name> fired: <triggerText>; <summary>; <outcomeText>.` with `<summary>` = `no conditions`, `1 condition passed` or `N conditions passed` (N top-level conditions) |
-| automation, `skipped_conditions_failed` | `<name> fired: <triggerText>; <outcomeText> (<texts of the evaluated leaves under condition N, joined by "; ">).` |
+| automation, run started or restarted | `<name> fired: <triggerText>; <summary>; <outcomeText>.` with `<summary>` = `no conditions`, `1 condition passed` or `N conditions passed` (N top-level conditions) |
+| automation, `skipped_conditions_failed` | `<name> was triggered (<triggerText>) but <outcomeText> (<checks>).`, where `<checks>` are the evaluated leaves under condition N without their `: failed` / `: passed` verdict, joined by "; " |
+| automation, `ignored_already_running` | `<name> was triggered (<triggerText>) but was <outcomeText>.` |
 | state, automation cause | `<name> turned <entity> on\|off.` for `on`/`off`, `<name> locked\|unlocked <entity>.`, else `<name> set <entity> to <new>.`; then `<lux>` |
 | state, environment cause | `<entity>: <old> → <new>, from the <Motion\|Presence\|Door\|ManualToggle> command (step K).` or `…, from the sensor report (step K).`; then `<lux>` |
 | state, no cause | `<entity>: <old> → <new>.`; then `<lux>` |
@@ -559,7 +560,7 @@ Commands: `SetAmbient(living_room, dark)`, `Motion(living_room, on)`, `Advance(1
 | 0 | 0 | env SetAmbient | `Ambient light in Living room set to dark. Living room modelled lux not set → 5.` |
 | 1 | 0 | env Motion | `Motion detected in Living room.` |
 | 2 | 0 | state motion off → on | `binary_sensor.living_room_motion: off → on, from the Motion command (step 2).` |
-| 3 | 0 | automation, skipped | `"Living room dark and motion light on" fired: state binary_sensor.living_room_motion changed off → on (to: on); did not run: condition 2 failed (sensor.living_room_lux is unknown, needs below 50: failed).` |
+| 3 | 0 | automation, skipped | `"Living room dark and motion light on" was triggered (state binary_sensor.living_room_motion changed off → on (to: on)) but did not run: condition 2 failed (sensor.living_room_lux is unknown, needs below 50).` |
 | 4 | 0 | env Advance | `Time advances 10 minutes.` |
 | 5 | 2 000 | report 5 | `sensor.living_room_lux reports 5, 2 seconds after ambient light in Living room was set to dark (step 1).` |
 | 6 | 2 000 | state sensor unknown → 5 | `sensor.living_room_lux: unknown → 5, from the sensor report (step 6).` |

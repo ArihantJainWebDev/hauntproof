@@ -245,9 +245,20 @@ export function automationLine(name: string, triggerText: string, summary: strin
   return `${name} fired: ${triggerText}; ${summary}; ${outcome}.`;
 }
 
-export function automationLineSkipped(name: string, triggerText: string, outcome: string, failedLeaves: readonly string[]): string {
-  const detail = failedLeaves.length > 0 ? ` (${failedLeaves.join("; ")})` : "";
-  return `${name} fired: ${triggerText}; ${outcome}${detail}.`;
+/** A leaf's text without its ": passed" / ": failed" verdict, for the check named in a line. */
+export function checkText(leafText: string): string {
+  return leafText.replace(/: (passed|failed)$/, "");
+}
+
+/** `"A" was triggered (<trigger>) but did not run: condition 2 failed (<check>).` */
+export function automationLineSkipped(name: string, triggerText: string, outcome: string, checks: readonly string[]): string {
+  const detail = checks.length > 0 ? ` (${checks.join("; ")})` : "";
+  return `${name} was triggered (${triggerText}) but ${outcome}${detail}.`;
+}
+
+/** `"A" was triggered (<trigger>) but was ignored: already running (mode: single).` */
+export function automationLineIgnored(name: string, triggerText: string, outcome: string): string {
+  return `${name} was triggered (${triggerText}) but was ${outcome}.`;
 }
 
 /** "turned light.x on", "locked lock.x", "set x to y". */

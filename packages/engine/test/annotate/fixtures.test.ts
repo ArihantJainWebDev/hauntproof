@@ -81,6 +81,12 @@ describe("S2: single and restart (Req 15.2; Hauntproof output, not an HA result)
     expectWhyEverywhere(a);
     const runs = a.steps.filter((s) => s.automation !== undefined);
     expect(runs.map((s) => s.automation!.outcomeText)).toEqual(["run started", outcome]);
+    const retrigger = "state binary_sensor.hall_motion changed off → on (to: on)";
+    expect(baseLine(runs[1]!)).toBe(
+      outcome.startsWith("ignored")
+        ? `"S2 motion light" was triggered (${retrigger}) but was ignored: already running (mode: single).`
+        : `"S2 motion light" fired: ${retrigger}; no conditions; ${outcome}.`,
+    );
     const timer = a.steps.find((s) => s.what.kind === "timer")!;
     expect(timer.time).toBe(offAt);
     expect(timer.what.kind === "timer" && timer.what.timer.kind).toBe("delay_end");

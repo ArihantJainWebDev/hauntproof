@@ -124,7 +124,10 @@ describe("conditions on a simulator trace (Hauntproof output, not an HA result)"
     expect(runs.map((s) => s.automation!.outcome)).toEqual(["skipped_conditions_failed", "started"]);
     expect(runs.every((s) => s.automation!.conditionsExact)).toBe(true);
     expect(runs[0]!.automation!.outcomeText).toBe("did not run: condition 2 failed");
-    expect(runs[0]!.line).toContain("(sensor.lux is unknown, needs below 50: failed)");
+    expect(runs[0]!.line).toBe(
+      "lamp was triggered (state binary_sensor.m changed off → on (to: on)) but did not run: condition 2 failed (sensor.lux is unknown, needs below 50).",
+    );
+    expect(runs[1]!.line).toBe("lamp fired: numeric_state sensor.lux crossed below 50 (now 5); 2 conditions passed; run started.");
     expect(runs[1]!.automation!.conditions.map((c) => c.text)).toEqual(["binary_sensor.m is on, needs on: passed", "sensor.lux is 5, needs below 50: passed"]);
     expect(r.annotation.notes).toEqual([]);
   });

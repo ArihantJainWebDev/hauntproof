@@ -86,9 +86,16 @@ describe("step lines (Req 11.3 to 11.6)", () => {
     expect(t.automationLine('"A"', "state m changed off → on", t.conditionSummary(0), "run started")).toBe('"A" fired: state m changed off → on; no conditions; run started.');
     expect(t.conditionSummary(1)).toBe("1 condition passed");
     expect(t.conditionSummary(2)).toBe("2 conditions passed");
-    expect(t.automationLineSkipped("a", "x", "did not run: condition 2 failed", ["l is unknown, needs below 50: failed"])).toBe(
-      "a fired: x; did not run: condition 2 failed (l is unknown, needs below 50: failed).",
+    expect(t.automationLineSkipped('"A"', "state m changed off → on", "did not run: condition 2 failed", ["l is unknown, needs below 50"])).toBe(
+      '"A" was triggered (state m changed off → on) but did not run: condition 2 failed (l is unknown, needs below 50).',
     );
+    expect(t.automationLineSkipped("a", "x", "did not run: a condition failed", [])).toBe("a was triggered (x) but did not run: a condition failed.");
+    expect(t.automationLineIgnored('"A"', "state m changed off → on (to: on)", "ignored: already running (mode: single)")).toBe(
+      '"A" was triggered (state m changed off → on (to: on)) but was ignored: already running (mode: single).',
+    );
+    expect(t.checkText("l is unknown, needs below 50: failed")).toBe("l is unknown, needs below 50");
+    expect(t.checkText("opaque condition (seeded choice): passed")).toBe("opaque condition (seeded choice)");
+    expect(t.checkText("l needs on: not evaluated")).toBe("l needs on: not evaluated");
   });
   it("writes state lines for each cause and value kind", () => {
     expect(t.stateLineAutomation('"A"', "light.l", "on")).toBe('"A" turned light.l on.');
