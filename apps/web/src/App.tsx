@@ -1,4 +1,8 @@
 import { useEffect, useState } from "react";
+import { CSPProvider } from "@base-ui/react/csp-provider";
+import { Tooltip } from "@base-ui/react/tooltip";
+import { MotionConfig } from "motion/react";
+import { Toaster } from "./components/Toaster";
 import { Landing } from "./features/landing/Landing";
 import { Workspace } from "./features/workspace/Workspace";
 import { parseRoute, type Route } from "./route";
@@ -20,7 +24,17 @@ function useHashRoute(): Route {
 export default function App() {
   const route = useHashRoute();
   const [theme, setTheme] = useTheme();
-  return route.screen === "investigate"
-    ? <Workspace key={`${route.sample ?? ""}|${route.share ?? ""}`} route={route} setTheme={setTheme} theme={theme} />
-    : <Landing setTheme={setTheme} theme={theme} />;
+  return (
+    // Base UI never renders inline <style> elements, which the CSP blocks; motion follows prefers-reduced-motion.
+    <CSPProvider disableStyleElements>
+      <MotionConfig reducedMotion="user">
+        <Tooltip.Provider delay={400}>
+          {route.screen === "investigate"
+            ? <Workspace key={`${route.sample ?? ""}|${route.share ?? ""}`} route={route} setTheme={setTheme} theme={theme} />
+            : <Landing setTheme={setTheme} theme={theme} />}
+          <Toaster theme={theme} />
+        </Tooltip.Provider>
+      </MotionConfig>
+    </CSPProvider>
+  );
 }

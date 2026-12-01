@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { TraceStep } from "@hauntproof/engine";
 import { REPLAY_IDLE, playbackDelay, replayReducer, type ReplayAction, type ReplayState } from "../src/features/replay/replayReducer";
@@ -163,19 +163,36 @@ describe("replay units", () => {
 
   it("the timer is cleared on close, so nothing fires after unmount", () => {
     vi.useFakeTimers();
-    const set = vi.spyOn(window, "setTimeout");
-    const clear = vi.spyOn(window, "clearTimeout");
-    const finding = mockLuxLoopFinding(42);
-    const { unmount } = render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock layout={mockLayout} onClose={() => {}} />);
-    fireEvent.click(screen.getByRole("button", { name: "Play" }));
-    act(() => vi.advanceTimersByTime(450));
-    expect(screen.getByText("step 2 of 22")).toBeTruthy();
-    unmount();
-    // Every playback timer (delay of at least 450 ms) was cleared.
-    const playback = set.mock.results.filter((_, i) => Number(set.mock.calls[i][1]) >= 450).map((r) => r.value);
-    expect(playback.length).toBeGreaterThan(1);
-    const cleared = new Set(clear.mock.calls.map((call) => call[0]));
-    expect(playback.filter((id) => !cleared.has(id))).toEqual([]);
+    // Hand-rolled recorders, not vi.spyOn: restoreMocks would restore a spy to the fake setTimeout after
+    // useRealTimers, leaving every later timer in this file on a clock nobody advances.
+    const fakeSet = window.setTimeout;
+    const fakeClear = window.clearTimeout;
+    const set: Array<{ id: number; delay: number }> = [];
+    const cleared = new Set<number>();
+    window.setTimeout = ((handler: TimerHandler, delay?: number, ...args: unknown[]) => {
+      const id = fakeSet(handler, delay, ...args);
+      set.push({ id: Number(id), delay: Number(delay ?? 0) });
+      return id;
+    }) as typeof window.setTimeout;
+    window.clearTimeout = ((id?: number) => {
+      if (id !== undefined) cleared.add(Number(id));
+      fakeClear(id);
+    }) as typeof window.clearTimeout;
+    try {
+      const finding = mockLuxLoopFinding(42);
+      const { unmount } = render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock layout={mockLayout} onClose={() => {}} />);
+      fireEvent.click(screen.getByRole("button", { name: "Play" }));
+      act(() => vi.advanceTimersByTime(450));
+      expect(screen.getByText("step 2 of 22")).toBeTruthy();
+      unmount();
+      // Every playback timer (delay of at least 450 ms) was cleared.
+      const playback = set.filter((timer) => timer.delay >= 450).map((timer) => timer.id);
+      expect(playback.length).toBeGreaterThan(1);
+      expect(playback.filter((id) => !cleared.has(id))).toEqual([]);
+    } finally {
+      window.setTimeout = fakeSet;
+      window.clearTimeout = fakeClear;
+    }
   });
 });
 
@@ -234,11 +251,15 @@ describe("replay drawer", () => {
     expect(screen.getByText("step 2 of 22")).toBeTruthy();
   });
 
-  it("tabs switch with arrow keys and the Fix tab says when fixes are unavailable", () => {
+  it("tabs switch with arrow keys and the Fix tab says when fixes are unavailable", async () => {
     renderDrawer();
+    const dialog = await screen.findByRole("dialog");
+    // Base UI moves initial focus into the drawer after mount; take over only once it has.
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     const replayTab = screen.getByRole("tab", { name: "Replay" });
+    replayTab.focus();
     fireEvent.keyDown(replayTab, { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "Fix" }).getAttribute("aria-selected")).toBe("true");
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Fix" }).getAttribute("aria-selected")).toBe("true"));
     expect(screen.getByText("Fixes are not available in this build yet.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: /re-run/i })).toBeNull();
   });

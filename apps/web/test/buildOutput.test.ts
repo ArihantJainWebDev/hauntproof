@@ -33,6 +33,8 @@ const MOCK_STRINGS = ["HP_MOCK_MARKER", "mock-ui-preview", "mock-lux-loop", "Moc
 const ALLOWED_URL = [
   /^http:\/\/www\.w3\.org\//,
   /^https:\/\/react\.dev\/errors\/$/,
+  // Base UI's production error decoder link inside its error messages; never fetched.
+  /^https:\/\/base-ui\.com\/production-error$/,
   /^https?:\/\/json-schema\.org\//,
   /^https:\/\/github\.com\/Dhruv-Mishra-dm\/hauntproof$/,
   /^http:\/\/\[\$\{e\}\]$/,

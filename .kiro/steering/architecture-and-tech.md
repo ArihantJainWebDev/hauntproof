@@ -32,7 +32,7 @@ YAML → ① Parser (IR) → ② Temporal simulator ⇄ ③ Environment model �
 
 ## Stack
 
-`yaml` (eemeli, `parseDocument` + `LineCounter`), `zod`, `fast-check` (`fc.commands` + `fc.modelRun`), React, Vite, Tailwind CSS 4 through the official Vite plugin, Lucide React, self-hosted Fontsource fonts, CodeMirror 6 (lazy-loaded after the P0-Lite textarea editor), `comlink`, Vitest, Testing Library and Playwright. Minimal dependency set, versions pinned, lockfile committed, `pnpm audit` in CI. Tailwind utilities are mapped to the design tokens; component-specific CSS is allowed only for editor gutters, SVG geometry, and browser APIs that utilities cannot express.
+`yaml` (eemeli, `parseDocument` + `LineCounter`), `zod`, `fast-check` (`fc.commands` + `fc.modelRun`), React, Vite, Tailwind CSS 4 through the official Vite plugin, Lucide React, Base UI (`@base-ui/react`: dialogs, drawers, tabs, select, toggle group, tooltip; inside `CSPProvider disableStyleElements`), Sonner (toasts; its injected stylesheet is stripped at build and shipped as `src/styles/toast.css`), cmdk (⌘K menu, inside a Base UI dialog, lazy-loaded), motion (short enter transitions, `MotionConfig reducedMotion="user"`), clsx, self-hosted Fontsource fonts, CodeMirror 6 (lazy-loaded after the P0-Lite textarea editor), `comlink`, Vitest, Testing Library and Playwright. Minimal dependency set, versions pinned, lockfile committed, `pnpm audit` in CI. Tailwind utilities are mapped to the design tokens; component-specific CSS is allowed only for editor gutters, SVG geometry, and browser APIs that utilities cannot express.
 
 ## Parser
 

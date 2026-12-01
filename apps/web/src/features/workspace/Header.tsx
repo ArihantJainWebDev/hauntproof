@@ -1,8 +1,10 @@
 import type { Coverage } from "@hauntproof/engine";
 import { CircleHelp, Info, PanelLeft, X } from "lucide-react";
 import { Brand } from "../../components/Brand";
+import { CommandPalette, type PaletteGroup } from "../../components/CommandPalette";
 import { CoverageChip } from "../../components/CoverageChip";
 import { SampleSelector } from "../../components/SampleSelector";
+import { Tip } from "../../components/Tip";
 import { ThemeToggle, type Theme } from "../../components/ThemeToggle";
 import type { SampleFixture } from "../../samples";
 import type { MockControls } from "../../services/types";
@@ -21,6 +23,8 @@ interface HeaderProps {
   onScenarioChange?: () => void;
   /** Present only in the 900–1279 px layout, where Sources is a drawer. */
   onOpenSources?: () => void;
+  /** ⌘K commands for this workspace. */
+  palette?: PaletteGroup[];
 }
 
 export function Header(props: HeaderProps) {
@@ -50,10 +54,11 @@ export function Header(props: HeaderProps) {
           )}
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {props.palette && <CommandPalette compact groups={props.palette} />}
           <span className="hidden sm:block"><CoverageChip coverage={props.coverage} onOpen={props.onOpenCoverage} /></span>
           <button aria-label="Open assumptions" className="btn btn-ghost btn-sm" onClick={props.onOpenAssumptions} type="button"><CircleHelp aria-hidden="true" size={16} strokeWidth={1.5} /><span className="hidden xl:inline">Assumptions</span></button>
           <ThemeToggle setTheme={props.setTheme} theme={props.theme} />
-          <a aria-label="Exit to the landing page" className="btn btn-ghost btn-sm btn-icon" href="#/"><X aria-hidden="true" size={16} strokeWidth={1.5} /></a>
+          <Tip label="Exit to the landing page"><a aria-label="Exit to the landing page" className="btn btn-ghost btn-sm btn-icon" href="#/"><X aria-hidden="true" size={16} strokeWidth={1.5} /></a></Tip>
         </div>
       </div>
     </header>
