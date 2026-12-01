@@ -8,7 +8,7 @@ test.describe("production build", () => {
       if (message.type() === "error") errors.push(message.text());
     });
     const requests = recordRequests(page);
-    await page.goto("/#/investigate?sample=hollow-house");
+    await page.goto("./#/investigate?sample=hollow-house");
     await requests.markLoaded();
 
     await expect(page.getByLabel("automations.yaml")).toHaveValue(/dark-motion-light/);
@@ -32,7 +32,7 @@ test.describe("production build", () => {
     const origin = new URL(baseURL!).origin;
     expect(requests.all.map((r) => new URL(r.url()).origin).filter((o) => o !== origin)).toEqual([]);
     console.log(`after-load requests: ${requests.afterLoad.map((r) => new URL(r.url()).pathname).join(", ") || "none"}`);
-    expect(unexpectedAfterLoad(requests.afterLoad, origin)).toEqual([]);
+    expect(unexpectedAfterLoad(requests.afterLoad, baseURL!)).toEqual([]);
     expect(errors).toEqual([]);
   });
 
@@ -42,7 +42,7 @@ test.describe("production build", () => {
       if (message.type() === "error") errors.push(message.text());
     });
     const requests = recordRequests(page);
-    await page.goto("/#/investigate?sample=hollow-house");
+    await page.goto("./#/investigate?sample=hollow-house");
     await requests.markLoaded();
     await page.getByRole("button", { name: "Hold a séance" }).click();
     const cards = page.getByTestId("finding-card");
@@ -65,14 +65,13 @@ test.describe("production build", () => {
     await page.getByRole("button", { name: "Last step" }).click();
     await expect(drawer.getByText(/^First violation:/)).toBeVisible();
     await expectNoSeriousAxeViolations(page, "production replay drawer");
-    const origin = new URL(baseURL!).origin;
     console.log(`after-load requests (séance): ${requests.afterLoad.map((r) => new URL(r.url()).pathname).join(", ") || "none"}`);
-    expect(unexpectedAfterLoad(requests.afterLoad, origin)).toEqual([]);
+    expect(unexpectedAfterLoad(requests.afterLoad, baseURL!)).toEqual([]);
     expect(errors).toEqual([]);
   });
 
   test("real séance on the Quiet House: no ghosts, stated as a bound", async ({ page }) => {
-    await page.goto("/#/investigate?sample=quiet-house");
+    await page.goto("./#/investigate?sample=quiet-house");
     await page.getByRole("button", { name: "Hold a séance" }).click();
     await expect(page.getByText(/^No ghosts found in 300 sequences of ≤20 events\. That's a bound, not a blessing\./)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId("finding-card")).toHaveCount(0);

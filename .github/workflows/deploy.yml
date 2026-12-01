@@ -1,0 +1,82 @@
+name: Deploy
+# Static deploy to GitHub Pages (P0-14). The site is built from main, published,
+# and then the production Playwright suite runs against the published URL, so
+# "done in the deployed build" is checked on the deployed build itself.
+# One-time setup by a repo admin: Settings → Pages → Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      entry: ${{ steps.entry.outputs.script }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+      # Project sites are served under /<repo>/; routing is hash-based, so only asset URLs need the base.
+      - run: pnpm -F @hauntproof/web build
+        env:
+          HP_BASE: /${{ github.event.repository.name }}/
+      - id: entry
+        name: Record the hashed entry script
+        run: echo "script=$(grep -o 'assets/index-[A-Za-z0-9_-]*\.js' apps/web/dist/index.html | head -1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/web/dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+  smoke:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -F @hauntproof/web exec playwright install --with-deps chromium
+      # Pages caches for a few minutes; wait until index.html references this build's entry script.
+      - name: Wait for the new deployment
+        env:
+          URL: ${{ needs.deploy.outputs.page_url }}
+          ENTRY: ${{ needs.build.outputs.entry }}
+        run: |
+          test -n "$ENTRY"
+          for i in $(seq 1 40); do
+            if curl -fsS -H 'Cache-Control: no-cache' "$URL?v=$GITHUB_SHA" | grep -qF "$ENTRY"; then exit 0; fi
+            sleep 15
+          done
+          echo "Deployed site at $URL never served $ENTRY" >&2
+          exit 1
+      - run: pnpm -F @hauntproof/web e2e
+        env:
+          HP_DEPLOY_URL: ${{ needs.deploy.outputs.page_url }}
