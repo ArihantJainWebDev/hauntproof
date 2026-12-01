@@ -41,6 +41,12 @@ const ALLOWED_URL = [
 ];
 
 const CLAIMS = [/\bguaranteed\b/i, /AI-powered/i, /proves? your home/i, /fully compatible/i, /home is safe/i];
+/**
+ * The engine's own claims-policy guard (BANNED_WORDS in packages/engine/src/fix/text.ts),
+ * which the minifier inlines into one regex alternation in the worker bundle. It rejects
+ * these words in fix text; it is not a claim. Only this exact alternation is exempt.
+ */
+const ENGINE_BANNED_WORDS_GUARD = "(safe|proves|proven|guaranteed)";
 
 beforeAll(async () => {
   const nodeEnv = process.env.NODE_ENV;
@@ -118,9 +124,10 @@ describe("production build output", () => {
       for (const [url] of text.matchAll(/https?:\/\/[^\s"'`)\\]+/g)) {
         if (!ALLOWED_URL.some((allowed) => allowed.test(url))) offenders.push(`${file}: ${url}`);
       }
+      const scanned = text.replaceAll(ENGINE_BANNED_WORDS_GUARD, "(banned-words guard)");
       for (const banned of [/<audio|new Audio\(/, ...CLAIMS]) {
-        const match = banned.exec(text);
-        if (match) offenders.push(`${file}: ${text.slice(Math.max(0, match.index - 30), match.index + 40)}`);
+        const match = banned.exec(scanned);
+        if (match) offenders.push(`${file}: ${scanned.slice(Math.max(0, match.index - 30), match.index + 40)}`);
       }
     }
     expect(offenders).toEqual([]);

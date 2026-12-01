@@ -55,7 +55,7 @@ Last updated: 30 Nov 2026, late evening (`m8-polish`). Read this first when cont
 - The axe e2e test gets a 90 s timeout: it took 35.7 s on upstream main as well, over the 30 s default.
 
 ## Still open
-1. **Fix Apply assumes a unified diff.** Apply and the patched-YAML download patch the editor text with `FixResult.diff` (`features/fixes/applyDiff.ts`). If M7 emits a different diff format, only that file changes.
+1. **Fix Apply uses the engine's unified diff.** Apply and the patched-YAML download patch the current editor text with `FixResult.diff` (`features/fixes/applyDiff.ts`), so edits made after the séance are kept when the diff still matches, and Apply refuses otherwise.
 
 ## Real engine (M4) connected on `m8-polish`
 - **Wiring.** `src/worker/engine.worker.ts` binds the handler with the real `explore` and `performance.now()`. `select.ts` starts it as a module worker on the first séance. Production and `dev` use it; `dev:mock`, `build:test` and Vitest use the mocks. The CSP has `worker-src 'self'`.
@@ -64,7 +64,11 @@ Last updated: 30 Nov 2026, late evening (`m8-polish`). Read this first when cont
 - **Real traces differ from the mocks.** They carry no `TraceStep.lux`, so the twin shows the room's latest lux sensor report, labelled "sensor", and the haunted room comes from the violated entity. If the engine starts emitting `lux`, the twin uses modelled lux again without changes. The lux-loop trace runs the full 10-minute `Advance` (1,205 steps, violation at step 49), so the causal list renders in 150-row chunks and the timeline has a Violation jump.
 
 ## Blocked on the engine
-- **Fixes and re-verification need M7.** The handler answers `fix` and `reverify` with "Fixes are not connected to the engine in this build yet.", and production uses `fixStub`, so Fix shows "Available once fixes are connected." Connecting it means a `fix`/`reverify` branch in `engineHandler.ts` and a worker-backed `FixService` in `select.ts`.
+- Nothing. Fixes and re-verification (M7) are connected: see "Fixes (M7) connected" below.
+## Fixes (M7) connected
+- **Protocol 3.** One `fix` request carries the séance's finding, findings, IR, the exact YAML text it was parsed from, spec, layout, budget and assumptions. The worker derives the monitors from the spec, calls `proposeFixes`, posts `fix-proposals`, then re-verifies each applicable template in engine order (`fix-progress` every 25 sequences, `fix-report` or `fix-template-failed`), then `fix-done`.
+- **Own worker.** `createWorkerFixService` (`services/fixWorkerClient.ts`) starts a second instance of the engine worker, so a fix check and a séance never stop each other. A superseded or cancelled check terminates that worker.
+- **UI.** `features/fixes/fixState.ts` holds one typed state per template (not applicable, queued, verifying, verified, failed) for one request ID. Cards are named by `templateName`, so `motion_clear_off` shows as "Turn off when motion clears" although its frozen id is `for_stabilisation`. The headline is `fixResult.outcome.kind`, followed by the engine's `verdictText`, both outcomes, and the pre-existing and new ghosts. Apply and Download appear only after a report.
 
 ## Known issues
 

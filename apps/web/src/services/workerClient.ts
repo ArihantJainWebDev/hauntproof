@@ -84,7 +84,8 @@ export function createWorkerInvestigationService(options: WorkerClientOptions): 
         case "failed":
           finish({ kind: "failed", message: event.message });
           return;
-        case "fix-result":
+        default:
+          // Fix events go to the fix client's own worker, never to this one.
           return;
       }
     };

@@ -17,8 +17,8 @@ export const BANNED_WORDS = ["safe", "proves", "proven", "guaranteed"] as const;
 
 export type BannedWord = (typeof BANNED_WORDS)[number];
 
-/** Whole word, case-insensitive (same pattern as the explorer's claims test). */
-const BANNED_PATTERN = new RegExp(`\\b(${BANNED_WORDS.join("|")})\\b`, "i");
+/** Whole word, case-insensitive (same pattern as the explorer's claims test). Global, for `matchAll`. */
+const BANNED_PATTERN = new RegExp(`\\b(${BANNED_WORDS.join("|")})\\b`, "gi");
 
 /** The HA keys the fix templates edit, written verbatim (Requirement 8.4). */
 export type HaKey = "mode" | "above" | "below" | "for" | "to" | "from" | "id" | "delay";
@@ -59,21 +59,35 @@ export function automationRef(automation: { id: string; alias?: string | undefin
  *
  * `verbatimValues` are the user-supplied values rendered into the text (entity ids,
  * automation ids, aliases, sentences). They are exempt: Requirement 8.4 requires them
- * verbatim, and the engine cannot reword a user's `lock.safe` entity. Each occurrence of
- * each value is replaced by a space before scanning, longest value first. Masking can
- * only hide text inside those values, or fixed text that equals a value; the fixed text
- * itself is covered by the source-literal scan of `src/fix/` (task 7.14).
+ * verbatim, and the engine cannot reword a user's `lock.safe` entity.
+ *
+ * Coverage rule (Property 11): every character inside any occurrence of any value is
+ * marked as covered, on the original text, and a banned match is exempt only when every
+ * one of its characters is covered. Values are not removed from the text, so overlapping
+ * values cannot hide or expose each other, and word boundaries are those of the rendered
+ * text. (Sequential masking did: masking `motion-clear-0-motion-clear-off` first broke
+ * the occurrence of `safe-motion-clear-0` in `safe-motion-clear-0-motion-clear-off`.)
+ * The rule can only exempt text inside those values, or fixed text that equals a value;
+ * the fixed text itself is covered by the source-literal scan of `src/fix/` (task 7.14).
  *
  * The guard returns a value instead of throwing: a caller that finds a word reports it
  * as an engine defect through its own error value.
  */
 export function checkBannedWords(text: string, verbatimValues: readonly string[] = []): BannedWord | null {
-  const values = verbatimValues.filter((v) => v.length > 0).slice().sort((a, b) => b.length - a.length);
-  let masked = text;
-  for (const value of values) masked = masked.split(value).join(" ");
-  const match = BANNED_PATTERN.exec(masked);
-  if (match === null || match[1] === undefined) return null;
-  return match[1].toLowerCase() as BannedWord;
+  const covered = new Uint8Array(text.length);
+  for (const value of verbatimValues) {
+    if (value.length === 0) continue;
+    for (let i = text.indexOf(value); i >= 0; i = text.indexOf(value, i + 1)) covered.fill(1, i, i + value.length);
+  }
+  for (const match of text.matchAll(BANNED_PATTERN)) {
+    const word = match[1];
+    if (word === undefined) continue;
+    const end = match.index + match[0].length;
+    for (let k = match.index; k < end; k += 1) {
+      if (covered[k] !== 1) return word.toLowerCase() as BannedWord;
+    }
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------

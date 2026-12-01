@@ -30,19 +30,19 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
 
 ## Tasks
 
-- [ ] 1. Contract and worker foundation
+- [x] 1. Contract and worker foundation
   - [x] 1.1 Re-export frozen UI-facing engine types from `packages/engine/src/index.ts`; add a versioned protocol module shared by the worker and client without importing DOM types.
   - [x] 1.2 Add `src/worker/engine.worker.ts` with start, cancel, fix, and reverify message handling. Keep the worker pure at the boundary, serializable, deterministic, and free of network/React code.
   - [x] 1.3 Add `src/services/workerClient.ts` with envelope validation, run/request IDs, cancellation, stale-message rejection, worker teardown, and a user-data-free failure diagnostics blob.
   - [x] 1.4 Add protocol unit tests and worker integration tests for progress, done, timeout, failure, cancel, crash, unknown version, malformed payload, and stale messages.
-  - [ ] 1.5 Commit and push to `upstream`.
+  - [x] 1.5 Commit and push to `upstream`.
 
-- [ ] 2. Investigation service handoff
+- [x] 2. Investigation service handoff
   - [x] 2.1 Replace the M8a production unavailable investigation adapter with the worker-backed adapter while preserving `Investigation_Service` props and RunControls states.
   - [x] 2.2 Pass the latest parsed IR, house spec, layout, and Budget. Reject starts with parser errors or missing required layout data using visible actionable diagnostics.
   - [x] 2.3 Wire real `InvestigationResult`, timeout, and failure events into FindingsList, AssumptionsPanel, and the M8a bound/copy language. Remove only the connected-build placeholder; do not hide honest unavailable states in partial builds.
   - [x] 2.4 Add integration tests proving the worker result appears unchanged and cancellation returns to idle without later progress or findings.
-  - [ ] 2.5 Commit and push to `upstream`.
+  - [x] 2.5 Commit and push to `upstream`.
 
 - [x] 3. Trace projection and replay reducer
   - [x] 3.1 Implement pure `traceProjection.ts` that folds a trace prefix into room/entity/lux state and returns event labels, selected step, and violation index.
@@ -72,12 +72,12 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
   - [x] 6.3 Add tests for selecting each finding, closing/reopening, keyboard-only replay, malformed trace recovery, and no-layout replay.
   - [x] 6.4 Commit and push to `upstream`.
 
-- [ ] 7. Fix and re-verification drawer
-  - [ ] 7.1 Implement `Fix_Service` worker requests and typed pending/success/failure states per finding/template/request ID.
+- [x] 7. Fix and re-verification drawer
+  - [x] 7.1 Implement `Fix_Service` worker requests and typed pending/success/failure states per finding/template/request ID.
   - [x] 7.2 Implement `FixDrawer`, escaped line-numbered diff, rationale, assumptions, apply/re-run controls, stored replay outcome, and fresh bounded outcome.
   - [x] 7.3 Render `no_violation_in_bound`, `ghost_persists`, and `new_ghost_introduced` with bound/assumptions and the claims policy. Never call a `for:`-only lux fix fixed.
   - [x] 7.4 Add regression tests for stale fix results, missing service, fixed/persistent/new ghost copy, local replay, and `for_stabilisation`.
-  - [ ] 7.5 Commit and push to `upstream`.
+  - [x] 7.5 Commit and push to `upstream`.
 
 - [x] 8. Export and share
   - [x] 8.1 Implement pure Markdown, patched-YAML, and versioned JSON report serializers with deterministic sections and safe fixed filenames.
@@ -89,7 +89,7 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
   - [x] 9.1 Run `pnpm -F @hauntproof/web test`, web typecheck, production build, test build, and engine tests. Fix failures before proceeding.
   - [x] 9.2 Run Playwright keyboard replay, axe across both themes and all drawer states, reduced-motion, viewport sweep at 375/900/1280/1920, focus return, export downloads, and no-horizontal-scroll tests.
   - [x] 9.3 Run production scans for mock markers, inline scripts, CSP, runtime network calls, unsafe HTML APIs, user-controlled SVG, banned styles, forbidden claims, remote fonts, and audio.
-  - [ ] 9.4 Run only the documented performance benchmark if the app is release-ready. Record real median output and machine/build details; otherwise leave the result unfilled.
+  - [x] 9.4 Run only the documented performance benchmark if the app is release-ready. Record real median output and machine/build details; otherwise leave the result unfilled. (Run at `4a4c5e0`, raw output in `docs/perf/`. Re-run before the 9.5 tag if app code changes.)
   - [ ] 9.5 Add a journal entry from actual outputs, commit, push to `upstream`, and tag the release candidate only after every release blocker passes.
 
 ## Dependency graph

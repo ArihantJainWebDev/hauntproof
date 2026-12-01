@@ -3,13 +3,16 @@ import type {
   Budget,
   Diagnostic,
   ExploredBound,
-  Finding,
-  FixResult,
+  FixProgress,
+  FixReport,
   IR,
   InvestigationResult,
   Layout,
+  ProposalEntry,
+  TemplateName,
   TraceAnnotation,
 } from "@hauntproof/engine";
+import type { FixRequestPayload } from "../worker/protocol";
 
 /** M6 step explanations per finding id: the annotation, or why there is none. A finding missing here has none either. */
 export type AnnotationMap = Readonly<Record<string, { ok: true; annotation: TraceAnnotation } | { ok: false; reason: string }>>;
@@ -58,12 +61,30 @@ export interface InvestigationService {
   start(ir: IR, spec: string, layout: Layout | null, budget: Budget, onEvent: (event: InvestigationEvent) => void, options?: RunOptions): InvestigationHandle;
 }
 
-/** Produces fix proposals with their bounded re-verification for one finding (M7 / M8b). */
+/** Everything one fix check needs, taken from a single séance (see FixRequestPayload). */
+export type FixRequest = FixRequestPayload;
+/**
+ * The stream of one fix check: the proposals, then progress and one report or failure
+ * per applicable template, then `done`. `failed` ends the check early (worker crash,
+ * engine error, or an input the engine rejects).
+ */
+export type FixEvent =
+  | { kind: "proposals"; entries: ProposalEntry[] }
+  | { kind: "progress"; templateName: TemplateName; progress: FixProgress }
+  | { kind: "report"; templateName: TemplateName; report: FixReport }
+  | { kind: "template-failed"; templateName: TemplateName; message: string }
+  | { kind: "done" }
+  | { kind: "failed"; message: string };
+export interface FixHandle {
+  cancel(): void;
+}
+/** Proposes the M7 fix templates for one finding and re-verifies each applicable one. */
 export interface FixService {
   available: boolean;
   unavailableReason?: string;
   isMock: boolean;
-  propose(finding: Finding, ir: IR, spec: string, budget: Budget): Promise<FixResult[]>;
+  /** Starting a new check supersedes the previous one; nothing from it is delivered afterwards. */
+  start(request: FixRequest, onEvent: (event: FixEvent) => void): FixHandle;
 }
 
 /**

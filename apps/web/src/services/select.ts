@@ -1,15 +1,19 @@
 import { ENGINE_VERSION } from "@hauntproof/engine";
-import { fixStub } from "./fixStub";
+import { createWorkerFixService } from "./fixWorkerClient";
 import { parserService } from "./parser";
 import { specCheckService } from "./specCheck";
 import type { Services } from "./types";
 import { createWorkerInvestigationService, type WorkerPort } from "./workerClient";
 
 export const NO_WORKER = "This browser cannot start the engine's Web Worker, so a séance cannot run here.";
+export const NO_FIX_WORKER = "This browser cannot start the engine's Web Worker, so fixes cannot be checked here.";
 
-/** Starts the module worker and adapts it to the client's WorkerPort. */
-function startEngineWorker(): WorkerPort {
-  const worker = new Worker(new URL("../worker/engine.worker.ts", import.meta.url), { type: "module", name: "hauntproof-engine" });
+/**
+ * Adapts a module engine worker to the client's WorkerPort. Vite only bundles a worker
+ * whose `new Worker(new URL(...), options)` call has literal options, so each caller
+ * constructs its own worker.
+ */
+function toPort(worker: Worker): WorkerPort {
   let onmessage: WorkerPort["onmessage"] = null;
   let onerror: WorkerPort["onerror"] = null;
   return {
@@ -40,17 +44,21 @@ function startEngineWorker(): WorkerPort {
  * jsdom) the service reports itself unavailable instead of failing later.
  */
 export const workerInvestigation = createWorkerInvestigationService({
-  createWorker: typeof Worker === "undefined" ? null : startEngineWorker,
+  createWorker: typeof Worker === "undefined" ? null : () => toPort(new Worker(new URL("../worker/engine.worker.ts", import.meta.url), { type: "module", name: "hauntproof-engine" })),
   engineVersion: ENGINE_VERSION,
   unavailableReason: NO_WORKER,
+});
+/** Fix proposals and re-verification (M7) in a second instance of the same engine worker. */
+export const workerFix = createWorkerFixService({
+  createWorker: typeof Worker === "undefined" ? null : () => toPort(new Worker(new URL("../worker/engine.worker.ts", import.meta.url), { type: "module", name: "hauntproof-fix" })),
+  unavailableReason: NO_FIX_WORKER,
 });
 
 export const productionServices: Services = {
   parser: parserService,
   specCheck: specCheckService,
   investigation: workerInvestigation,
-  // Fixes and re-verification wait for the engine's M7 exports.
-  fix: fixStub,
+  fix: workerFix,
 };
 
 /**

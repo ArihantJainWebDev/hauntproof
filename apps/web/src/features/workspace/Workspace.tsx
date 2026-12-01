@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import type { Budget, Diagnostic, Finding, FixResult, FixTemplateId, IR } from "@hauntproof/engine";
+import type { Budget, Diagnostic, Finding, IR, TemplateName } from "@hauntproof/engine";
 import { CircleHelp, Download, FileCode2, House, Lightbulb, LogOut, Moon, Play, ScanSearch, Square, Sun, Wrench } from "lucide-react";
 import { AssumptionsPanel } from "../../components/AssumptionsPanel";
 import type { PaletteGroup } from "../../components/CommandPalette";
@@ -94,7 +94,9 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const [spec, setSpec] = useState(initial.spec);
   const [selectedSample, setSelectedSample] = useState<string | null>(initial.sample);
   const [baseline, setBaseline] = useState({ yaml: initial.yaml, spec: initial.spec });
-  const [yamlIr, setYamlIr] = useState<IR>(() => parser.parse(initial.yaml));
+  // The IR together with the exact text it was parsed from: fixes need both to agree.
+  const [parsed, setParsed] = useState<{ text: string; ir: IR }>(() => ({ text: initial.yaml, ir: parser.parse(initial.yaml) }));
+  const yamlIr = parsed.ir;
   const [specDiagnostics, setSpecDiagnostics] = useState<Diagnostic[]>([]);
   const [importAlert, setImportAlert] = useState<string | null>(null);
   const [saveNotice, setSaveNotice] = useState(initial.restored ? RESTORED_NOTICE : "");
@@ -106,7 +108,9 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const replaySteps = useRef(new WeakMap<Finding, number>());
   const [shareDecoded] = useState(() => (route.share !== null ? decodeShare(route.share) : null));
   const [confirm, setConfirm] = useState<Confirm | null>(() => (shareDecoded?.ok ? { kind: "share", workspace: shareDecoded.workspace, bytes: shareDecoded.bytes } : null));
-  const [applied, setApplied] = useState<{ template: FixTemplateId; previous: string } | null>(null);
+  const [applied, setApplied] = useState<{ template: TemplateName; previous: string } | null>(null);
+  // The sources the last séance ran on. Fix checks use these, not the editor's current text.
+  const [runSource, setRunSource] = useState<{ yaml: string; ir: IR; spec: string } | null>(null);
   const [shareError] = useState(() => (shareDecoded && !shareDecoded.ok ? (shareDecoded.reason === "too_large" ? SHARE_TOO_LARGE : SHARE_INVALID) : null));
   const [budget, setBudget] = useState<Budget>(DEFAULT_BUDGET);
   const [environment, setEnvironment] = useState(true);
@@ -120,7 +124,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const layout = useMemo(() => parseLayout(sample?.layout), [sample]);
   // Parse_Debounce: the parser and the spec check run 300 ms after the last edit.
   useEffect(() => {
-    const timer = window.setTimeout(() => setYamlIr(parser.parse(yaml)), 300);
+    const timer = window.setTimeout(() => setParsed({ text: yaml, ir: parser.parse(yaml) }), 300);
     return () => window.clearTimeout(timer);
   }, [yaml, parser]);
 
@@ -192,6 +196,14 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const annotations = run.state.status === "done" ? run.state.annotations : {};
   const firstAnnotation = firstFinding ? annotations[firstFinding.id] : undefined;
   const isMock = investigationService.isMock || specCheck.isMock;
+  const detailFinding = detail?.finding ?? null;
+  // Stable while the finding and séance are unchanged, so the fix check is not restarted.
+  const fixRequest = useMemo(
+    () => (detailFinding && result && runSource
+      ? { finding: detailFinding, findings: result.findings, ir: runSource.ir, yaml: runSource.yaml, spec: runSource.spec, layout: result.layout, budget: result.budget, assumptions: result.assumptions }
+      : null),
+    [detailFinding, result, runSource],
+  );
 
   const applySample = (next: SampleFixture) => {
     editedSinceSave.current = true;
@@ -267,9 +279,9 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     : investigationService.isMock ? "Development build: results use labelled mock data." : "";
 
   // Exorcise: the patched text replaces the editor content. The previous text is kept for Undo.
-  const applyFix = (patched: string, fix: FixResult) => {
+  const applyFix = (patched: string, templateName: TemplateName) => {
     editedSinceSave.current = true;
-    setApplied({ template: fix.template, previous: yaml });
+    setApplied({ template: templateName, previous: yaml });
     setYaml(patched);
     setDetail(null);
   };
@@ -288,6 +300,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     if (disabledReason !== null) return;
     setDetail(null);
     setApplied(null);
+    setRunSource({ yaml: parsed.text, ir: parsed.ir, spec });
     run.start(yamlIr, spec, layout, nextBudget, { environment });
   };
 
@@ -514,7 +527,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
           annotation={annotations[detail.finding.id]}
           caseLabel={caseNumber(Math.max(0, result?.findings.indexOf(detail.finding) ?? 0))}
           finding={detail.finding}
-          fix={{ service: fixService, ir: yamlIr, spec, budget, yaml, onApply: applyFix }}
+          fix={{ service: fixService, request: fixRequest, yaml, onApply: applyFix }}
           initialIndex={detail.index ?? replaySteps.current.get(detail.finding) ?? 0}
           initialTab={detail.tab}
           isMock={investigationService.isMock}
