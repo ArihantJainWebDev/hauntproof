@@ -3,8 +3,11 @@ import { ArrowRight, ArrowUpRight, LockKeyhole, Play, Upload } from "lucide-reac
 import { Brand } from "../../components/Brand";
 import { GHOST_LABEL, GhostGlyph } from "../../components/GhostGlyph";
 import { ThemeToggle, type Theme } from "../../components/ThemeToggle";
-import { samples as bundledSamples, type SampleFixture } from "../../samples";
+import { useGoldenLuxLoop } from "../../goldenTrace";
+import { parseLayout, samples as bundledSamples, type SampleFixture } from "../../samples";
 import { EarsSentence, ghostClassFor } from "./EarsSentence";
+import { HeroReplay } from "./HeroReplay";
+import type { HeroTrace } from "./heroTrace";
 import { LoopDiagram } from "./LoopDiagram";
 import { YamlSnippet } from "./YamlSnippet";
 
@@ -64,14 +67,19 @@ interface LandingProps {
   setTheme: (theme: Theme) => void;
   /** Injected for tests; defaults to the fixtures bundled in this build. */
   samples?: SampleFixture[];
+  /** Injected for tests: the recorded lux-loop counterexample (Req 1.9), or null for none. Defaults to the bundled golden file. */
+  hero?: HeroTrace | null;
 }
 
-export function Landing({ theme, setTheme, samples = bundledSamples }: LandingProps) {
+export function Landing({ theme, setTheme, samples = bundledSamples, hero: injectedHero }: LandingProps) {
+  const bundledHero = useGoldenLuxLoop();
+  const hero = injectedHero === undefined ? bundledHero : injectedHero;
   // Only the Hollow House enables this action (Req 1.4, 1.5); another sample is not a stand-in.
   const sample = samples.find((item) => item.id === "hollow-house");
   const blocks = sample ? automationBlocks(sample.yaml) : [];
   const sentences = sample ? sample.spec.split("\n").map((line) => line.trim()).filter(Boolean) : [];
   const loopSentence = sentences.find((line) => line.includes("FLIP MORE THAN")) ?? FALLBACK_SENTENCE;
+  const layout = sample ? parseLayout(sample.layout) : null;
 
   return (
     <div className="min-h-screen bg-bg text-text">
@@ -117,6 +125,9 @@ export function Landing({ theme, setTheme, samples = bundledSamples }: LandingPr
             </p>
           </div>
         </section>
+
+        {/* Recorded replay (Req 1.9): shown only when the golden trace and the sample layout are in this build. */}
+        {hero && layout && sample && <div className="mb-6"><HeroReplay hero={hero} investigateHref={`#/investigate?sample=${sample.id}`} layout={layout} /></div>}
 
         {/* Evidence board */}
         <section aria-labelledby="loop-title" className="panel overflow-hidden">

@@ -1,0 +1,197 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { collectKnownEntities, explore, parseAutomations, parseHouseSpec, type Finding, type Layout } from "@hauntproof/engine";
+import fc from "fast-check";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { HeroReplay, simulatedTime } from "../src/features/landing/HeroReplay";
+import { Landing } from "../src/features/landing/Landing";
+import { flippedEntity, flipsUpTo, HERO_HOLD_MS, HERO_LOOP_MS, heroFrameDelay, heroFrames, MAX_HERO_FRAMES, parseHeroTrace, type HeroTrace } from "../src/features/landing/heroTrace";
+import { parseLayout, sampleById } from "../src/samples";
+import { installMatchMedia } from "./setup";
+
+/**
+ * The hero plays a recorded counterexample. These tests record one from the
+ * real explorer on the Hollow House (seed 42, default budget), the same way the
+ * golden file is produced, so no step here is hand-written.
+ */
+let layout: Layout;
+let luxLoop: Finding;
+
+beforeAll(() => {
+  const sample = sampleById("hollow-house");
+  if (!sample) throw new Error("hollow-house sample missing");
+  const parsed = parseLayout(sample.layout);
+  if (!parsed) throw new Error("hollow-house layout missing");
+  layout = parsed;
+  const ir = parseAutomations(sample.yaml);
+  const monitors = parseHouseSpec(sample.spec, collectKnownEntities(ir, layout)).monitors;
+  const result = explore({ ir, monitors, layout });
+  if (!result.ok) throw new Error("explore failed");
+  const finding = result.result.findings.find((f) => f.ghostClass === "poltergeist");
+  if (!finding) throw new Error("no lux-loop finding on the Hollow House");
+  luxLoop = finding;
+});
+
+afterEach(() => vi.useRealTimers());
+
+const golden = (): HeroTrace => {
+  const hero = parseHeroTrace({ label: "Hauntproof output, not an HA result", seed: 42, trace: luxLoop.counterexample.trace, finding: luxLoop });
+  if (!hero) throw new Error("recorded trace rejected");
+  return hero;
+};
+
+describe("parseHeroTrace", () => {
+  it("accepts { trace, finding, label, seed } and a bare Finding", () => {
+    const hero = golden();
+    expect(hero.violationStepIndex).toBe(luxLoop.violation.stepIndex);
+    expect(hero.finding).toBe(luxLoop);
+    expect(hero.seed).toBe(42);
+    const bare = parseHeroTrace(luxLoop);
+    expect(bare?.trace).toBe(luxLoop.counterexample.trace);
+    expect(bare?.violationStepIndex).toBe(luxLoop.violation.stepIndex);
+  });
+
+  it("accepts a trace without a finding, with or without a recorded violation", () => {
+    const trace = luxLoop.counterexample.trace;
+    expect(parseHeroTrace({ trace })?.violationStepIndex).toBeNull();
+    expect(parseHeroTrace({ trace, violation: { stepIndex: 3 } })?.violationStepIndex).toBe(3);
+  });
+
+  it("rejects malformed files", () => {
+    const trace = luxLoop.counterexample.trace;
+    expect(parseHeroTrace(null)).toBeNull();
+    expect(parseHeroTrace([])).toBeNull();
+    expect(parseHeroTrace({ trace: [] })).toBeNull();
+    expect(parseHeroTrace({ trace: [{ index: 0, time: 0 }] })).toBeNull();
+    expect(parseHeroTrace({ trace: [trace[1], trace[0]] })).toBeNull();
+    expect(parseHeroTrace({ trace: trace.map((step, i) => (i === 2 ? { ...step, time: -1 } : step)) })).toBeNull();
+    expect(parseHeroTrace({ trace, violation: { stepIndex: trace.length } })).toBeNull();
+    expect(parseHeroTrace({ trace: trace.map((step, i) => (i === 1 ? { ...step, channel: "radio" } : step)) })).toBeNull();
+  });
+});
+
+describe("hero frames", () => {
+  it("the recorded lux loop: frames end at the violation, start with the first command, and stay within the cap", () => {
+    const hero = golden();
+    const frames = heroFrames(hero, layout);
+    console.info(`hero: ${hero.trace.length} steps, ${frames.length} frames, violation at step ${hero.violationStepIndex}`);
+    expect(frames[0]).toBe(0);
+    expect(frames.at(-1)).toBe(hero.violationStepIndex);
+    expect(frames.length).toBeLessThanOrEqual(MAX_HERO_FRAMES);
+  });
+
+  it("property: frames are increasing, within the cap, inside the trace, and end at the violation", () => {
+    const hero = golden();
+    const length = hero.trace.length;
+    fc.assert(
+      fc.property(fc.integer({ min: 2, max: 64 }), fc.integer({ min: 0, max: length - 1 }), (max, violation) => {
+        const frames = heroFrames({ ...hero, finding: null, violationStepIndex: violation }, layout, max);
+        expect(frames.length).toBeLessThanOrEqual(max);
+        expect(frames.at(-1)).toBe(violation);
+        for (let i = 1; i < frames.length; i += 1) expect(frames[i]).toBeGreaterThan(frames[i - 1]);
+        expect(frames.every((index) => index >= 0 && index <= violation)).toBe(true);
+      }),
+      { seed: 42 },
+    );
+  });
+
+  it("one pass lasts the loop time, and the violation holds", () => {
+    for (const count of [2, 5, 32]) {
+      const total = Array.from({ length: count }, (_, i) => heroFrameDelay(i, count)).reduce((a, b) => a + b, 0);
+      expect(Math.abs(total - HERO_LOOP_MS)).toBeLessThanOrEqual(count);
+      expect(heroFrameDelay(count - 1, count)).toBe(HERO_HOLD_MS);
+    }
+  });
+
+  it("counts the flips of the light the loop flips", () => {
+    const hero = golden();
+    expect(flippedEntity(hero)).toBe("light.living_room");
+    expect(flipsUpTo(hero.trace, "light.living_room", hero.violationStepIndex!)).toBeGreaterThan(10);
+  });
+
+  it("formats simulated time", () => {
+    expect(simulatedTime(45_000)).toBe("45 s");
+    expect(simulatedTime(600_000)).toBe("10 min");
+    expect(simulatedTime(150_000)).toBe("2.5 min");
+  });
+});
+
+describe("HeroReplay", () => {
+  const renderHero = (hero = golden()) => render(<HeroReplay hero={hero} investigateHref="#/investigate?sample=hollow-house" layout={layout} />);
+
+  it("plays recorded steps on its own and loops, with a Pause control", () => {
+    vi.useFakeTimers();
+    renderHero();
+    const twin = () => screen.getByRole("group", { name: /^Recorded lux loop on the Hollow House floorplan, step \d+ of \d+$/ }).getAttribute("aria-label");
+    expect(twin()).toMatch(/step 1 of /);
+    const pause = screen.getByRole("button", { name: "Pause" });
+    expect(pause.getAttribute("aria-pressed")).toBe("true");
+    act(() => {
+      vi.advanceTimersByTime(heroFrameDelay(0, MAX_HERO_FRAMES) + 1);
+    });
+    expect(twin()).not.toMatch(/step 1 of /);
+    act(() => {
+      vi.advanceTimersByTime(HERO_LOOP_MS);
+    });
+    // A full pass later it has wrapped around and kept going.
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    const paused = twin();
+    act(() => {
+      vi.advanceTimersByTime(HERO_LOOP_MS * 2);
+    });
+    expect(twin()).toBe(paused);
+    expect(screen.getByRole("button", { name: "Play" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("with reduced motion, does not play on its own and shows the violating step", () => {
+    installMatchMedia(1440, true);
+    vi.useFakeTimers();
+    const hero = golden();
+    renderHero(hero);
+    const label = `Recorded lux loop on the Hollow House floorplan, step ${hero.violationStepIndex! + 1} of ${hero.trace.length}`;
+    expect(screen.getByRole("group", { name: label })).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(HERO_LOOP_MS * 2);
+    });
+    expect(screen.getByRole("group", { name: label })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
+  });
+
+  it("states its provenance, the flip count in text, and links to the workspace", () => {
+    renderHero();
+    expect(screen.getByText("Hauntproof output, not an HA result · seed 42")).toBeTruthy();
+    // With a finding, the twin caption counts flips against the rule; the side text gives the totals.
+    expect(screen.getByTestId("twin-caption").textContent).toMatch(/light\.living_room: \d+ flips? so far, the rule allows 10 in 60 s/);
+    expect(document.body.textContent).toMatch(/The recorded trace has [\d,]+ steps and [\d,]+ flips of light\.living_room over \d+ min of simulated time\./);
+    expect(screen.queryByTestId("hero-flips")).toBeNull();
+    expect(screen.getByRole("link", { name: "Step through it yourself" }).getAttribute("href")).toBe("#/investigate?sample=hollow-house");
+  });
+
+  it("without a finding, still plays and labels itself as Hauntproof output", () => {
+    const hero = parseHeroTrace({ trace: luxLoop.counterexample.trace });
+    if (!hero) throw new Error("trace rejected");
+    renderHero(hero);
+    expect(screen.getByText("Hauntproof output, not a Home Assistant result")).toBeTruthy();
+    expect(document.body.textContent).not.toContain("up to the first violation");
+    expect(screen.getByTestId("hero-flips").textContent).toMatch(/^light\.living_room: \d+ of \d+ recorded flips at this step$/);
+  });
+});
+
+describe("Landing with and without the golden trace (Req 1.9)", () => {
+  const sample = () => {
+    const found = sampleById("hollow-house");
+    if (!found) throw new Error("hollow-house sample missing");
+    return found;
+  };
+
+  it("shows the recorded replay above the labelled explanation when the trace is bundled", () => {
+    render(<Landing hero={golden()} samples={[sample()]} setTheme={() => {}} theme="seance" />);
+    expect(screen.getByRole("heading", { name: "The Hollow House lux loop, replayed from a recorded counterexample" })).toBeTruthy();
+    expect(screen.getByText("An explanation built from the sample's automations, not a live result.")).toBeTruthy();
+  });
+
+  it("shows only the explanation without it", () => {
+    render(<Landing hero={null} samples={[sample()]} setTheme={() => {}} theme="seance" />);
+    expect(screen.queryByRole("heading", { name: /replayed from a recorded counterexample/ })).toBeNull();
+    expect(screen.getByText("An explanation built from the sample's automations, not a live result.")).toBeTruthy();
+  });
+});
