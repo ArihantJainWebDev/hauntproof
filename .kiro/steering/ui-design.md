@@ -66,7 +66,7 @@ Colour is never the only signal: pair it with an icon and a text label.
 
 Every interactive component has default, hover, focus-visible (2 px `--accent` ring), active, disabled and loading states.
 
-Button (primary, secondary, ghost, danger; shortcut hint on hover), Chip (ok / warn / ghost / info), Code editor (CodeMirror 6 with inline diagnostics; textarea with gutter in P0-Lite), Finding card (glyph, title, spec sentence, involved automations, Replay / Fix), Timeline (ticks = trace events, ←/→ step, Home/End), Causal step row (`[time] [channel icon] event → effect` with a "why" expander), Floorplan room (outline, name, entity glyphs, lux aura, cycle counter), Diff view (YAML patch with source line numbers), Assumptions drawer (environment parameters, A-ORD, explored bound), Toast / inline alert (only for errors needing action).
+Button (primary, secondary, ghost, danger; shortcut hint on hover), Chip (ok / warn / ghost / info), Code editor (CodeMirror 6 with inline diagnostics; textarea with gutter in P0-Lite), Finding card (glyph, title, spec sentence, involved automations, Replay / Fix), Timeline (ticks = trace events, ←/→ step, Home/End), Causal step row (`[time] [channel icon] event → effect` with a "why" expander), Floorplan room (outline, name, entity glyphs, lux aura, cycle counter), Diff view (YAML patch with source line numbers), Assumptions drawer (environment parameters, A-ORD, explored bound), Toast / inline alert (errors needing action, with the action in the toast; also a confirmation for a download, which has no other visible feedback. A toast never carries the only copy of a result). Command menu (⌘K / Ctrl+K: every command is also reachable without it).
 
 ## Screens
 

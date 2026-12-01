@@ -1,5 +1,7 @@
 /* Scan only the app source for class candidates, never tests or user data. */
 @import "tailwindcss" source("..");
+/* motion's `transition={…}` prop reads as the bare `transition` utility, whose property list includes backdrop-filter (banned). */
+@source not inline("transition");
 
 @theme inline {
   --font-display: "Instrument Serif", Georgia, serif;
@@ -358,6 +360,11 @@
   /* Landing: a static blueprint grid drawn by an SVG pattern (no CSS gradients). */
   .blueprint {
     color: var(--border);
+    opacity: 0.55;
+  }
+  /* Hero case file: frame ticks fill in as the recorded steps play. */
+  .case-tick {
+    transition: fill-opacity 120ms ease-out;
   }
 }
 

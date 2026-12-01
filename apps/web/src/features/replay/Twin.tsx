@@ -17,6 +17,10 @@ interface TwinProps {
   label: string;
   /** Glyphs of entities the trace touches become buttons that select their next change. */
   onSelectStep?: (index: number) => void;
+  /** Force one column (rooms stacked in the narrow viewBox), e.g. for a single focused room. */
+  columns?: 1 | 2;
+  /** Set false when the caller renders its own text equivalent of every drawn fact. */
+  caption?: boolean;
 }
 
 /** Index of the next step after `from` about `entityId`, wrapping to its first; -1 when none. */
@@ -91,11 +95,11 @@ function useNarrow(ref: RefObject<HTMLElement | null>): boolean {
  * SVG floorplan of the selected step. Application-owned geometry and text nodes
  * only. The caption under it repeats every drawn fact as text.
  */
-export function Twin({ layout, projection, trace, finding, assumptions, label, onSelectStep }: TwinProps) {
+export function Twin({ layout, projection, trace, finding, assumptions, label, onSelectStep, columns, caption = true }: TwinProps) {
   const clipBase = `twin-clip-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const figure = useRef<HTMLElement>(null);
   const narrow = useNarrow(figure);
-  const geometry = useMemo(() => twinGeometry(layout, narrow ? 1 : 2), [layout, narrow]);
+  const geometry = useMemo(() => twinGeometry(layout, columns ?? (narrow ? 1 : 2)), [layout, narrow, columns]);
   const index = projection.selectedIndex;
   const selected = projection.selected;
   const edge = activeEdge(trace, index);
@@ -173,7 +177,7 @@ export function Twin({ layout, projection, trace, finding, assumptions, label, o
           </g>
         )}
       </svg>
-      <figcaption className="overflow-hidden rounded-[8px] border border-border bg-bg text-[12px] leading-[18px] text-text-2" data-testid="twin-caption">
+      {caption && <figcaption className="overflow-hidden rounded-[8px] border border-border bg-bg text-[12px] leading-[18px] text-text-2" data-testid="twin-caption">
         {selected && (
           <span className="flex items-start gap-2.5 border-b border-border px-3 py-2 text-text">
             <Waypoints aria-hidden="true" className="mt-px shrink-0 text-accent" size={16} strokeWidth={1.5} />
@@ -199,7 +203,7 @@ export function Twin({ layout, projection, trace, finding, assumptions, label, o
           </span>
         )}
         {!selected && <span className="block px-3 py-2">Rooms, lights and sensors from layout.json. A séance plays its ghosts out here.</span>}
-      </figcaption>
+      </figcaption>}
     </figure>
   );
 }

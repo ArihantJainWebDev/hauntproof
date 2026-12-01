@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Budget, Diagnostic, Finding, FixResult, FixTemplateId, IR } from "@hauntproof/engine";
+import { CircleHelp, Download, FileCode2, House, LogOut, Moon, Play, ScanSearch, Square, Sun, Wrench } from "lucide-react";
 import { AssumptionsPanel } from "../../components/AssumptionsPanel";
+import type { PaletteGroup } from "../../components/CommandPalette";
+import { toast } from "../../components/Toaster";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { CoverageChip } from "../../components/CoverageChip";
 import { CoveragePanel } from "../../components/CoveragePanel";
@@ -20,6 +23,7 @@ import { DEFAULT_BUDGET, raiseBudget } from "../../state/investigationReducer";
 import { browserStore, type WorkspaceStore } from "../../store/workspaceStore";
 import { diagnosticsBlob } from "../investigation/diagnosticsBlob";
 import { ExportPanel } from "../export/ExportPanel";
+import { JSON_FILENAME, MARKDOWN_FILENAME, buildReport, downloadText, reportJson, reportMarkdown } from "../export/exportReport";
 import { TEMPLATE_NAME } from "../fixes/fixCopy";
 import { decodeShare, type SharedWorkspace } from "../export/sharePayload";
 import { caseNumber } from "../investigation/FindingCard";
@@ -348,6 +352,74 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     </>
   );
 
+  // Toasts only for outcomes that need an action (05 §4); results themselves are announced by the findings list.
+  const announced = useRef<number | null>(null);
+  useEffect(() => {
+    const state = run.state;
+    if ((state.status !== "failed" && state.status !== "timeout") || announced.current === state.runId) return;
+    announced.current = state.runId;
+    if (state.status === "failed") toast.error("The séance was interrupted", "The engine stopped before it finished. Nothing was lost.", { label: "Retry", onClick: run.retry });
+    else toast.error("The séance ran out of time", `It explored ${state.bound.sequences} sequences of ≤${state.bound.maxCommands} events before the timeout.`, { label: "Raise the budget", onClick: () => {
+      const next = raiseBudget(budget);
+      setBudget(next);
+      startRun(next);
+    } });
+  });
+
+  const downloadReport = (format: "markdown" | "json") => {
+    if (!result) return;
+    const report = buildReport(result, investigationService.isMock);
+    if (format === "markdown") {
+      downloadText(MARKDOWN_FILENAME, reportMarkdown(report), "text/markdown");
+      toast.success("Report downloaded", MARKDOWN_FILENAME);
+      return;
+    }
+    const json = reportJson(report);
+    if (!json.ok) {
+      toast.error("The JSON report could not be written", json.reason);
+      return;
+    }
+    downloadText(JSON_FILENAME, json.text, "application/json");
+    toast.success("Report downloaded", JSON_FILENAME);
+  };
+
+  const running = run.state.status === "running";
+  const palette: PaletteGroup[] = [
+    {
+      heading: "Séance",
+      commands: [
+        running
+          ? { id: "cancel", label: "Cancel the séance", Icon: Square, run: run.cancel }
+          : { id: "start", label: "Hold a séance", hint: disabledReason ?? `${budget.numRuns} seq · seed ${budget.seed}`, Icon: Play, disabled: disabledReason !== null, run: () => startRun() },
+      ],
+    },
+    {
+      heading: "Ghosts",
+      commands: (result?.findings ?? []).flatMap((finding, position) => [
+        { id: `replay-${finding.id}`, label: `Replay: ${finding.title}`, hint: caseNumber(position), keywords: finding.involvedAutomationIds, Icon: ScanSearch, run: () => setDetail({ finding, tab: "replay" }) },
+        { id: `fix-${finding.id}`, label: `Fix: ${finding.title}`, hint: caseNumber(position), keywords: finding.involvedAutomationIds, Icon: Wrench, disabled: !fixService.available, run: () => setDetail({ finding, tab: "fix" }) },
+      ]),
+    },
+    {
+      heading: "Houses",
+      commands: samples.map((item) => ({ id: `sample-${item.id}`, label: `Load the ${item.name}`, Icon: House, disabled: item.id === selectedSample, run: () => requestSample(item.id) })),
+    },
+    {
+      heading: "Workspace",
+      commands: [
+        { id: "yaml", label: "Edit automations.yaml", Icon: FileCode2, run: () => jumpTo("yaml", 1) },
+        { id: "coverage", label: "Open parser coverage", Icon: ScanSearch, run: () => setDrawer("coverage") },
+        { id: "assumptions", label: "Open assumptions", Icon: CircleHelp, run: () => setDrawer("assumptions") },
+        { id: "md", label: "Download the Markdown report", Icon: Download, disabled: !result, run: () => downloadReport("markdown") },
+        { id: "json", label: "Download the JSON report", Icon: Download, disabled: !result, run: () => downloadReport("json") },
+        theme === "seance"
+          ? { id: "daylight", label: "Switch to Daylight", Icon: Sun, run: () => setTheme("daylight") }
+          : { id: "seance", label: "Switch to Séance", Icon: Moon, run: () => setTheme("seance") },
+        { id: "exit", label: "Exit to the landing page", Icon: LogOut, run: () => { window.location.hash = "#/"; } },
+      ],
+    },
+  ];
+
   const assumptions = run.state.status === "done" ? run.state.result.assumptions : run.state.status === "timeout" ? run.state.assumptions : null;
   const bound = run.state.status === "done" ? run.state.result.bound : run.state.status === "timeout" ? run.state.bound : null;
 
@@ -362,6 +434,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         onOpenCoverage={() => setDrawer("coverage")}
         onOpenSources={layoutMode === "two" ? () => setSourcesOpen(true) : undefined}
         onSelectSample={requestSample}
+        palette={palette}
         samples={samples}
         selectedSample={selectedSample}
         setTheme={setTheme}

@@ -164,10 +164,10 @@ describe("HeroReplay", () => {
   it("states its provenance, the flip count in text, and links to the workspace", () => {
     renderHero();
     expect(screen.getByText("Hauntproof output, not an HA result · seed 42")).toBeTruthy();
-    // With a finding, the twin caption counts flips against the rule; the side text gives the totals.
-    expect(screen.getByTestId("twin-caption").textContent).toMatch(/light\.living_room: \d+ flips? so far, the rule allows 10 in 60 s/);
+    // With a finding, the flip count is stated against the rule, as the counter on the floorplan draws it.
+    expect(screen.getByTestId("hero-flips").textContent).toMatch(/^light\.living_room: \d+ flips? so far, the rule allows 10 in 60 s$/);
     expect(document.body.textContent).toMatch(/The recorded trace has [\d,]+ steps and [\d,]+ flips of light\.living_room over \d+ min of simulated time\./);
-    expect(screen.queryByTestId("hero-flips")).toBeNull();
+    expect(screen.getByTestId("hero-caption").textContent).toMatch(/^Step 1 of [\d,]+: /);
     expect(screen.getByRole("link", { name: "Step through it yourself" }).getAttribute("href")).toBe("#/investigate?sample=hollow-house");
   });
 

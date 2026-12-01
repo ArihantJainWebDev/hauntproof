@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { InvestigationResult } from "@hauntproof/engine";
 import { Download, Link } from "lucide-react";
+import { toast } from "../../components/Toaster";
 import { JSON_FILENAME, MARKDOWN_FILENAME, buildReport, downloadText, reportJson, reportMarkdown } from "./exportReport";
 import { SHARE_MAX_CHARS, encodeShare, shareUrl } from "./sharePayload";
 
@@ -29,6 +30,12 @@ export function ExportPanel({ result, isMock, workspace }: ExportPanelProps) {
     }
     setError(null);
     downloadText(JSON_FILENAME, json.text, "application/json");
+    toast.success("Report downloaded", JSON_FILENAME);
+  };
+  const downloadMarkdown = () => {
+    if (!result) return;
+    downloadText(MARKDOWN_FILENAME, reportMarkdown(buildReport(result, isMock)), "text/markdown");
+    toast.success("Report downloaded", MARKDOWN_FILENAME);
   };
 
   const makeLink = () => {
@@ -54,7 +61,7 @@ export function ExportPanel({ result, isMock, workspace }: ExportPanelProps) {
     <section aria-labelledby="export-heading" className="border-t border-border px-4 py-4">
       <h2 className="text-[13px] font-semibold text-text" id="export-heading">Export</h2>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button className="btn btn-secondary btn-sm" disabled={!result} onClick={() => result && downloadText(MARKDOWN_FILENAME, reportMarkdown(buildReport(result, isMock)), "text/markdown")} type="button"><Download aria-hidden="true" size={16} strokeWidth={1.5} /> Markdown</button>
+        <button className="btn btn-secondary btn-sm" disabled={!result} onClick={downloadMarkdown} type="button"><Download aria-hidden="true" size={16} strokeWidth={1.5} /> Markdown</button>
         <button className="btn btn-secondary btn-sm" disabled={!result} onClick={downloadJson} type="button"><Download aria-hidden="true" size={16} strokeWidth={1.5} /> JSON</button>
         <button className="btn btn-secondary btn-sm" disabled={!workspace.yaml.trim()} onClick={makeLink} type="button"><Link aria-hidden="true" size={16} strokeWidth={1.5} /> Share link</button>
       </div>

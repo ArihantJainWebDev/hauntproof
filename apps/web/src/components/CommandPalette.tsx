@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 import { Command as CommandIcon } from "lucide-react";
+import { Tip } from "./Tip";
 
 export interface PaletteCommand {
   id: string;
@@ -45,11 +46,12 @@ export function CommandPalette({ groups, compact = false }: { groups: PaletteGro
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
   const mac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
-  return (
-    <>
+  const shortcut = mac ? "⌘K" : "Ctrl K";
+  const button = (
       <button
         aria-keyshortcuts={mac ? "Meta+K" : "Control+K"}
-        aria-label="Open the command menu"
+        // With text, the visible text is the name (WCAG 2.5.3: voice users say what they see).
+        aria-label={compact ? "Open the command menu" : undefined}
         className={`btn btn-ghost btn-sm ${compact ? "btn-icon" : "gap-2 border border-border bg-surface pr-1.5 text-text-2"}`}
         onClick={() => {
           setLoaded(true);
@@ -60,8 +62,12 @@ export function CommandPalette({ groups, compact = false }: { groups: PaletteGro
         type="button"
       >
         <CommandIcon aria-hidden="true" size={16} strokeWidth={1.5} />
-        {!compact && <><span className="hidden lg:inline">Commands</span><kbd className="kbd">{mac ? "⌘K" : "Ctrl K"}</kbd></>}
+        {!compact && <><span>Commands</span> <kbd className="kbd">{shortcut}</kbd></>}
       </button>
+  );
+  return (
+    <>
+      {compact ? <Tip label="Commands" shortcut={shortcut}>{button}</Tip> : button}
       {loaded && (
         <Suspense fallback={null}>
           <CommandMenu groups={groups} onOpenChange={setOpen} open={open} />

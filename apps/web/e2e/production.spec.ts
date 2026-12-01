@@ -106,6 +106,40 @@ test.describe("production build", () => {
     await expect(hero.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "false");
   });
 
+  test("command menu: Ctrl+K from the landing loads the Hollow House, Ctrl+K again holds a séance, toasts confirm a download", async ({ page, baseURL }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    const requests = recordRequests(page);
+    await page.goto("./");
+    await requests.markLoaded();
+    await page.keyboard.press("Control+K");
+    const menu = page.getByRole("dialog", { name: "Command menu" });
+    await expect(menu).toBeVisible();
+    await expect(page.getByPlaceholder("Type a command or search…")).toBeFocused();
+    await expectNoSeriousAxeViolations(page, "landing command menu");
+    await page.keyboard.type("hollow");
+    await page.keyboard.press("Enter");
+    await expect(page.getByLabel("automations.yaml")).toHaveValue(/dark-motion-light/);
+
+    await page.keyboard.press("Control+K");
+    await page.keyboard.type("hold a");
+    await page.keyboard.press("Enter");
+    await expect(page.getByTestId("finding-card").first()).toBeVisible({ timeout: 15_000 });
+
+    await page.keyboard.press("Control+K");
+    await page.keyboard.type("markdown");
+    const download = page.waitForEvent("download");
+    await page.keyboard.press("Enter");
+    expect((await download).suggestedFilename()).toBe("hauntproof-report.md");
+    await expect(page.getByText("Report downloaded")).toBeVisible();
+    await expectNoSeriousAxeViolations(page, "workspace with a toast");
+
+    expect(unexpectedAfterLoad(requests.afterLoad, baseURL!)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
   test("real séance on the Quiet House: no ghosts, stated as a bound", async ({ page }) => {
     await page.goto("./#/investigate?sample=quiet-house");
     await page.getByRole("button", { name: "Hold a séance" }).click();
