@@ -140,6 +140,28 @@ test.describe("production build", () => {
     expect(errors).toEqual([]);
   });
 
+  test("M6 in the worker: the lux-loop replay explains its steps, counts flips as the monitor does and stops at the violation", async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    await page.goto("./#/investigate?sample=hollow-house");
+    await page.getByRole("button", { name: "Hold a séance" }).click();
+    await expect(page.getByTestId("finding-card").first()).toBeVisible({ timeout: 15_000 });
+    const card = page.getByTestId("finding-card").filter({ hasText: "Poltergeist" });
+    await card.getByRole("button", { name: /^Replay/ }).click();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer.getByTestId("causal-row").nth(7)).toContainText("fired: numeric_state sensor.living_room_lux crossed below 50");
+    await drawer.getByRole("button", { name: "Play" }).click();
+    // 1,205 steps, violation at step 49: playback rests there instead of running through the 10-minute tail.
+    await expect(drawer.getByRole("button", { name: "Play" })).toBeVisible({ timeout: 60_000 });
+    await expect(drawer.getByTestId("twin-caption")).toContainText("light.living_room: 11 flips in the last 60 s, 10 allowed");
+    await expect(drawer.getByTestId("causal-row").nth(48)).toHaveAttribute("aria-current", "step");
+    await expectNoSeriousAxeViolations(page, "annotated replay");
+    expect(errors).toEqual([]);
+  });
+
   test("real séance on the Quiet House: no ghosts, stated as a bound", async ({ page }) => {
     await page.goto("./#/investigate?sample=quiet-house");
     await page.getByRole("button", { name: "Hold a séance" }).click();

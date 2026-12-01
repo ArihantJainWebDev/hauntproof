@@ -188,6 +188,8 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const dirty = yaml !== baseline.yaml || spec !== baseline.spec;
   const result = run.state.status === "done" ? run.state.result : null;
   const firstFinding = result?.findings[0] ?? null;
+  const annotations = run.state.status === "done" ? run.state.annotations : {};
+  const firstAnnotation = firstFinding ? annotations[firstFinding.id] : undefined;
   const isMock = investigationService.isMock || specCheck.isMock;
 
   const applySample = (next: SampleFixture) => {
@@ -313,6 +315,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
 
   const twinPane = (
     <TwinPane
+      annotation={firstAnnotation?.ok ? firstAnnotation.annotation : undefined}
       emptyAction={samples[0] && !selectedSample ? { label: `Load the ${samples[0].name}`, onClick: () => requestSample(samples[0].id) } : null}
       finding={firstFinding}
       layout={layout}
@@ -505,6 +508,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
       )}
       {detail && (
         <ReplayDrawer
+          annotation={annotations[detail.finding.id]}
           caseLabel={caseNumber(Math.max(0, result?.findings.indexOf(detail.finding) ?? 0))}
           finding={detail.finding}
           fix={{ service: fixService, ir: yamlIr, spec, budget, yaml, onApply: applyFix }}

@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { Budget, Finding, FixResult, IR, Layout } from "@hauntproof/engine";
+import type { Budget, Finding, FixResult, IR, Layout, TraceAnnotation } from "@hauntproof/engine";
 import { ArrowLeft, Info } from "lucide-react";
 import { Drawer } from "../../components/Drawer";
 import { GHOST_LABEL, GhostGlyph } from "../../components/GhostGlyph";
 import { SegmentedTabs, Tabs } from "../../components/SegmentedTabs";
-import type { FixService } from "../../services/types";
+import type { AnnotationMap, FixService } from "../../services/types";
 import { FixPanel } from "../fixes/FixPanel";
 import { useReducedMotion } from "../workspace/useLayoutMode";
-import { NOT_REPORTED, projectTrace, type TraceProjection } from "./traceProjection";
+import { annotateProjection, NOT_REPORTED, projectTrace, type TraceProjection } from "./traceProjection";
 import { CausalList } from "./CausalList";
 import { Timeline } from "./Timeline";
 import { Twin } from "./Twin";
@@ -34,6 +34,8 @@ interface ReplayDrawerProps {
     onApply?: (patchedYaml: string, fix: FixResult) => void;
   };
   onClose: () => void;
+  /** The engine's step explanations for this finding (M6), or why there are none. */
+  annotation?: AnnotationMap[string];
 }
 
 function monitorSource(finding: Finding): string {
@@ -44,7 +46,7 @@ function monitorSource(finding: Finding): string {
 }
 
 /** Finding detail: the causal replay and the fix check, as two tabs of one drawer. */
-export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, initialIndex = 0, onIndexChange, fix, onClose }: ReplayDrawerProps) {
+export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, initialIndex = 0, onIndexChange, fix, onClose, annotation }: ReplayDrawerProps) {
   const [tab, setTab] = useState<DetailTab>(initialTab);
   // A counterexample returned by re-verification can be replayed in place of the original.
   const [evidence, setEvidence] = useState<Finding | null>(null);
@@ -82,7 +84,14 @@ export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, i
                     <button className="btn btn-ghost btn-sm" onClick={() => setEvidence(null)} type="button"><ArrowLeft aria-hidden="true" size={16} strokeWidth={1.5} /> Back to the original ghost</button>
                   </div>
                 )}
+                {!evidence && annotation && !annotation.ok && <p className="mb-4 rounded-[8px] border border-warn/50 bg-bg p-3 text-[12px] leading-5 text-text-2" role="note">{annotation.reason} The raw trace is shown instead.</p>}
+                {!evidence && annotation?.ok && annotation.annotation.notes.length > 0 && (
+                  <ul aria-label="Explanation notes" className="mb-4 rounded-[8px] border border-warn/50 bg-bg p-3 text-[12px] leading-5 text-text-2">
+                    {annotation.annotation.notes.map((text) => <li key={text}>{text}</li>)}
+                  </ul>
+                )}
                 <ReplayPanel
+                  annotation={!evidence && annotation?.ok ? annotation.annotation : undefined}
                   finding={shown}
                   initialIndex={evidence ? 0 : initialIndex}
                   key={shown.id}
@@ -114,13 +123,13 @@ export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, i
   );
 }
 
-function ReplayPanel({ finding, layout, initialIndex, onIndexChange }: { finding: Finding; layout: Layout | null; initialIndex: number; onIndexChange?: (index: number) => void }) {
+function ReplayPanel({ finding, layout, initialIndex, onIndexChange, annotation }: { finding: Finding; layout: Layout | null; initialIndex: number; onIndexChange?: (index: number) => void; annotation?: TraceAnnotation }) {
   const trace = finding.counterexample.trace;
   const violation = finding.violation.stepIndex;
   const reducedMotion = useReducedMotion();
   const { state, dispatch } = useReplay(trace, violation, reducedMotion, initialIndex);
   const index = "index" in state ? state.index : 0;
-  const projection = useMemo(() => projectTrace(trace, layout, index, violation), [trace, layout, index, violation]);
+  const projection = useMemo(() => annotateProjection(projectTrace(trace, layout, index, violation, annotation?.initialStates), annotation?.steps[index]), [trace, layout, index, violation, annotation]);
   const onIndexChangeRef = useRef(onIndexChange);
   onIndexChangeRef.current = onIndexChange;
   useEffect(() => {
@@ -136,6 +145,7 @@ function ReplayPanel({ finding, layout, initialIndex, onIndexChange }: { finding
     <div className="flex flex-col gap-5">
       {layout && (
         <Twin
+          annotation={annotation}
           assumptions={finding.counterexample.assumptions}
           finding={finding}
           label={`Haunted twin at step ${index + 1} of ${state.length}`}
@@ -161,7 +171,7 @@ function ReplayPanel({ finding, layout, initialIndex, onIndexChange }: { finding
         projection={projection}
         trace={trace}
       />
-      <CausalList finding={finding} onSelectStep={select} projection={projection} trace={trace} />
+      <CausalList annotation={annotation} finding={finding} onSelectStep={select} projection={projection} trace={trace} />
     </div>
   );
 }
@@ -186,7 +196,7 @@ function RoomState({ projection, layout }: { projection: TraceProjection; layout
         <div className="rounded-[8px] border border-border bg-bg p-3" key={room.area.id}>
           <p className="text-[12px] font-medium text-text">{room.area.name}</p>
           <dl className="mt-1.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 font-mono text-[12px]">
-            <dt className="text-text-2">lux</dt><dd className="text-text">{room.lux === null ? NOT_REPORTED : room.luxSource === "sensor" ? `${room.lux} lx (sensor report)` : `${room.lux} lx`}</dd>
+            <dt className="text-text-2">lux</dt><dd className="text-text">{room.lux === null ? NOT_REPORTED : room.luxSource === "sensor" ? `${room.lux} lx (sensor report)` : `${room.lux} lx (modelled)`}</dd>
             {room.lights.map((l) => <div className="contents" key={l.entityId}><dt className="truncate text-text-2">{l.entityId}</dt><dd className={l.state === "on" ? "text-env-lux" : "text-text"}>{l.state ?? NOT_REPORTED}{l.active ? " (changed now)" : ""}</dd></div>)}
             {room.sensors.map((s) => <div className="contents" key={s.entityId}><dt className="truncate text-text-2">{s.entityId}</dt><dd className="text-text">{s.value ?? NOT_REPORTED}{s.reported ? " (reports now)" : ""}</dd></div>)}
             {room.motion.map((m) => <div className="contents" key={m.entityId}><dt className="truncate text-text-2">{m.entityId}</dt><dd className="text-text">{m.state ?? NOT_REPORTED}</dd></div>)}

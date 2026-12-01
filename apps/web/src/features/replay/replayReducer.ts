@@ -9,7 +9,17 @@ import { checkTrace, clampIndex } from "./traceProjection";
 export type ReplayState =
   | { status: "idle" }
   | { status: "failed"; reason: string }
-  | { status: "ready" | "playing" | "paused" | "complete"; length: number; index: number; token: number; reducedMotion: boolean };
+  | {
+    status: "ready" | "playing" | "paused" | "complete";
+    length: number;
+    index: number;
+    token: number;
+    reducedMotion: boolean;
+    /** Index of the first violating step. */
+    violation: number;
+    /** Where the current playback stops: the violation when it started before it, else the last step. */
+    stopAt: number;
+  };
 
 export type ReplayAction =
   | { type: "open"; trace: readonly TraceStep[]; violationStepIndex: number; reducedMotion: boolean }
@@ -37,7 +47,8 @@ export function replayReducer(state: ReplayState, action: ReplayAction): ReplayS
   if (action.type === "open") {
     const check = checkTrace(action.trace, action.violationStepIndex);
     if (!check.ok) return { status: "failed", reason: check.reason };
-    return { status: "ready", length: action.trace.length, index: 0, token: 0, reducedMotion: action.reducedMotion };
+    const last = action.trace.length - 1;
+    return { status: "ready", length: action.trace.length, index: 0, token: 0, reducedMotion: action.reducedMotion, violation: action.violationStepIndex, stopAt: last };
   }
   if (action.type === "close") return REPLAY_IDLE;
   if (state.status === "idle" || state.status === "failed") return state;
@@ -47,7 +58,10 @@ export function replayReducer(state: ReplayState, action: ReplayAction): ReplayS
       // Reduced motion: the replay is stepped by hand, never auto-advanced.
       if (state.reducedMotion || state.status === "playing" || state.length < 2) return state;
       const index = state.index >= state.length - 1 ? 0 : state.index;
-      return { ...state, status: "playing", index, token: state.token + 1 };
+      // A counterexample can run long past its violation (the lux loop ends with Advance 10 min: 1,205 steps,
+      // violation at step 49). Playback from before the violation stops there; Play again continues to the end.
+      const stopAt = index < state.violation ? state.violation : state.length - 1;
+      return { ...state, status: "playing", index, stopAt, token: state.token + 1 };
     }
     case "pause":
       return state.status === "playing" ? { ...state, status: "paused", token: state.token + 1 } : state;
@@ -62,9 +76,10 @@ export function replayReducer(state: ReplayState, action: ReplayAction): ReplayS
     case "tick": {
       if (state.status !== "playing" || action.token !== state.token) return state;
       const index = state.index + 1;
-      return index >= state.length - 1
+      if (index < state.stopAt) return { ...state, index, token: state.token + 1 };
+      return state.stopAt >= state.length - 1
         ? { ...state, index: state.length - 1, status: "complete", token: state.token + 1 }
-        : { ...state, index, token: state.token + 1 };
+        : { ...state, index: state.stopAt, status: "paused", token: state.token + 1 };
     }
     case "reducedMotion":
       return {

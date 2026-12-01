@@ -4,14 +4,14 @@
  * protocol handler to the worker global. The explorer runs here, off the main
  * thread; the clock is the worker's monotonic `performance.now()`.
  */
-import { collectKnownEntities, explore, parseHouseSpec } from "@hauntproof/engine";
+import { annotateCounterexample, collectKnownEntities, explore, parseHouseSpec } from "@hauntproof/engine";
 import { createEngineHandler } from "./engineHandler";
 import type { WorkerEvent, WorkerRequest } from "./protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
 
 const handle = createEngineHandler(
-  { explore, parseHouseSpec, collectKnownEntities },
+  { explore, parseHouseSpec, collectKnownEntities, annotateCounterexample },
   (event: WorkerEvent) => self.postMessage(event),
   () => performance.now(),
 );

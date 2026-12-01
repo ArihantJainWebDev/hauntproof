@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from "react";
-import type { Finding, TraceStep } from "@hauntproof/engine";
+import type { Finding, StepAnnotation, TraceAnnotation, TraceStep } from "@hauntproof/engine";
 import { CHANNEL } from "./channels";
 import type { TraceProjection } from "./traceProjection";
 import { formatSeconds } from "./twinModel";
@@ -18,10 +18,12 @@ interface CausalRowProps {
   current: boolean;
   violationSentence: string | null;
   onSelect: (position: number) => void;
+  /** The engine's explanation of this step (M6). Without it the row falls back to the raw trace. */
+  note?: StepAnnotation;
 }
 
 /** Memoised: on a step change only the old and new current rows re-render, which matters for 1,000-step traces. */
-export const CausalRow = memo(function CausalRow({ step, position, label, current, violationSentence, onSelect }: CausalRowProps) {
+export const CausalRow = memo(function CausalRow({ step, position, label, current, violationSentence, onSelect, note }: CausalRowProps) {
   const channel = CHANNEL[step.channel];
   const Icon = channel.Icon;
   return (
@@ -33,10 +35,37 @@ export const CausalRow = memo(function CausalRow({ step, position, label, curren
           <span className={`flex items-center gap-1 ${channel.text}`}><Icon aria-hidden="true" size={16} strokeWidth={1.5} />{channel.label}</span>
           {violationSentence && <span className="font-medium text-ghost">First violation: {violationSentence}</span>}
         </span>
-        <span className="mt-0.5 block text-[13px] leading-5 text-text">{label}</span>
+        <span className="mt-0.5 block text-[13px] leading-5 text-text">{note?.line ?? label}</span>
         {step.effect && <span className="mt-0.5 block font-mono text-[12px] text-text-2">{step.effect.entityId}: {step.effect.old ?? "unknown"} → {step.effect.new}</span>}
-        {step.lux && <span className="mt-0.5 block font-mono text-[12px] text-env-lux">{step.lux.area} lux {step.lux.old} → {step.lux.new}</span>}
-        {step.cause && (
+        {note
+          ? note.lux.filter((change) => change.before !== change.after).map((change) => (
+            <span className="mt-0.5 block font-mono text-[12px] text-env-lux" key={change.areaId}>{change.areaId} modelled lux {change.before ?? "not set"} → {change.after ?? "not set"}</span>
+          ))
+          : step.lux && <span className="mt-0.5 block font-mono text-[12px] text-env-lux">{step.lux.area} lux {step.lux.old} → {step.lux.new}</span>}
+        {note?.report && (
+          <span className="mt-0.5 block font-mono text-[12px] text-text-2">
+            {note.report.modelledLux !== null ? `model ${note.report.modelledLux} lx` : "model not set"}
+            {note.report.reflectsSteps.length > 0 ? ` · reflects step ${note.report.reflectsSteps.map((at) => at + 1).join(", ")}` : ""}
+            {note.report.delayMs !== null ? ` · ${note.report.delayMs / 1000} s later` : ""}
+          </span>
+        )}
+        {note?.flips && step.effect?.entityId === note.flips.entityId && step.effect.old !== null && step.effect.old !== step.effect.new && step.cause && (
+          <span className="mt-0.5 block font-mono text-[12px] text-ghost">{note.flips.entityId}: flip {note.flips.count} of {note.flips.limit} allowed{note.flips.windowMs !== null ? ` in ${note.flips.windowMs / 1000} s` : ""}</span>
+        )}
+        {note?.automation
+          ? (
+            <span className="mt-1.5 block rounded-[4px] border border-border bg-bg px-2.5 py-1.5 text-[12px] leading-[18px] text-text-2">
+              <span className="block"><span className="font-medium text-text">Why: </span><span className="font-mono text-auto">{note.automation.automationId}</span>{note.automation.alias ? ` (“${note.automation.alias}”)` : ""} · trigger {note.automation.triggerIndex + 1}: {note.automation.triggerText}</span>
+              {note.automation.conditions.map((condition) => (
+                <span className="block" key={condition.path}>
+                  <span className={!condition.evaluated ? "text-text-2" : condition.passed ? "text-ok" : "text-ghost"}>{!condition.evaluated ? "· not checked" : condition.passed ? "✓ passed" : "✗ failed"}</span> {condition.text}
+                  {condition.observed !== null && <span className="font-mono"> (was {condition.observed})</span>}
+                </span>
+              ))}
+              <span className="block">Outcome: {note.automation.outcomeText}{note.automation.causedByStep !== null ? ` · caused by step ${note.automation.causedByStep + 1}` : ""}{note.automation.modeApproximated ? ` · mode ${note.automation.mode} approximated` : ""}</span>
+            </span>
+          )
+          : step.cause && (
           <span className="mt-1.5 block rounded-[4px] border border-border bg-bg px-2.5 py-1.5 text-[12px] leading-[18px] text-text-2">
             <span className="block"><span className="font-medium text-text">Why: </span><span className="font-mono text-auto">{step.cause.automationId}</span> · trigger {step.cause.triggerIndex + 1}: {step.cause.triggerDescription}</span>
             {step.cause.conditions.map((condition, position) => (
@@ -55,6 +84,7 @@ interface CausalListProps {
   projection: TraceProjection;
   finding: Finding;
   onSelectStep: (index: number) => void;
+  annotation?: TraceAnnotation;
 }
 
 /** Rows rendered at first and per "Show more"; a 10-minute lux loop has over 1,000 steps. */
@@ -73,7 +103,7 @@ export function renderedRows(length: number, selected: number, violation: number
  * The list scrolls on its own and keeps the selected step in view. Long traces render in
  * chunks; the rest stays one button press away, and selecting any step renders up to it.
  */
-export function CausalList({ trace, projection, finding, onSelectStep }: CausalListProps) {
+export function CausalList({ trace, projection, finding, onSelectStep, annotation }: CausalListProps) {
   const box = useRef<HTMLDivElement>(null);
   const index = projection.selectedIndex;
   const violation = trace.findIndex((step) => step.index === finding.violation.stepIndex);
@@ -97,6 +127,7 @@ export function CausalList({ trace, projection, finding, onSelectStep }: CausalL
             <CausalRow
               current={position === index}
               label={projection.eventLabels[position].label}
+              note={annotation?.steps[position]}
               onSelect={onSelectStep}
               position={position}
               step={step}
