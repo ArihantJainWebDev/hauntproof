@@ -4,9 +4,10 @@
     "description": "Find the ghosts that live between your automations.",
     "license": "MIT",
     "scripts": {
-        "test": "pnpm -r --if-present test",
+        "test": "pnpm -r --if-present test && node --test scripts/guard.test.mjs",
         "typecheck": "tsc --noEmit --strict && tsc --noEmit -p apps/web && tsc --noEmit -p validation",
-        "verify": "pnpm typecheck && pnpm test"
+        "verify": "pnpm typecheck && pnpm test",
+        "golden": "pnpm -F @hauntproof/engine exec vitest --run test/fixtures/expectedGhosts.test.ts test/fix/hollowHouse.helpers.test.ts test/explore/mwp6.test.ts test/env/golden.luxloop.test.ts test/annotate/hollowHouse.golden.test.ts test/fix/acceptance.restartMode.test.ts test/fix/acceptance.motionClear.test.ts test/fix/acceptance.hysteresis.test.ts test/fix/acceptance.forStabilisation.test.ts"
     },
     "devDependencies": {
         "typescript": "7.0.2"
