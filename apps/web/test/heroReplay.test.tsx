@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { collectKnownEntities, explore, parseAutomations, parseHouseSpec, type Finding, type Layout } from "@hauntproof/engine";
 import fc from "fast-check";
@@ -5,6 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { HeroReplay, simulatedTime } from "../src/features/landing/HeroReplay";
 import { Landing } from "../src/features/landing/Landing";
 import { flippedEntity, flipsUpTo, HERO_HOLD_MS, HERO_LOOP_MS, heroFrameDelay, heroFrames, MAX_HERO_FRAMES, parseHeroTrace, type HeroTrace } from "../src/features/landing/heroTrace";
+import { projectTrace } from "../src/features/replay/traceProjection";
 import { parseLayout, sampleById } from "../src/samples";
 import { installMatchMedia } from "./setup";
 
@@ -120,13 +123,15 @@ describe("HeroReplay", () => {
 
   it("plays recorded steps on its own and loops, with a Pause control", () => {
     vi.useFakeTimers();
-    renderHero();
+    const hero = golden();
+    const count = heroFrames(hero, layout).length;
+    renderHero(hero);
     const twin = () => screen.getByRole("group", { name: /^Recorded lux loop on the Hollow House floorplan, step \d+ of \d+$/ }).getAttribute("aria-label");
     expect(twin()).toMatch(/step 1 of /);
     const pause = screen.getByRole("button", { name: "Pause" });
     expect(pause.getAttribute("aria-pressed")).toBe("true");
     act(() => {
-      vi.advanceTimersByTime(heroFrameDelay(0, MAX_HERO_FRAMES) + 1);
+      vi.advanceTimersByTime(heroFrameDelay(0, count) + 1);
     });
     expect(twin()).not.toMatch(/step 1 of /);
     act(() => {
@@ -173,6 +178,85 @@ describe("HeroReplay", () => {
     expect(screen.getByText("Hauntproof output, not a Home Assistant result")).toBeTruthy();
     expect(document.body.textContent).not.toContain("up to the first violation");
     expect(screen.getByTestId("hero-flips").textContent).toMatch(/^light\.living_room: \d+ of \d+ recorded flips at this step$/);
+  });
+});
+
+describe("the golden file fixtures/golden/lux-loop.trace.json", () => {
+  const file = () => JSON.parse(readFileSync(join(__dirname, "../../../fixtures/golden/lux-loop.trace.json"), "utf8")) as unknown;
+  const parsedGolden = () => {
+    const hero = parseHeroTrace(file());
+    if (!hero) throw new Error("golden file rejected");
+    return hero;
+  };
+
+  it("parses with its label, seed, layout and starting states, and records no finding", () => {
+    const hero = parsedGolden();
+    expect(hero.label).toBe("Hauntproof output, not an HA result");
+    expect(hero.seed).toBe(42);
+    expect(hero.trace).toHaveLength(46);
+    expect(hero.layout?.areas.map((area) => area.id)).toEqual(layout.areas.map((area) => area.id));
+    expect(hero.initialStates["sensor.living_room_lux"]).toBe("5");
+    expect(hero.initialStates["light.living_room"]).toBe("off");
+    expect(hero.finding).toBeNull();
+    expect(hero.violationStepIndex).toBeNull();
+  });
+
+  it("light.living_room flips 11 times, and every flip is a frame", () => {
+    const hero = parsedGolden();
+    expect(flippedEntity(hero)).toBe("light.living_room");
+    expect(flipsUpTo(hero.trace, "light.living_room", hero.trace.length - 1)).toBe(11);
+    const frames = heroFrames(hero, hero.layout!);
+    const flipSteps = hero.trace.filter((step) => step.effect?.entityId === "light.living_room").map((step) => step.index);
+    expect(flipSteps).toHaveLength(11);
+    for (const index of flipSteps) expect(frames).toContain(index);
+    // The lux sensor's state change repeats its report, so it is never a frame of its own.
+    expect(frames.some((index) => hero.trace[index].effect?.entityId === "sensor.living_room_lux")).toBe(false);
+    expect(frames.at(-1)).toBe(45);
+    expect(frames.length).toBeLessThanOrEqual(MAX_HERO_FRAMES);
+  });
+
+  it("the first frame shows the starting states: light off, lux sensor at 5", () => {
+    vi.useFakeTimers();
+    render(<HeroReplay hero={parsedGolden()} investigateHref="#/investigate?sample=hollow-house" layout={layout} />);
+    const twin = screen.getByRole("group", { name: "Recorded lux loop on the Hollow House floorplan, step 1 of 46" });
+    expect(twin.textContent).toContain("sensor 5 lx");
+    expect(screen.getByTestId("hero-flips").textContent).toBe("light.living_room: 0 of 11 recorded flips at this step");
+    expect(document.body.textContent).toContain("The recorded trace has 46 steps and 11 flips of light.living_room over 20 s of simulated time.");
+  });
+
+  it("with reduced motion, rests on the 11th flip", () => {
+    installMatchMedia(1440, true);
+    render(<HeroReplay hero={parsedGolden()} investigateHref="#/investigate?sample=hollow-house" layout={layout} />);
+    expect(screen.getByRole("group", { name: "Recorded lux loop on the Hollow House floorplan, step 46 of 46" })).toBeTruthy();
+    expect(screen.getByTestId("hero-flips").textContent).toBe("light.living_room: 11 of 11 recorded flips at this step");
+  });
+
+  it("the landing loads it from the bundled chunk", async () => {
+    const sample = sampleById("hollow-house");
+    if (!sample) throw new Error("hollow-house sample missing");
+    render(<Landing samples={[sample]} setTheme={() => {}} theme="seance" />);
+    expect(await screen.findByRole("heading", { name: "The Hollow House lux loop, replayed from a recorded counterexample" })).toBeTruthy();
+    expect(screen.getByText("Hauntproof output, not an HA result · seed 42")).toBeTruthy();
+  });
+});
+
+describe("projectTrace with starting states", () => {
+  it("fills unchanged values from them, reads a numeric lux sensor state, and lists only changes as entities", () => {
+    const trace = luxLoop.counterexample.trace;
+    const projection = projectTrace(trace, layout, 0, 0, { "light.hallway": "off", "sensor.living_room_lux": "5", "light.living_room": "off" });
+    const living = projection.rooms.find((room) => room.area.id === "living_room")!;
+    const hallway = projection.rooms.find((room) => room.area.id === "hallway")!;
+    expect(hallway.lights[0].state).toBe("off");
+    expect(living.sensors[0].value).toBe(5);
+    expect(living.lux).toBe(5);
+    expect(projection.entities.map((entity) => entity.entityId)).not.toContain("light.hallway");
+    // Without starting states the projection is unchanged.
+    expect(projectTrace(trace, layout, 0, 0).rooms.find((room) => room.area.id === "hallway")!.lights[0].state).toBeNull();
+  });
+
+  it("ignores a non-numeric lux sensor state", () => {
+    const projection = projectTrace(luxLoop.counterexample.trace, layout, 0, 0, { "sensor.living_room_lux": "unknown" });
+    expect(projection.rooms.find((room) => room.area.id === "living_room")!.sensors[0].value).toBeNull();
   });
 });
 

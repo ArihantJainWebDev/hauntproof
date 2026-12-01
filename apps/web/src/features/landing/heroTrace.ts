@@ -1,4 +1,5 @@
 import type { Finding, Layout, TraceStep } from "@hauntproof/engine";
+import { parseLayout } from "../../samples";
 import { checkTrace } from "../replay/traceProjection";
 
 /**
@@ -14,6 +15,10 @@ export interface HeroTrace {
   /** Provenance label stored with the file, e.g. "Hauntproof output, not an HA result". */
   label: string | null;
   seed: number | null;
+  /** Layout the trace was recorded on, when the file stores a valid one. */
+  layout: Layout | null;
+  /** Entity states before step 1, when the file stores them (e.g. lights off, lux sensor "5"). */
+  initialStates: Record<string, string>;
 }
 
 const CHANNELS = new Set(["env", "sensor", "automation", "state", "timer"]);
@@ -37,7 +42,9 @@ function isFinding(value: unknown): value is Finding {
 
 /**
  * Accepts a golden file in one of the shapes the engine tests write:
- * `{ trace, finding?, violation?, label?, seed? }`, or a `Finding` itself.
+ * `{ trace, finding?, violation?, label?, seed?, layout?, initialStates? }`
+ * (the golden lux-loop file also carries `fixture`, `commands` and
+ * `finalState`, which the hero does not need), or a `Finding` itself.
  * Returns null for anything else, or for a trace the replay could not show.
  */
 export function parseHeroTrace(value: unknown): HeroTrace | null {
@@ -55,6 +62,10 @@ export function parseHeroTrace(value: unknown): HeroTrace | null {
     finding: finding && finding.counterexample.trace.length === trace.length ? finding : null,
     label: typeof value.label === "string" ? value.label : null,
     seed: typeof value.seed === "number" ? value.seed : finding?.counterexample.seed ?? null,
+    layout: value.layout === undefined || value.layout === null ? null : parseLayout(JSON.stringify(value.layout)),
+    initialStates: isObject(value.initialStates)
+      ? Object.fromEntries(Object.entries(value.initialStates).filter((entry): entry is [string, string] => typeof entry[1] === "string"))
+      : {},
   };
 }
 
@@ -89,18 +100,20 @@ export const HERO_HOLD_MS = 1200;
 
 /**
  * Trace indexes the hero shows, in order: environment commands (except time
- * advances), sensor reports and state changes of entities on the floorplan,
+ * advances), sensor reports and state changes of entities on the floorplan
+ * (a lux sensor's state change repeats its report, so only the report counts),
  * up to and including the violation (or the whole trace). When there are more
  * than `max`, an even subset is taken that keeps the first and last.
  */
 export function heroFrames(hero: HeroTrace, layout: Layout, max = MAX_HERO_FRAMES): number[] {
   const onPlan = new Set(layout.areas.flatMap((area) => [...area.lights.map((light) => light.entityId), ...area.luxSensors, ...area.motionSensors, ...area.doors]));
+  const luxSensors = new Set(layout.areas.flatMap((area) => area.luxSensors));
   const end = hero.violationStepIndex ?? hero.trace.length - 1;
   const visible = hero.trace.slice(0, end + 1).filter((step) => {
     if (step.index === end) return true;
     if (step.event.kind === "EnvCommand") return step.event.command.kind !== "Advance";
     if (step.event.kind === "SensorReport") return onPlan.has(step.event.entityId);
-    return step.effect !== undefined && onPlan.has(step.effect.entityId);
+    return step.effect !== undefined && onPlan.has(step.effect.entityId) && !luxSensors.has(step.effect.entityId);
   }).map((step) => step.index);
   if (visible.length <= max) return visible;
   const picked = Array.from({ length: max }, (_, i) => visible[Math.round((i * (visible.length - 1)) / (max - 1))]);
