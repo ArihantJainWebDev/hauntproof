@@ -1,0 +1,1287 @@
+{
+  "finalState": {
+    "input_boolean.living_light": "off",
+    "input_boolean.living_motion": "on",
+    "input_number.living_ambient": "10",
+    "input_number.living_lux": "360"
+  },
+  "trace": [
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "area": "living",
+          "kind": "SetAmbient",
+          "level": "dark"
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 0,
+      "time": 0
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "area": "living",
+          "kind": "Motion",
+          "on": true
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 1,
+      "time": 0
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_motion",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_motion",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 2,
+      "time": 0
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 2,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "state input_boolean.living_motion off -> on",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_boolean.living_motion",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 3,
+      "time": 0
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 3,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "state input_boolean.living_motion off -> on",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 4,
+      "time": 0
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "deltaMs": 30000,
+          "kind": "Advance"
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 5,
+      "time": 0
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 360
+      },
+      "index": 6,
+      "time": 2000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "360",
+        "old": "10"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 7,
+      "time": 2000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 7,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 8,
+      "time": 2000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 8,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 9,
+      "time": 2000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 10
+      },
+      "index": 10,
+      "time": 4000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "10",
+        "old": "360"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 11,
+      "time": 4000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 11,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 12,
+      "time": 4000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 12,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 13,
+      "time": 4000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 360
+      },
+      "index": 14,
+      "time": 6000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "360",
+        "old": "10"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 15,
+      "time": 6000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 15,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 16,
+      "time": 6000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 16,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 17,
+      "time": 6000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 10
+      },
+      "index": 18,
+      "time": 8000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "10",
+        "old": "360"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 19,
+      "time": 8000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 19,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 20,
+      "time": 8000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 20,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 21,
+      "time": 8000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 360
+      },
+      "index": 22,
+      "time": 10000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "360",
+        "old": "10"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 23,
+      "time": 10000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 23,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 24,
+      "time": 10000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 24,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 25,
+      "time": 10000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 10
+      },
+      "index": 26,
+      "time": 12000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "10",
+        "old": "360"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 27,
+      "time": 12000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 27,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 28,
+      "time": 12000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 28,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 29,
+      "time": 12000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 360
+      },
+      "index": 30,
+      "time": 14000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "360",
+        "old": "10"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 31,
+      "time": 14000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 31,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 32,
+      "time": 14000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 32,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 33,
+      "time": 14000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 10
+      },
+      "index": 34,
+      "time": 16000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "10",
+        "old": "360"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 35,
+      "time": 16000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 35,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 36,
+      "time": 16000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 36,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 37,
+      "time": 16000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 360
+      },
+      "index": 38,
+      "time": 18000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "360",
+        "old": "10"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 39,
+      "time": 18000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 39,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 40,
+      "time": 18000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 40,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 41,
+      "time": 18000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 10
+      },
+      "index": 42,
+      "time": 20000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "10",
+        "old": "360"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 43,
+      "time": 20000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 43,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 44,
+      "time": 20000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 44,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 45,
+      "time": 20000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 360
+      },
+      "index": 46,
+      "time": 22000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "360",
+        "old": "10"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 47,
+      "time": 22000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 47,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 48,
+      "time": 22000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 48,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 49,
+      "time": 22000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 10
+      },
+      "index": 50,
+      "time": 24000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "10",
+        "old": "360"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 51,
+      "time": 24000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 51,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 52,
+      "time": 24000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 52,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 53,
+      "time": 24000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 360
+      },
+      "index": 54,
+      "time": 26000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "360",
+        "old": "10"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 55,
+      "time": 26000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 55,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 56,
+      "time": 26000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 56,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 57,
+      "time": 26000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 10
+      },
+      "index": 58,
+      "time": 28000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "10",
+        "old": "360"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 59,
+      "time": 28000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 59,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "10",
+        "old": "360"
+      },
+      "index": 60,
+      "time": 28000
+    },
+    {
+      "cause": {
+        "automationId": "s1_a_light_on",
+        "causedByStep": 60,
+        "conditions": [
+          {
+            "description": "state input_boolean.living_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state input_number.living_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux below 50 (value 10)",
+        "triggerIndex": 1
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 61,
+      "time": 28000
+    },
+    {
+      "channel": "sensor",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "SensorReport",
+        "value": 360
+      },
+      "index": 62,
+      "time": 30000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_number.living_lux",
+        "new": "360",
+        "old": "10"
+      },
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 63,
+      "time": 30000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 63,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_number.living_lux",
+        "kind": "StateChanged",
+        "new": "360",
+        "old": "10"
+      },
+      "index": 64,
+      "time": 30000
+    },
+    {
+      "cause": {
+        "automationId": "s1_b_light_off",
+        "causedByStep": 64,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "numeric_state input_number.living_lux above 300 (value 360)",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 65,
+      "time": 30000
+    }
+  ],
+  "warnings": []
+}

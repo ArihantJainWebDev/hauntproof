@@ -1,0 +1,18 @@
+- id: sensor_reporter
+  alias: "Sensor reporter (lux = ambient + 350 if light on)"
+  mode: restart
+  trace:
+    stored_traces: 50
+  triggers:
+    - trigger: state
+      entity_id: input_boolean.living_light
+    - trigger: state
+      entity_id: input_number.living_ambient
+  actions:
+    - delay:
+        seconds: 2
+    - action: input_number.set_value
+      target:
+        entity_id: input_number.living_lux
+      data:
+        value: "{{ (states('input_number.living_ambient') | float) + (350 if is_state('input_boolean.living_light', 'on') else 0) }}"

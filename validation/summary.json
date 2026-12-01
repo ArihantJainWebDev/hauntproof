@@ -1,6 +1,5 @@
 {
   "disagreeOrNotRun": [
-    "s1",
     "s2-single",
     "s2-restart",
     "s3"
@@ -8,8 +7,8 @@
   "perScenario": [
     {
       "id": "s1",
-      "runs": 0,
-      "verdict": "not_run"
+      "runs": 3,
+      "verdict": "agree"
     },
     {
       "id": "s2-single",
@@ -27,6 +26,6 @@
       "verdict": "not_run"
     }
   ],
-  "scenariosAgree": 0,
-  "scenariosRun": 0
+  "scenariosAgree": 1,
+  "scenariosRun": 1
 }

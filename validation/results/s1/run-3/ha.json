@@ -1,0 +1,54 @@
+{
+  "automationsOn": {
+    "allOn": true,
+    "entities": [
+      "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+      "automation.s1_b_lux_above_300_turns_the_light_off",
+      "automation.sensor_reporter_lux_ambient_350_if_light_on"
+    ],
+    "status": 200
+  },
+  "driverCalls": [
+    {
+      "contextId": "01M8S2RPVWRPN3YTM80J7EBTNC",
+      "entityId": "input_boolean.living_motion",
+      "localSendIso": "2026-12-01T15:14:57.525Z",
+      "path": "/api/services/input_boolean/turn_on",
+      "scheduledAtMs": 0,
+      "sentAtMs": 0,
+      "status": 200
+    }
+  ],
+  "files": {
+    "generated": "generated/",
+    "haCheckConfig": "ha-check-config.txt",
+    "haContainerLog": "ha-container-log.txt",
+    "haTraces": "ha-traces/",
+    "rawCapture": "raw-capture.json",
+    "scenario": "scenario/"
+  },
+  "finishedAtIso": "2026-12-01T15:15:28.578Z",
+  "flipsSeen": 15,
+  "gitCommit": "51f0710a2f986b1be7574880d2e7fda581ca09b0",
+  "haVersion": "2026.11.3",
+  "imageDigest": "sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847",
+  "nodeVersion": "v24.21.0",
+  "run": 3,
+  "safetyStop": {
+    "automations": [
+      "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+      "automation.s1_b_lux_above_300_turns_the_light_off",
+      "automation.sensor_reporter_lux_ambient_350_if_light_on"
+    ],
+    "offsetMs": 30007,
+    "reason": "schedule_end"
+  },
+  "scenarioId": "s1",
+  "scenarioSha256": "5aa064649b4764be3ea76235b01192599475564e624c7f5d9db4b4359bbdfd74",
+  "schema": "hauntproof.ha-run/1",
+  "status": "completed",
+  "statusReason": null,
+  "t0HaIso": "2026-12-01T15:14:57.532896+00:00",
+  "warnings": [],
+  "windowEndMs": 30000
+}

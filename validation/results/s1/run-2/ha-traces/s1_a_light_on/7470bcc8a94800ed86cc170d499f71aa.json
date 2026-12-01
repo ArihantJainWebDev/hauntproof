@@ -1,0 +1,206 @@
+{
+  "blueprint_inputs": null,
+  "config": {
+    "actions": [
+      {
+        "action": "input_boolean.turn_on",
+        "target": {
+          "entity_id": "input_boolean.living_light"
+        }
+      }
+    ],
+    "alias": "S1 A: motion on or lux below 50 turns the light on",
+    "conditions": [
+      {
+        "condition": "state",
+        "entity_id": "input_boolean.living_motion",
+        "state": "on"
+      },
+      {
+        "below": 50,
+        "condition": "numeric_state",
+        "entity_id": "input_number.living_lux"
+      }
+    ],
+    "id": "s1_a_light_on",
+    "mode": "single",
+    "trace": {
+      "stored_traces": 50
+    },
+    "triggers": [
+      {
+        "entity_id": "input_boolean.living_motion",
+        "to": "on",
+        "trigger": "state"
+      },
+      {
+        "below": 50,
+        "entity_id": "input_number.living_lux",
+        "trigger": "numeric_state"
+      }
+    ]
+  },
+  "context": {
+    "id": "01M8S21N03BC3SDGTSJCXWWDT1",
+    "parent_id": "01M8S21K1DG1GYT1C7ZK3NGSCH",
+    "user_id": null
+  },
+  "domain": "automation",
+  "item_id": "s1_a_light_on",
+  "last_step": "action/0",
+  "run_id": "7470bcc8a94800ed86cc170d499f71aa",
+  "script_execution": "finished",
+  "state": "stopped",
+  "timestamp": {
+    "finish": "2026-12-01T15:02:21.956696+00:00",
+    "start": "2026-12-01T15:02:21.955122+00:00"
+  },
+  "trace": {
+    "action/0": [
+      {
+        "changed_variables": {
+          "context": {
+            "id": "01M8S21N03BC3SDGTSJCXWWDT1",
+            "parent_id": "01M8S21K1DG1GYT1C7ZK3NGSCH",
+            "user_id": null
+          }
+        },
+        "path": "action/0",
+        "result": {
+          "params": {
+            "domain": "input_boolean",
+            "service": "turn_on",
+            "service_data": {},
+            "target": {
+              "entity_id": [
+                "input_boolean.living_light"
+              ]
+            }
+          },
+          "running_script": false
+        },
+        "timestamp": "2026-12-01T15:02:21.955537+00:00"
+      }
+    ],
+    "condition/0": [
+      {
+        "path": "condition/0",
+        "result": {
+          "result": true
+        },
+        "timestamp": "2026-12-01T15:02:21.955187+00:00"
+      }
+    ],
+    "condition/0/entity_id/0": [
+      {
+        "path": "condition/0/entity_id/0",
+        "result": {
+          "result": true,
+          "state": "on",
+          "wanted_state": "on"
+        },
+        "timestamp": "2026-12-01T15:02:21.955202+00:00"
+      }
+    ],
+    "condition/1": [
+      {
+        "path": "condition/1",
+        "result": {
+          "result": true
+        },
+        "timestamp": "2026-12-01T15:02:21.955228+00:00"
+      }
+    ],
+    "condition/1/entity_id/0": [
+      {
+        "path": "condition/1/entity_id/0",
+        "result": {
+          "result": true,
+          "state": 10
+        },
+        "timestamp": "2026-12-01T15:02:21.955239+00:00"
+      }
+    ],
+    "trigger/1": [
+      {
+        "changed_variables": {
+          "this": {
+            "attributes": {
+              "current": 0,
+              "friendly_name": "S1 A: motion on or lux below 50 turns the light on",
+              "id": "s1_a_light_on",
+              "last_triggered": "2026-12-01T15:02:17.942723+00:00",
+              "mode": "single"
+            },
+            "context": {
+              "id": "01M8S21H2PYA0TY5321YTZE16B",
+              "parent_id": "01M8S21F41YQHZJX0YRFYKBWJ7",
+              "user_id": null
+            },
+            "entity_id": "automation.s1_a_motion_on_or_lux_below_50_turns_the_light_on",
+            "last_changed": "2026-12-01T15:02:09.438150+00:00",
+            "last_reported": "2026-12-01T15:02:17.943546+00:00",
+            "last_updated": "2026-12-01T15:02:17.943546+00:00",
+            "state": "on"
+          },
+          "trigger": {
+            "above": null,
+            "alias": null,
+            "below": 50,
+            "description": "numeric state of input_number.living_lux",
+            "entity_id": "input_number.living_lux",
+            "for": null,
+            "from_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S21H2QZNYJ03964ERFY0SJ",
+                "parent_id": "01M8S21H2PYA0TY5321YTZE16B",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:02:19.948558+00:00",
+              "last_reported": "2026-12-01T15:02:19.948558+00:00",
+              "last_updated": "2026-12-01T15:02:19.948558+00:00",
+              "state": "360.0"
+            },
+            "id": "1",
+            "idx": "1",
+            "platform": "numeric_state",
+            "to_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_lux",
+                "initial": 10,
+                "max": 1000,
+                "min": 0,
+                "mode": "slider",
+                "step": 1
+              },
+              "context": {
+                "id": "01M8S21K1DG1GYT1C7ZK3NGSCH",
+                "parent_id": "01M8S21K1C3F2NY5VPA3JK7Z4W",
+                "user_id": null
+              },
+              "entity_id": "input_number.living_lux",
+              "last_changed": "2026-12-01T15:02:21.954974+00:00",
+              "last_reported": "2026-12-01T15:02:21.954974+00:00",
+              "last_updated": "2026-12-01T15:02:21.954974+00:00",
+              "state": "10.0"
+            }
+          }
+        },
+        "path": "trigger/1",
+        "timestamp": "2026-12-01T15:02:21.955160+00:00"
+      }
+    ]
+  },
+  "trigger": "numeric state of input_number.living_lux"
+}
