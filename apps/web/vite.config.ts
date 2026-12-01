@@ -56,7 +56,15 @@ function fontLicences(): Plugin {
   };
 }
 
+/**
+ * Public path of the deployed site. GitHub Pages serves a project site under
+ * `/<repo>/`, so the deploy workflow sets HP_BASE=/hauntproof/. Routing is
+ * hash-based, so only asset URLs depend on it.
+ */
+const BASE = process.env.HP_BASE ?? "/";
+if (!/^\/([A-Za-z0-9._-]+\/)*$/.test(BASE)) throw new Error(`HP_BASE must be an absolute path ending in "/", got ${JSON.stringify(BASE)}`);
 export default defineConfig({
+  base: BASE,
   plugins: [react(), tailwindcss(), productionCsp(), fontLicences()],
   server: {
     port: 5173,

@@ -51,12 +51,21 @@ export async function noHorizontalOverflow(page: Page) {
   return page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 }
 
-/** Paths of this build's own static files: hashed assets, the favicon and the theme boot script. */
-export const STATIC_ASSET = /^\/(assets\/[^/]+\.(woff2|js|css)|favicon\.svg|theme-boot\.js)$/;
+/** Paths of this build's own static files, relative to the site base: hashed assets, the favicon and the theme boot script. */
+export const STATIC_ASSET = /^(assets\/[^/]+\.(woff2|js|css)|favicon\.svg|theme-boot\.js)$/;
 
-/** Requests after load that are not GETs of this build's static files. */
-export function unexpectedAfterLoad(requests: Request[], origin: string) {
+/**
+ * Requests after load that are not GETs of this build's static files.
+ * `site` is the origin or the full base URL; a deployed project site lives
+ * under a path such as `/hauntproof/`, and only files under it count.
+ */
+export function unexpectedAfterLoad(requests: Request[], site: string) {
+  const base = new URL(site.endsWith("/") ? site : `${site}/`);
   return requests
-    .filter((r) => r.method() !== "GET" || new URL(r.url()).origin !== origin || !STATIC_ASSET.test(new URL(r.url()).pathname))
+    .filter((r) => {
+      const url = new URL(r.url());
+      if (r.method() !== "GET" || url.origin !== base.origin || !url.pathname.startsWith(base.pathname)) return true;
+      return !STATIC_ASSET.test(url.pathname.slice(base.pathname.length));
+    })
     .map((r) => `${r.method()} ${r.url()}`);
 }
