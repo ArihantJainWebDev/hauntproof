@@ -59,7 +59,7 @@ Steering rules that apply to every task: every property logs its fast-check seed
   - Mark the task complete when the digest, the seeds, the differential property's pass result, the pass counts and the two `validation/` outputs are recorded
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.11, 3.12, 3.13, 3.14_
 
-- [ ] 3. Implement the fix for zero durations
+- [x] 3. Implement the fix for zero durations
 
   - [x] 3.1 Add the shared zero-duration predicate
     - Create `packages/engine/src/sim/duration.ts` with `effectiveWaitMs(ms: TimeMs | undefined): TimeMs | undefined`, returning `ms` when `ms !== undefined && ms > 0`, otherwise `undefined`
