@@ -60,7 +60,7 @@ describe("JSON report", () => {
     expect(json.ok).toBe(true);
     const parsed: unknown = JSON.parse(json.ok ? json.text : "null");
     expect(isReport(parsed)).toBe(true);
-    expect(parsed).toMatchObject({ format: "hauntproof-report", version: 1, mock: true, engineVersion: "engine-test" });
+    expect(parsed).toMatchObject({ format: "hauntproof-report", version: 2, mock: true, engineVersion: "engine-test" });
   });
 
   it("rejects values JSON cannot hold", () => {
