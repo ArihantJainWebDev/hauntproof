@@ -380,40 +380,40 @@ TEAM RULES (apply to every task):
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
   - Confirm `git status --porcelain -- packages/engine apps/web` is empty and that `.github/workflows/ci.yml` and the root `test` script invoke no `ha:*` script.
 
-- [-] 13. Real Runs: S1 (3 Runs, manual Docker execution)
+- [x] 13. Real Runs: S1 (3 Runs, manual Docker execution)
   - Docker Desktop running, `validation/.env` absent or holding only placeholders before the first Run; run `pnpm -F @hauntproof/validation run ha:run s1` three times (each on a fresh container), then `pnpm test`
   - First Run checks, read from the Run_Record only: the onboarding steps succeed on the pinned digest; HA accepts the `automation sensor_reporter:` include; `HP_HA_DIGEST` is written and reused by Runs 2 and 3; HA shows no ambient-only lux change at 2 s (OQ-12). If any check fails, stop and report the failing step before changing anything
   - Run `pnpm -F @hauntproof/validation run ha:scan-results`; commit only `validation/results/s1/run-*/` (never `validation/.env` or `validation/ha-runtime/`)
   - If a Run disagrees or fails, stop and report the Diff or reason with the Run_Record path before any further Run
   - _Requirements: 2.2, 2.3, 2.4, 3.6, 3.8, 12.6, 13.1, 14.1_
 
-- [~] 14. Real Runs: S2-single (3 Runs, manual Docker execution)
+- [x] 14. Real Runs: S2-single (3 Runs, manual Docker execution)
   - Run `pnpm -F @hauntproof/validation run ha:run s2-single` three times with the recorded digest, then `pnpm test` and `ha:scan-results`; commit only `validation/results/s2-single/run-*/`
   - If a Run disagrees or fails, stop and report the Diff or reason with the Run_Record path before any further Run
   - _Requirements: 2.4, 3.6, 12.6, 13.1, 14.1_
 
-- [~] 15. Real Runs: S2-restart (3 Runs, manual Docker execution)
+- [x] 15. Real Runs: S2-restart (3 Runs, manual Docker execution)
   - Run `pnpm -F @hauntproof/validation run ha:run s2-restart` three times with the recorded digest, then `pnpm test` and `ha:scan-results`; commit only `validation/results/s2-restart/run-*/`
   - If a Run disagrees or fails, stop and report the Diff or reason with the Run_Record path before any further Run
   - _Requirements: 2.4, 3.6, 12.6, 13.1, 14.1_
 
-- [~] 16. Real Runs: S3 (3 Runs, manual Docker execution)
+- [x] 16. Real Runs: S3 (3 Runs, manual Docker execution)
   - Run `pnpm -F @hauntproof/validation run ha:run s3` three times with the recorded digest, then `pnpm test` and `ha:scan-results`; commit only `validation/results/s3/run-*/`
   - If a Run disagrees or fails, stop and report the Diff or reason with the Run_Record path before any further Run
   - _Requirements: 2.4, 3.6, 12.6, 13.1, 14.1_
 
-- [~] 17. Generate `validation/REPORT.md` and `validation/summary.json`
+- [x] 17. Generate `validation/REPORT.md` and `validation/summary.json`
   - Run `pnpm test`; if a Scenario is `disagree`, the Agreement_Test fails until the user has provided `classification.json` after the reproduction Runs; do not create it without the user
   - Run `pnpm -F @hauntproof/validation run claims:check` and report every mismatch; do not edit any README or `apps/web` to make it pass
   - Confirm the `fixtures/semantics/README.md` diff touches only the real-HA cells of the S2/S3 rows and the golden trace files are unchanged
   - _Requirements: 15.1, 15.2, 15.8, 16.1, 16.2, 16.3, 16.5, 16.6, 16.7_
 
-- [~] 18. Run the results scan and the git-history secret scan, then finalise
+- [x] 18. Run the results scan and the git-history secret scan, then finalise
   - Run `pnpm -F @hauntproof/validation run ha:scan-results` and `pnpm -F @hauntproof/validation run ha:scan-history`; both must report zero matches; on a match stop and report the file or commit names only
   - Re-run `pnpm test` so the Report is final and records the scan command, date and result; commit `validation/REPORT.md`, `validation/summary.json`, `validation/secret-scan.json`, the Sim_Side files in each `run-<n>/` and the `fixtures/semantics/README.md` change
   - _Requirements: 12.6, 17.6, 17.8, 17.12, 17.13_
 
-- [~] 19. Final checkpoint
+- [x] 19. Final checkpoint
   - Run `pnpm verify` from the repository root. Ensure all tests pass, including the Results_Scan and claims checks over the committed files, ask the user if questions arise.
   - Confirm `git status --porcelain -- packages/engine apps/web` is empty, a second `pnpm test` leaves `git status` clean, and `validation/.env` and `validation/ha-runtime/` are untracked.
 
