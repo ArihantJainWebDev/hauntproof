@@ -1,5 +1,10 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach, beforeEach } from "vitest";
+/**
+ * findBy and waitFor give up after 1 s by default, separately from testTimeout.
+ * Lazy chunks can take longer when the engine, web and validation suites run together.
+ */
+configure({ asyncUtilTimeout: 5000 });
 
 /** jsdom has no matchMedia. Tests default to a wide screen without reduced motion. */
 export function installMatchMedia(width: number, reducedMotion = false) {
