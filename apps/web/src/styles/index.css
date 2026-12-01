@@ -370,15 +370,6 @@
     color: var(--border);
     opacity: 0.55;
   }
-  /* Landing parts diagram: unselected parts and wires fade back while one is selected. */
-  .parts-node,
-  .parts-wire {
-    transition: opacity 120ms ease-out;
-  }
-  .parts-node[data-lit="false"],
-  .parts-wire[data-lit="false"] {
-    opacity: 0.3;
-  }
   /* Hero case file: frame ticks fill in as the recorded steps play. */
   .case-tick {
     transition: fill-opacity 120ms ease-out;
