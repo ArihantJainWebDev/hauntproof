@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { annotateCounterexample, collectKnownEntities, explore, parseAutomations, parseHouseSpec, type Finding, type IR, type Layout, type TraceAnnotation } from "@hauntproof/engine";
 import { beforeAll, describe, expect, it } from "vitest";
+import { buildReport, isReport, reportJson, reportMarkdown } from "../src/features/export/exportReport";
 import { ReplayDrawer } from "../src/features/replay/ReplayDrawer";
 import { replayReducer, type ReplayState } from "../src/features/replay/replayReducer";
 import { annotateProjection, projectTrace } from "../src/features/replay/traceProjection";
@@ -100,4 +101,43 @@ describe("annotated replay", () => {
     expect(rows[0].textContent).not.toContain(annotation.steps[0].line);
   });
 
+});
+
+describe("reports carry the explanations (report format 2)", () => {
+  const report = () => {
+    const sample = sampleById("hollow-house")!;
+    const result = explore({ ir, layout, monitors: parseHouseSpec(sample.spec, collectKnownEntities(ir, layout)).monitors });
+    if (!result.ok) throw new Error("explore failed");
+    const annotations = Object.fromEntries(result.result.findings.map((finding) => {
+      const annotated = annotateCounterexample({ ir, layout, counterexample: finding.counterexample });
+      return [finding.id, annotated.ok ? { ok: true as const, annotation: annotated.annotation } : { ok: false as const, reason: "x" }];
+    }));
+    return { result: result.result, built: buildReport(result.result, false, annotations) };
+  };
+
+  it("Markdown lists the lux loop up to its violation in the engine's words, and says how much it left out", () => {
+    const { built } = report();
+    const text = reportMarkdown(built);
+    const loop = built.findings.find((f) => f.ghostClass === "poltergeist")!;
+    expect(text).toContain("Causal steps, up to the first violation (explanations from the engine):");
+    expect(text).toContain(`49. ${loop.counterexample.trace[48].time} ms, state: `);
+    expect(text).toContain("Violates the rule: flip 11 of 10 allowed in 1 minute");
+    expect(text).not.toMatch(/^50\. /m);
+    expect(text).toContain("The trace continues for 1156 more steps after the violation; the JSON report has all of them.");
+  });
+
+  it("JSON keeps every finding's annotation and passes its own schema check", () => {
+    const { built, result } = report();
+    expect(Object.keys(built.annotations).sort()).toEqual(result.findings.map((f) => f.id).sort());
+    const json = reportJson(built);
+    expect(json.ok).toBe(true);
+    if (json.ok) expect(isReport(JSON.parse(json.text))).toBe(true);
+  });
+
+  it("a finding whose annotation failed is left out of `annotations` and keeps the raw steps", () => {
+    const { result } = report();
+    const built = buildReport(result, false, Object.fromEntries(result.findings.map((f) => [f.id, { ok: false as const, reason: "x" }])));
+    expect(built.annotations).toEqual({});
+    expect(reportMarkdown(built)).toContain("Causal steps, up to the first violation:");
+  });
 });

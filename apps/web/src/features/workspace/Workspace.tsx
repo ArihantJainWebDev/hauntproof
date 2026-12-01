@@ -353,7 +353,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         onSeeAssumptions={() => setDrawer("assumptions")}
         result={result}
       />
-      <ExportPanel isMock={investigationService.isMock} result={result} workspace={{ yaml, spec, sample: selectedSample }} />
+      <ExportPanel annotations={annotations} isMock={investigationService.isMock} result={result} workspace={{ yaml, spec, sample: selectedSample }} />
     </>
   );
 
@@ -373,7 +373,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
 
   const downloadReport = (format: "markdown" | "json") => {
     if (!result) return;
-    const report = buildReport(result, investigationService.isMock);
+    const report = buildReport(result, investigationService.isMock, annotations);
     if (format === "markdown") {
       downloadText(MARKDOWN_FILENAME, reportMarkdown(report), "text/markdown");
       toast.success("Report downloaded", MARKDOWN_FILENAME);

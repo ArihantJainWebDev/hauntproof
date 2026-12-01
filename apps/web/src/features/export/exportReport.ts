@@ -1,11 +1,13 @@
-import type { Assumptions, Budget, Counterexample, Coverage, ExploredBound, Finding, InvestigationResult } from "@hauntproof/engine";
+import type { Assumptions, Budget, Counterexample, Coverage, ExploredBound, Finding, InvestigationResult, TraceAnnotation } from "@hauntproof/engine";
+import type { AnnotationMap } from "../../services/types";
 import { assumptionRows, boundRows, A_ORD_TEXT } from "../../components/AssumptionsPanel";
 import { GHOST_LABEL } from "../../components/GhostGlyph";
 import { caseNumber } from "../investigation/FindingCard";
 import { eventLabel } from "../replay/traceProjection";
 
 export const REPORT_FORMAT = "hauntproof-report" as const;
-export const REPORT_VERSION = 1 as const;
+/** 2: adds `annotations`, the engine's step explanations (M6) by finding id. */
+export const REPORT_VERSION = 2 as const;
 export const MARKDOWN_FILENAME = "hauntproof-report.md";
 export const JSON_FILENAME = "hauntproof-report.json";
 /** Patched automations from a fix template. Fixed name, never derived from user text (Req 6.7). */
@@ -28,10 +30,17 @@ export interface Report {
   assumptions: Assumptions;
   coverage: Coverage;
   findings: Finding[];
+  /** The engine's explanation of each counterexample step (M6), by finding id. A finding without one is absent. */
+  annotations: Record<string, TraceAnnotation>;
   limitations: string[];
 }
 
-export function buildReport(result: InvestigationResult, mock: boolean): Report {
+export function buildReport(result: InvestigationResult, mock: boolean, annotations: AnnotationMap = {}): Report {
+  const explained: Record<string, TraceAnnotation> = {};
+  for (const finding of result.findings) {
+    const entry = annotations[finding.id];
+    if (entry?.ok) explained[finding.id] = entry.annotation;
+  }
   return {
     format: REPORT_FORMAT,
     version: REPORT_VERSION,
@@ -42,6 +51,7 @@ export function buildReport(result: InvestigationResult, mock: boolean): Report 
     assumptions: result.assumptions,
     coverage: result.coverage,
     findings: result.findings,
+    annotations: explained,
     limitations: LIMITATIONS,
   };
 }
@@ -62,6 +72,7 @@ export function isReport(value: unknown): value is Report {
     && isObject(value.assumptions)
     && isObject(coverage) && isNumber(coverage.supported) && isNumber(coverage.total) && Array.isArray(coverage.unsupported)
     && Array.isArray(findings) && findings.every((f) => isObject(f) && typeof f.id === "string" && typeof f.title === "string" && isObject(f.counterexample) && Array.isArray((f.counterexample as Record<string, unknown>).trace))
+    && isObject(value.annotations) && Object.values(value.annotations).every((a) => isObject(a) && Array.isArray(a.steps))
     && Array.isArray(value.limitations) && value.limitations.every((l) => typeof l === "string");
 }
 
@@ -119,14 +130,19 @@ export function reportMarkdown(report: Report): string {
       "",
       ...commandText(cx),
       "",
-      "Causal steps:",
+      `Causal steps, up to the first violation${report.annotations[finding.id] ? " (explanations from the engine)" : ""}:`,
       "",
-      ...cx.trace.map((step) => {
+      ...cx.trace.slice(0, finding.violation.stepIndex + 1).map((step, position) => {
+        const note = report.annotations[finding.id]?.steps[position];
+        if (note) return `${step.index + 1}. ${step.time} ms, ${step.channel}: ${md(note.line)}${step.index === finding.violation.stepIndex ? " **first violation**" : ""}`;
         const why = step.cause ? ` (why: ${code(step.cause.automationId)}, ${md(step.cause.triggerDescription)}, ${step.cause.runOutcome})` : "";
         const lux = step.lux ? `; ${md(step.lux.area)} lux ${step.lux.old} → ${step.lux.new}` : "";
         return `${step.index + 1}. ${step.time} ms, ${step.channel}: ${md(eventLabel(step))}${lux}${why}${step.index === finding.violation.stepIndex ? " **first violation**" : ""}`;
       }),
       "",
+      ...(cx.trace.length > finding.violation.stepIndex + 1
+        ? [`The trace continues for ${cx.trace.length - finding.violation.stepIndex - 1} more steps after the violation; the JSON report has all of them.`, ""]
+        : []),
     );
   });
   out.push("## Coverage", "");

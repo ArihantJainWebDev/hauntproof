@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { InvestigationResult } from "@hauntproof/engine";
 import { Download, Link } from "lucide-react";
 import { toast } from "../../components/Toaster";
+import type { AnnotationMap } from "../../services/types";
 import { JSON_FILENAME, MARKDOWN_FILENAME, buildReport, downloadText, reportJson, reportMarkdown } from "./exportReport";
 import { SHARE_MAX_CHARS, encodeShare, shareUrl } from "./sharePayload";
 
@@ -9,6 +10,8 @@ interface ExportPanelProps {
   result: InvestigationResult | null;
   isMock: boolean;
   workspace: { yaml: string; spec: string; sample: string | null };
+  /** The engine's step explanations (M6), included in both reports. */
+  annotations?: AnnotationMap;
 }
 
 type ShareState =
@@ -17,13 +20,13 @@ type ShareState =
   | { status: "too_large"; size: number };
 
 /** Markdown and JSON downloads of the latest result, and a local share link for the workspace. */
-export function ExportPanel({ result, isMock, workspace }: ExportPanelProps) {
+export function ExportPanel({ result, isMock, workspace, annotations }: ExportPanelProps) {
   const [share, setShare] = useState<ShareState>({ status: "idle" });
   const [error, setError] = useState<string | null>(null);
 
   const downloadJson = () => {
     if (!result) return;
-    const json = reportJson(buildReport(result, isMock));
+    const json = reportJson(buildReport(result, isMock, annotations));
     if (!json.ok) {
       setError(json.reason);
       return;
@@ -34,7 +37,7 @@ export function ExportPanel({ result, isMock, workspace }: ExportPanelProps) {
   };
   const downloadMarkdown = () => {
     if (!result) return;
-    downloadText(MARKDOWN_FILENAME, reportMarkdown(buildReport(result, isMock)), "text/markdown");
+    downloadText(MARKDOWN_FILENAME, reportMarkdown(buildReport(result, isMock, annotations)), "text/markdown");
     toast.success("Report downloaded", MARKDOWN_FILENAME);
   };
 
