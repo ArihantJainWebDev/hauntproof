@@ -1,37 +1,98 @@
-# Hauntproof
+<div align="center">
 
-*Find the ghosts that live between your automations.*
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
+  <img alt="Hauntproof: find the ghosts that live between your automations." src="docs/assets/banner-dark.svg" width="100%">
+</picture>
 
-Hauntproof takes a home's Home Assistant automations and a short house specification written in EARS. It simulates event sequences on Home Assistant's timing semantics and a model of how lights change each room's lux. It returns the shortest replayable sequence in which the automations interact to break the specification.
+<br>
 
-It is not a YAML validator, a linter, an AI assistant, or a single-automation tester. No language model is used anywhere in parsing, simulation, checking or fixing.
+[![Deploy](https://github.com/Dhruv-Mishra-dm/hauntproof/actions/workflows/deploy.yml/badge.svg)](https://github.com/Dhruv-Mishra-dm/hauntproof/actions/workflows/deploy.yml)
+[![CI](https://github.com/Dhruv-Mishra-dm/hauntproof/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhruv-Mishra-dm/hauntproof/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-5EEAD4?labelColor=0B0D10)](LICENSE)
+[![Runs in your browser](https://img.shields.io/badge/runs%20in-your%20browser-5EEAD4?labelColor=0B0D10)](https://dhruv-mishra-dm.github.io/hauntproof/)
+[![Built with Kiro](https://img.shields.io/badge/built%20with-Kiro-A78BFA?labelColor=0B0D10)](.kiro)
 
-**Try it:** https://dhruv-mishra-dm.github.io/hauntproof/ (GitHub Pages, built from `main` by `.github/workflows/deploy.yml`; mirror: https://arnavsx3.github.io/hauntproof/). Everything runs in your browser. Nothing is uploaded.
+**[Try it live](https://dhruv-mishra-dm.github.io/hauntproof/)** · [How it works](#how-it-works) · [Quick start](#quick-start) · [Limits](#limits-and-assumptions) · [Journal](docs/KIRO_JOURNAL.md)
 
-## The idea in one paragraph
+</div>
 
-Each rule looks fine alone. "If it's dark, turn the light on" and "if it's bright, turn the light off" fight through the room: the light makes the room bright, the second rule switches it off, the room goes dark, the first rule switches it on again. No line of YAML connects the two rules. Hauntproof plays out many possible evenings in a simulated house, finds the shortest story where the rules fight, and replays it step by step.
+---
 
-## What it finds on the sample houses
+Every Home Assistant automation can look fine on its own and still fight another one through the room. *"If it's dark, turn the light on"* and *"if it's bright, turn it off"* never mention each other. The light makes the room bright, the second rule switches it off, the room goes dark, and the first rule switches it on again. No line of YAML connects them.
 
-Results from `packages/engine/test/explore/mwp6.test.ts` (seed 42, default budget). These are Hauntproof outputs, not Home Assistant results.
+**Hauntproof** reads your `automations.yaml` and a few house rules written in EARS. It plays out many possible evenings on Home Assistant's timing rules and a model of how lights change each room's lux. When rules fight, it returns the **shortest replayable story** in which they break a house rule, and it explains every step. Everything runs in your browser and nothing is uploaded. No language model is involved anywhere.
 
-| House | Ghost | Shortest counterexample | Locally minimal |
+<img alt="The Hauntproof landing page: the headline on the left, a recorded lux-loop counterexample replaying on the living-room floorplan on the right." src="docs/assets/landing.png" width="100%">
+
+## What it finds
+
+On the bundled **Hollow House** (seed 42, the default budget of 300 sequences of up to 20 events), the engine finds both ghosts planted in it. The figures come from `packages/engine/test/explore/mwp6.test.ts` and are Hauntproof output, not Home Assistant results.
+
+| Ghost | What happens | Shortest story | Locally minimal |
 |---|---|---|---|
-| Hollow House | Poltergeist: `light.living_room` flips more than 10 times in 1 minute (lux loop between `dark-motion-light` and `bright-light-off`) | `SetAmbient(living_room, dark)`, `Motion(living_room, on)`, `Advance(10 min)` | yes |
-| Hollow House | Phantom: `light.hallway` off for longer than 5 s while hallway motion is on (`single` mode, fixed `delay`) | `Motion(hallway, on)`, `Advance(2 min)` | yes |
-| Quiet House | none in 300 sequences of ≤20 events | | |
+| **Poltergeist** on `light.living_room` | `dark-motion-light` and `bright-light-off` take turns through the room's lux. The 11th flip in a minute breaks the rule "flip no more than 10 times in 1 minute" at step 49. | `SetAmbient(living_room, dark)` → `Motion(living_room, on)` → `Advance(10 min)` | ✅ |
+| **Phantom** on `light.hallway` | A `single`-mode motion light ignores new motion during its `delay`, then turns off while someone is still in the hall. | `Motion(hallway, on)` → `Advance(2 min)` | ✅ |
 
-"Locally minimal" means the check removed each step in turn and the ghost disappeared every time. With the environment model switched off, the lux-loop ghost is not found (`test/explore/explore.luxloop.test.ts`, Property 2). The interaction lives in the room, not in the YAML.
+The **Quiet House** gives no ghosts in the same 300 sequences. With **Room physics** switched off, the lux loop disappears and only the phantom remains. The ghost really does live in the room, not in the YAML.
 
-## Ghost classes
+## See it work
 
-| Ghost | House-spec pattern | Example |
-|---|---|---|
-| Poltergeist | `THE HOUSE SHALL NOT <entity> FLIP MORE THAN <n> TIMES IN <window>` | A light flapping in a lux loop |
-| Phantom | `WHILE <guard> THE HOUSE SHALL NOT <entity> IS <state> FOR LONGER THAN <tolerance>` | Hall light off while motion is on |
-| Unmet response | `WHEN <trigger> THE HOUSE SHALL <entity> IS <state> WITHIN <window>` | Front door not locked within 2 minutes of everyone leaving |
-| Runaway | built in | More than 1,000 events at one simulated instant |
+<table>
+  <tr>
+    <td width="50%"><img alt="Workspace after a séance: sources on the left, the haunted floorplan in the middle, findings on the right, timeline below." src="docs/assets/workspace.png"></td>
+    <td width="50%"><img alt="Replay drawer at the first violation: the living-room light on, lux 5 → 355, flips 11 / max 10, with the causal explanation below." src="docs/assets/replay.png"></td>
+  </tr>
+  <tr>
+    <td><b>The workspace.</b> Paste automations, write house rules, hold a séance. Unsupported constructs are marked in the editor gutter and listed in the coverage panel.</td>
+    <td><b>The replay.</b> Every step is explained with the trigger that fired, the condition values it checked, the room's modelled lux and the rule's own flip count. Playback stops at the violation.</td>
+  </tr>
+  <tr>
+    <td><img alt="The command menu open over the workspace, listing séance, ghost replay and house commands." src="docs/assets/command-menu.png"></td>
+    <td align="center"><img alt="Run controls in Daylight with Room physics switched off: one ghost, a phantom." src="docs/assets/room-physics-off.png" width="62%"></td>
+  </tr>
+  <tr>
+    <td><b>⌘K / Ctrl+K.</b> Hold a séance, replay any ghost, load a house, download a report, switch theme.</td>
+    <td><b>Room physics off.</b> The counterfactual in one switch: without the environment model, the lux loop cannot happen.</td>
+  </tr>
+</table>
+
+## How it works
+
+Six parts that were never meant to meet, stitched together:
+
+```mermaid
+flowchart LR
+  P["① Parser<br/>YAML → model"] -- IR --> S["② Simulator<br/>virtual clock · modes · for:"]
+  S -- lights --> E["③ Environment<br/>lux = ambient + lights"]
+  E -. lux .-> S
+  X["④ Explorer<br/>seeded · shrinking"] -- commands --> E
+  S -- trace --> M["⑤ Monitors<br/>EARS house rules"]
+  M -. verdict .-> X
+  M -- shortest story --> R["⑥ Replay<br/>floorplan · causes"]
+```
+
+1. **Read.** The parser accepts legacy and modern spellings (`trigger`/`triggers`, `service`/`action`) and turns anything it cannot model into an explicit *unknown*. It never silently drops anything.
+2. **Simulate.** An event-jump clock plays Home Assistant timing: `single` and `restart` modes, `for:` windows, fixed delays, `numeric_state` arming.
+3. **Model the room.** Each room's lux is ambient light plus the lights that are on; sensors report it after a delay.
+4. **Explore.** fast-check tries seeded sequences of motion, daylight, doors and time, then shrinks a failure until removing any step makes it disappear.
+5. **Check.** House rules in three EARS patterns become monitors that run after every event.
+6. **Replay.** The shortest story plays back on a floorplan, with the engine's explanation of every step.
+
+### House rules
+
+```text
+THE HOUSE SHALL NOT light.living_room FLIP MORE THAN 10 TIMES IN 1 minute
+WHILE binary_sensor.hallway_motion IS on THE HOUSE SHALL NOT light.hallway IS off FOR LONGER THAN 5 seconds
+WHEN person.alex IS not_home AND person.sam IS not_home THE HOUSE SHALL lock.front_door IS locked WITHIN 2 minutes
+```
+
+| Ghost | Caught by |
+|---|---|
+| 🔁 **Poltergeist** | `FLIP MORE THAN` rules: a device flapping |
+| 🚪 **Phantom** | `WHILE` rules: a forbidden state held while a guard is true |
+| ⏱️ **Unmet response** | `WHEN … WITHIN` rules: a required response that never arrives |
+| ♾️ **Runaway** | Built in: more than 1,000 events at one simulated instant |
 
 ## Quick start
 
@@ -39,17 +100,38 @@ Requires Node 22+ and pnpm 10.
 
 ```sh
 pnpm install
-pnpm verify                      # typecheck, then engine and web tests
-pnpm -F @hauntproof/web dev      # http://localhost:5173
-pnpm -F @hauntproof/web build    # static site in apps/web/dist
-pnpm -F @hauntproof/web e2e      # Playwright: keyboard flow, axe, viewports, CSP, no network
+pnpm -F @hauntproof/web dev     # http://localhost:5173
+pnpm verify                     # typecheck, then engine and web tests
+pnpm -F @hauntproof/web e2e     # Playwright: keyboard, axe, viewports, CSP, no network
 ```
 
-Open the workspace, pick the Hollow House, and press "Hold a séance". Each finding opens a replay drawer with the causal chain, a timeline and the floorplan.
+<details>
+<summary><b>More commands</b></summary>
 
-Run the production suite against a deployed copy with `HP_DEPLOY_URL=https://…/ pnpm -F @hauntproof/web e2e`. Build for a sub-path (as GitHub Pages serves project sites) with `HP_BASE=/hauntproof/`.
+```sh
+pnpm -F @hauntproof/web build                                 # static site in apps/web/dist
+HP_BASE=/hauntproof/ pnpm -F @hauntproof/web build            # build for a sub-path, as GitHub Pages serves it
+HP_DEPLOY_URL=https://…/ pnpm -F @hauntproof/web e2e          # production suite against a deployed copy
+HP_BROWSERS=chromium,firefox,webkit pnpm -F @hauntproof/web e2e
+pnpm -F @hauntproof/web bench:perf                            # 5-run séance benchmark, median as JSON
+```
 
-## Supported subset
+</details>
+
+```text
+packages/engine   @hauntproof/engine: parser, simulator, environment, explorer, EARS monitors, annotations
+apps/web          React + Vite + Tailwind app; the engine runs in a Web Worker
+fixtures          sample houses, golden traces and annotations
+validation        Home Assistant agreement harness (dev only)
+bench             AI-reviewer benchmark (dev only)
+```
+
+## Limits and assumptions
+
+**What "no ghosts found" means.** The search is bounded: by default 300 sequences of up to 20 environment commands, an 8 s timeout, and 24 simulated hours per sequence. "No ghosts found in 300 sequences of ≤20 events" describes that bound. It does not prove the house behaves.
+
+<details>
+<summary><b>Supported subset</b></summary>
 
 | Area | Modelled |
 |---|---|
@@ -60,54 +142,52 @@ Run the production suite against a deployed copy with `HP_DEPLOY_URL=https://…
 | Environment | Lux only. Temperature is not modelled. |
 | House spec | The three EARS patterns above. `IF … THEN` and `WHERE` are not supported. |
 
-Legacy and modern spellings (`trigger`/`triggers`, `platform`/`trigger`, `service`/`action`, and so on) parse to the same model.
+**Not supported:** templates and Jinja, `choose`/`if`, `time` conditions, sun and time triggers, blueprint `!input` resolution, and the contents of `!include` and `!secret`. Unsupported triggers and conditions become unknowns and both outcomes are explored. Unsupported actions become no-ops. Every one is listed in the coverage panel with its line number.
 
-**Not supported:** templates and Jinja, `choose`/`if`, `time` conditions, sun and time triggers, blueprint `!input` resolution, `!include` and `!secret` contents. Unsupported triggers and conditions become unknown nodes and both outcomes are explored (an over-approximation). Unsupported actions become no-ops. Every one of them is listed in the coverage panel with its line number.
+</details>
 
-## What "no ghosts found" means
+<details>
+<summary><b>Assumptions</b> (all shown in the app's Assumptions drawer and in exported reports)</summary>
 
-The search is bounded: by default 300 sequences of up to 20 environment commands (motion, presence, doors, ambient light, manual toggles, time advances), an 8 s timeout, and 24 simulated hours per sequence. "No ghosts found in 300 sequences of ≤20 events" is a statement about that bound. It is not a proof that the house behaves.
-
-## Assumptions
-
-All of them are shown in the app's Assumptions drawer and included in exported reports.
-
-- **Cascade ordering (A-ORD).** Home Assistant documents no ordering for cascades. We apply each action's state change immediately and queue its `StateChanged` event first-in first-out at the current instant. A run executes synchronously up to its first `delay`. When one event matches several triggers, runs start in automation order.
-- **Environment.** Room lux = ambient + the contribution of each light that is on. Defaults: 350 lx per living-room light, sensor report interval 2 s, deadband 5 lx, ambient dark 5 / dusk 80 / day 600 lx. Every light that is on counts at full brightness. These are modelled values, not measurements.
-- **Built-in oscillation monitor:** more than 4 automation-caused flips in 60 s.
-- **House-spec rules.** FLIP rules count only automation-caused flips. `WHILE` rules count a forbidden state only when an automation entered it, so they do not catch a person switching a light off by hand. `ABOVE`/`BELOW` match finite numbers only, which differs from Home Assistant's `numeric_state`.
+- **Cascade ordering (A-ORD).** Home Assistant documents no ordering for cascades. Each action's state change applies immediately and its event is queued first-in first-out at the current instant. A run executes synchronously up to its first `delay`. Runs triggered by one event start in automation order.
+- **Environment.** Room lux = ambient + each light that is on, at full brightness. Defaults: 350 lx per living-room light, sensor report interval 2 s, deadband 5 lx, ambient dark 5 / dusk 80 / day 600 lx. These are modelled values, not measurements.
+- **Built-in oscillation monitor:** more than 4 automation flips in 60 s.
+- **House rules.** FLIP rules count only automation-caused flips. `WHILE` rules count a forbidden state only when an automation entered it. `ABOVE`/`BELOW` match finite numbers only, which differs from Home Assistant's `numeric_state`.
 - **Unvalidated product assumptions:** that users will write EARS house specs, that these misconfigurations are common, and that installers would use the tool.
+
+</details>
 
 ## Validation status
 
 | Check | Status |
 |---|---|
-| Engine and web unit/property tests | Run in CI on every push (`pnpm verify`, Ubuntu and Windows) |
-| Playwright on the production build | Run in CI, and again against the deployed URL after each deploy |
-| Agreement with a real Home Assistant (Docker harness, `validation/`) | Not run yet. No agreement figure is claimed. |
-| Performance benchmark (`pnpm -F @hauntproof/web bench:perf`, 5 runs, median) | Script in `apps/web/e2e/perf.bench.ts`. The release figure is not recorded yet. |
-| AI-reviewer benchmark (`bench/`) | Not run. No result is claimed. |
-
-## Fixes
-
-The fix templates (`mode: restart`, a hysteresis band computed from the environment model, and `for:` stabilisation) and their bounded re-verification are not connected in this build yet. The Fix button says so. A `for:`-only lux fix will never be reported as fixed: it usually only slows the loop.
+| Engine and web unit and property tests | Run in CI on every push (`pnpm verify`, Ubuntu and Windows) |
+| Playwright on the production build | Run in CI; after each deploy the production suite runs against the live URL in Chromium, Firefox and WebKit |
+| Security | `pnpm audit` and a full-history secret scan (gitleaks) in CI. The site ships a strict CSP (no inline scripts, no inline style sheets, no eval, `connect-src 'self'`), and after load it requests only its own script files: the engine worker, the command menu and the hero's recorded trace. |
+| Agreement with a real Home Assistant (`validation/`) | Not run yet. No agreement figure is claimed. |
+| Fix templates and bounded re-verification | Not connected in this build yet. The Fix tab says so. A `for:`-only lux fix will never be reported as fixed. |
+| Performance (`bench:perf`, 5 runs, median) | Script ready; release figure not recorded yet. |
 
 ## Related work
 
-- **SHACR** ([arXiv 2606.22312](https://arxiv.org/abs/2606.22312), preprint, 2026) detects smart-home rule conflicts with an LLM and a knowledge graph. In its own tables, per-class recall on environment-mediated ("semantic") conflicts is 0.52, and a YAML-only LLM baseline scores F1 0.59–0.72. The paper has internal inconsistencies (for example, 63 scenarios against 88 class instances), so treat these numbers with care.
-- **IotSan** ([Nguyen et al., CoNEXT 2018](https://arxiv.org/abs/1810.09551)) model-checks SmartThings apps for interaction-level safety violations. Hauntproof applies a similar idea to Home Assistant YAML with property-based exploration instead of a model checker, and adds an environment channel.
-- **Automation Test Kit** ([N4S4/homeassistant-automation-testkit](https://github.com/N4S4/homeassistant-automation-testkit)) tests individual Home Assistant automations. Hauntproof looks at how several automations interact.
-- **Spook** ([frenck/spook](https://github.com/frenck/spook)) reports configuration problems such as unknown entity references inside a running Home Assistant. Hauntproof runs offline and looks at behaviour over time.
-- Home Assistant's own [automation testing docs](https://www.home-assistant.io/docs/automation/testing/) cover manual triggering and traces of a single automation.
+- **SHACR** ([arXiv 2606.22312](https://arxiv.org/abs/2606.22312), preprint, 2026) detects smart-home rule conflicts with an LLM and a knowledge graph. In its own tables, recall on environment-mediated conflicts is 0.52, and a YAML-only LLM baseline scores F1 0.59–0.72. The paper has internal inconsistencies, so treat these numbers with care.
+- **IotSan** ([Nguyen et al., CoNEXT 2018](https://arxiv.org/abs/1810.09551)) model-checks SmartThings apps for interaction-level safety violations. Hauntproof applies a similar idea to Home Assistant YAML with property-based exploration and adds an environment channel.
+- **[Automation Test Kit](https://github.com/N4S4/homeassistant-automation-testkit)** tests single automations, **[Spook](https://github.com/frenck/spook)** reports configuration problems inside a running Home Assistant, and Home Assistant's [automation testing docs](https://www.home-assistant.io/docs/automation/testing/) cover traces of one automation. Hauntproof runs offline and looks at how several automations interact over time.
 
 ## Built with Kiro
 
-The specs, steering files and hooks used to build this live in [`.kiro/`](.kiro). The engineering journal is [`docs/KIRO_JOURNAL.md`](docs/KIRO_JOURNAL.md).
+The specs, steering rules and hooks used to build Hauntproof live in [`.kiro/`](.kiro). Each feature went through requirements, design and tasks in [`.kiro/specs`](.kiro/specs). The [engineering journal](docs/KIRO_JOURNAL.md) records what was built in each session, what was tested and which bugs were found.
 
-## Third-party code
+<details>
+<summary><b>Third-party code</b></summary>
 
-Runtime: [`yaml`](https://github.com/eemeli/yaml), [`zod`](https://github.com/colinhacks/zod), [`fast-check`](https://github.com/dubzzz/fast-check), React, [Lucide](https://lucide.dev) icons, and the Inter, Instrument Serif and JetBrains Mono fonts via Fontsource (SIL Open Font License; the licence files ship in the build under `licenses/`). Development: Vite, Tailwind CSS, TypeScript, Vitest, Testing Library, Playwright and axe-core. Exact versions are pinned in the `package.json` files and `pnpm-lock.yaml`.
+Runtime: [`yaml`](https://github.com/eemeli/yaml), [`zod`](https://github.com/colinhacks/zod), [`fast-check`](https://github.com/dubzzz/fast-check), React, [Base UI](https://base-ui.com), [Sonner](https://sonner.emilkowal.ski), [cmdk](https://cmdk.paco.me), [Motion](https://motion.dev), [clsx](https://github.com/lukeed/clsx), [Lucide](https://lucide.dev) icons, and the Inter, Instrument Serif and JetBrains Mono fonts via Fontsource (SIL Open Font License; the licence files ship in the build under `licenses/`). Development: Vite, Tailwind CSS, TypeScript, Vitest, Testing Library, Playwright and axe-core. Exact versions are pinned in the `package.json` files and `pnpm-lock.yaml`.
 
-## License
+</details>
 
-[MIT](LICENSE)
+<div align="center">
+<br>
+<img alt="" src="docs/assets/logo.svg" width="40">
+<br>
+<sub><a href="LICENSE">MIT licensed</a> · Made for Kiroween 2026 · <i>Traces tell you what happened. Hauntproof finds what can happen.</i></sub>
+</div>

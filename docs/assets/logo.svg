@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 26 26" role="img" aria-label="Hauntproof">
+  <rect width="26" height="26" rx="5" fill="#0B0D10"/>
+  <g fill="none" stroke="#5EEAD4" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4">
+    <path d="M3.5 11.5 13 3.5l9.5 8"/>
+    <path d="M6 9.6V22.5h14V9.6"/>
+    <path d="M9.6 22.5v-5.3a3.4 3.4 0 0 1 6.8 0v5.3l-1.13-.9-1.14.9-1.13-.9-1.13.9-1.14-.9z"/>
+  </g>
+  <circle cx="11.9" cy="17.2" r="0.65" fill="#5EEAD4"/>
+  <circle cx="14.1" cy="17.2" r="0.65" fill="#5EEAD4"/>
+</svg>
