@@ -165,8 +165,8 @@ bench             AI-reviewer benchmark (dev only)
 | Playwright on the production build | Run in CI; after each deploy the production suite runs against the live URL in Chromium, Firefox and WebKit |
 | Security | `pnpm audit` and a full-history secret scan (gitleaks) in CI. The site ships a strict CSP (no inline scripts, no inline style sheets, no eval, `connect-src 'self'`), and after load it requests only its own script files: the engine worker, the command menu and the hero's recorded trace. |
 | Agreement with a real Home Assistant (`validation/`) | Not run yet. No agreement figure is claimed. |
-| Fix templates and bounded re-verification | Not connected in this build yet. The Fix tab says so. A `for:`-only lux fix will never be reported as fixed. |
-| Performance (`bench:perf`, 5 runs, median) | Script ready; release figure not recorded yet. |
+| Fix templates and bounded re-verification | Connected. The Fix tab proposes the four templates, says why a template does not apply, and re-verifies each one that does: the stored counterexample replayed on the patch, then 4 seeds × `numRuns` fresh sequences (1,200 with the default budget). On the Hollow House (seed 42) the `for:`-only lux fix is reported as "Ghost persists" and hysteresis as "No violation in bound"; restart mode on the hallway ghost persists and "turn off when motion clears" gives no violation in bound. Engine acceptance tests and the production e2e check all four. |
+| Performance (`bench:perf`, 5 runs, median) | Hollow House séance, default budget, click to completed result: median 322 ms on the local production build and 544 ms on the deployed site (each run in a fresh browser context, so it includes loading the worker). Measured on 1 Dec 2026 at commit `4a4c5e0`, Google Chrome 158, Intel Core i5-11300H (8 threads), 7 GiB RAM, Linux. Raw runs in [`docs/perf/`](docs/perf/). |
 
 ## Related work
 

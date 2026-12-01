@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "sample-house-golden",
+      "trigger": "PostFileSave",
+      "action": {
+        "type": "command",
+        "command": "pnpm golden"
+      },
+      "description": "Runs Hauntproof on the Hollow House and the Quiet House (seed 42, default budget, no clock) and checks expected.json, MWP-6, fixtures/golden/ and the four M7 fix acceptance tests whenever a fixture or the sim/env/explore/fix engine code changes.",
+      "matcher": "fixtures[\\\\/].*\\.(ya?ml|ears|json)$|packages[\\\\/]engine[\\\\/]src[\\\\/](sim|env|explore|fix)[\\\\/]",
+      "timeout": 60,
+      "enabled": true
+    }
+  ]
+}

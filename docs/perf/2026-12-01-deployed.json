@@ -1,0 +1,57 @@
+{
+  "benchmark": "Hollow House investigation, default budget (300 sequences, ≤20 events, seed 42), click to completed result",
+  "url": "https://dhruv-mishra-dm.github.io/hauntproof/",
+  "commit": "4a4c5e065b90f90348e516a17c3e830bfc254fcb",
+  "dirty": false,
+  "date": "2026-12-01T16:30:15.347Z",
+  "browser": "chromium 158.0.8127.88",
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11300H @ 3.10GHz",
+    "cores": 8,
+    "memoryGiB": 7,
+    "os": "linux 7.0.0-44-generic"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "ms": 1348,
+      "ghosts": [
+        "Phantom",
+        "Poltergeist"
+      ]
+    },
+    {
+      "run": 2,
+      "ms": 484,
+      "ghosts": [
+        "Phantom",
+        "Poltergeist"
+      ]
+    },
+    {
+      "run": 3,
+      "ms": 585,
+      "ghosts": [
+        "Phantom",
+        "Poltergeist"
+      ]
+    },
+    {
+      "run": 4,
+      "ms": 544,
+      "ghosts": [
+        "Phantom",
+        "Poltergeist"
+      ]
+    },
+    {
+      "run": 5,
+      "ms": 490,
+      "ghosts": [
+        "Phantom",
+        "Poltergeist"
+      ]
+    }
+  ],
+  "medianMs": 544
+}
