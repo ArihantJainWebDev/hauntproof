@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { Budget, Finding, FixResult, IR, Layout, TraceAnnotation } from "@hauntproof/engine";
+import type { Finding, Layout, TemplateName, TraceAnnotation } from "@hauntproof/engine";
 import { ArrowLeft, Info } from "lucide-react";
 import { Drawer } from "../../components/Drawer";
 import { GHOST_LABEL, GhostGlyph } from "../../components/GhostGlyph";
 import { SegmentedTabs, Tabs } from "../../components/SegmentedTabs";
-import type { AnnotationMap, FixService } from "../../services/types";
+import type { AnnotationMap, FixRequest, FixService } from "../../services/types";
 import { FixPanel } from "../fixes/FixPanel";
 import { useReducedMotion } from "../workspace/useLayoutMode";
 import { annotateProjection, NOT_REPORTED, projectTrace, type TraceProjection } from "./traceProjection";
@@ -26,12 +26,11 @@ interface ReplayDrawerProps {
   onIndexChange?: (index: number) => void;
   fix: {
     service: FixService;
-    ir: IR;
-    spec: string;
-    budget: Budget;
-    /** automations.yaml text the IR came from. */
+    /** The séance this finding came from; null when there is none. */
+    request: FixRequest | null;
+    /** The current automations.yaml text, which Apply patches. */
     yaml: string;
-    onApply?: (patchedYaml: string, fix: FixResult) => void;
+    onApply?: (patchedYaml: string, templateName: TemplateName) => void;
   };
   onClose: () => void;
   /** The engine's step explanations for this finding (M6), or why there are none. */
@@ -51,6 +50,10 @@ export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, i
   // A counterexample returned by re-verification can be replayed in place of the original.
   const [evidence, setEvidence] = useState<Finding | null>(null);
   const shown = evidence ?? finding;
+  // The fix check starts on the first visit to the Fix tab and then stays mounted, so
+  // replaying its evidence and coming back does not stop or repeat the check.
+  const [fixOpened, setFixOpened] = useState(initialTab === "fix");
+  if (tab === "fix" && !fixOpened) setFixOpened(true);
   const baseId = useId();
   const tabs: Array<{ id: DetailTab; label: string }> = [{ id: "replay", label: "Replay" }, { id: "fix", label: "Fix" }];
 
@@ -73,8 +76,7 @@ export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, i
         <Tabs.Root className="flex flex-col gap-5" onValueChange={(value) => setTab(value as DetailTab)} value={tab}>
         <SegmentedTabs label="Finding detail" size="sm" tabId={(id) => `${baseId}-tab-${id}`} tabs={tabs} />
         <Tabs.Panel value={tab}>
-          {tab === "replay"
-            ? (
+          {tab === "replay" && (
               <>
                 {evidence && (
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-ghost/50 bg-bg p-3" role="status">
@@ -99,23 +101,22 @@ export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, i
                   onIndexChange={evidence ? undefined : onIndexChange}
                 />
               </>
-            )
-            : (
+          )}
+          {fixOpened && (
+            <div hidden={tab !== "fix"}>
               <FixPanel
-                budget={fix.budget}
-                finding={finding}
-                ir={fix.ir}
                 onApply={fix.onApply}
                 onReplay={(next) => {
                   setEvidence(next);
                   setTab("replay");
                   document.getElementById(`${baseId}-tab-replay`)?.focus();
                 }}
+                request={fix.request}
                 service={fix.service}
-                spec={fix.spec}
                 yaml={fix.yaml}
               />
-            )}
+            </div>
+          )}
         </Tabs.Panel>
         </Tabs.Root>
       </div>

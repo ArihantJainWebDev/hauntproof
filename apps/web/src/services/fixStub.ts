@@ -1,14 +1,9 @@
-import type { FixResult } from "@hauntproof/engine";
 import type { FixService } from "./types";
-
-export const FIX_UNAVAILABLE = "Fixes are not available in this build yet.";
-
-/** Production stub until fix templates and re-verification (M7) exist. */
+export const FIX_UNAVAILABLE = "Fixes are not available in this build.";
+/** The unavailable fix service: used where no engine worker can run. It never starts a check. */
 export const fixStub: FixService = {
   available: false,
   unavailableReason: FIX_UNAVAILABLE,
   isMock: false,
-  propose(): Promise<FixResult[]> {
-    return Promise.resolve([]);
-  },
+  start: () => ({ cancel() {} }),
 };

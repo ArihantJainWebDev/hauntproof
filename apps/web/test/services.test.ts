@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseAutomations } from "@hauntproof/engine";
 import { INVESTIGATION_UNAVAILABLE, investigationStub } from "../src/services/investigationStub";
-import { NO_WORKER, productionServices, selectServices, workerInvestigation } from "../src/services/select";
+import { NO_FIX_WORKER, NO_WORKER, productionServices, selectServices, workerFix, workerInvestigation } from "../src/services/select";
 import { SPEC_CHECK_UNAVAILABLE, specCheckStub } from "../src/services/specCheckStub";
 import { fixStub } from "../src/services/fixStub";
 import { MOCK_SCENARIOS, createMockInvestigationService } from "../src/services/mock/investigationMock";
@@ -47,7 +47,7 @@ describe("selectServices", () => {
     expect(services.mockControls?.scenarios).toEqual(MOCK_SCENARIOS);
   });
 
-  it("uses the engine worker, the fix stub and the real house-spec check in production and development", async () => {
+  it("uses the engine workers for séances and fixes, and the real house-spec check, in production and development", async () => {
     for (const mode of ["production", "development"]) {
       vi.stubEnv("MODE", mode);
       expect(await selectServices()).toBe(productionServices);
@@ -56,7 +56,10 @@ describe("selectServices", () => {
     const services = await selectServices();
     expect(services.investigation).toBe(workerInvestigation);
     expect(services.investigation.isMock).toBe(false);
-    expect(services.fix).toBe(fixStub);
+    expect(services.fix).toBe(workerFix);
+    expect(services.fix.isMock).toBe(false);
+    expect(services.fix.available).toBe(false);
+    expect(services.fix.unavailableReason).toBe(NO_FIX_WORKER);
     // jsdom has no Worker API, so the real service says why it cannot run instead of failing later.
     expect(services.investigation.available).toBe(false);
     expect(services.investigation.unavailableReason).toBe(NO_WORKER);

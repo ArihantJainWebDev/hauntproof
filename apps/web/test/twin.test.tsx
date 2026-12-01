@@ -215,7 +215,7 @@ describe("Timeline and causal list", () => {
 
 describe("replay drawer with the twin", () => {
   const renderDrawer = (props: Partial<Parameters<typeof ReplayDrawer>[0]> = {}) => render(
-    <ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} {...props} />,
+    <ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, request: null, yaml: "" }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} {...props} />,
   );
 
   it("twin, timeline, slider and causal list follow one selected step", () => {
@@ -298,7 +298,7 @@ describe("real explorer traces (no modelled lux on the steps)", () => {
 
 describe("replay drawer on a long trace", () => {
   it("Violation selects the first violating step and is disabled there", () => {
-    render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} />);
+    render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, request: null, yaml: "" }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} />);
     const jump = screen.getByRole("button", { name: "Go to the first violation, step 22" });
     fireEvent.click(jump);
     expect(screen.getAllByTestId("causal-row")[21].getAttribute("aria-current")).toBe("step");

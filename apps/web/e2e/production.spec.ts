@@ -53,8 +53,8 @@ test.describe("production build", () => {
     expect(classes).toContain("Phantom");
     await expect(page.getByText(/^Search complete within 300 sequences of ≤20 events\.$/)).toBeVisible();
     await expect(page.getByText("Mock data")).toHaveCount(0);
-    // Fixes wait for M7: the button says so instead of pretending.
-    await expect(page.getByText("Available once fixes are connected.").first()).toBeVisible();
+    // Fixes are connected (M7): no unavailable notice on the finding cards.
+    await expect(page.getByText("Available once fixes are connected.")).toHaveCount(0);
     await expectNoSeriousAxeViolations(page, "production findings");
     // The twin pane and the replay drawer show the worker's counterexample.
     await expect(page.getByRole("group", { name: "Haunted twin at the first violation of Ghost 01" })).toBeVisible();
@@ -66,6 +66,48 @@ test.describe("production build", () => {
     await expect(drawer.getByText(/^First violation:/)).toBeVisible();
     await expectNoSeriousAxeViolations(page, "production replay drawer");
     console.log(`after-load requests (séance): ${requests.afterLoad.map((r) => new URL(r.url()).pathname).join(", ") || "none"}`);
+    expect(unexpectedAfterLoad(requests.afterLoad, baseURL!)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("real fix check on the Hollow House: the engine's verdicts per template, apply and undo, nothing sent anywhere", async ({ page, baseURL }) => {
+    // Hauntproof output, not an HA result. Expected verdicts are the M7 acceptance results for seed 42.
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    const requests = recordRequests(page);
+    await page.goto("./#/investigate?sample=hollow-house");
+    await requests.markLoaded();
+    const original = await page.getByLabel("automations.yaml").inputValue();
+    await page.getByRole("button", { name: "Hold a séance" }).click();
+    const poltergeist = page.getByTestId("finding-card").filter({ has: page.getByTestId("ghost-class").getByText("Poltergeist") });
+    const phantom = page.getByTestId("finding-card").filter({ has: page.getByTestId("ghost-class").getByText("Phantom") });
+    await expect(poltergeist).toHaveCount(1, { timeout: 15_000 });
+
+    await poltergeist.getByRole("button", { name: "Fix" }).click();
+    const drawer = page.getByRole("dialog");
+    await expect(drawer.getByText(/^4 templates checked, 2 apply to this ghost\.$/)).toBeVisible({ timeout: 30_000 });
+    const hysteresis = drawer.getByRole("article", { name: "Hysteresis band: No violation in bound" });
+    await expect(hysteresis).toBeVisible();
+    await expect(drawer.getByRole("article", { name: "for: stabilisation: Ghost persists" })).toBeVisible();
+    await expect(hysteresis.getByTestId("fix-verdict-text")).toHaveText(/^No violation of .* in 1200 sequences of ≤20 events \(seed 42 \+ 3 fresh seeds\), under these assumptions\./);
+    const skipped = drawer.getByRole("region", { name: "Templates that do not apply" });
+    await expect(skipped.getByRole("listitem")).toHaveText([/^Restart mode: /, /^Turn off when motion clears: /]);
+    await expectNoSeriousAxeViolations(page, "production fix drawer");
+    await hysteresis.getByRole("button", { name: "Apply to automations.yaml" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText(/^Applied the Hysteresis band fix to automations\.yaml\./)).toBeVisible();
+    expect(await page.getByLabel("automations.yaml").inputValue()).not.toBe(original);
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(page.getByLabel("automations.yaml")).toHaveValue(original);
+
+    await phantom.getByRole("button", { name: "Fix" }).click();
+    await expect(drawer.getByText(/^4 templates checked, 2 apply to this ghost\.$/)).toBeVisible({ timeout: 30_000 });
+    await expect(drawer.getByRole("article", { name: "Restart mode: Ghost persists" })).toBeVisible();
+    await expect(drawer.getByRole("article", { name: "Turn off when motion clears: No violation in bound" })).toBeVisible();
+    await expect(drawer.getByText("Mock data")).toHaveCount(0);
+    console.log(`after-load requests (fix check): ${requests.afterLoad.map((r) => new URL(r.url()).pathname).join(", ") || "none"}`);
     expect(unexpectedAfterLoad(requests.afterLoad, baseURL!)).toEqual([]);
     expect(errors).toEqual([]);
   });

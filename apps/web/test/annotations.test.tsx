@@ -34,7 +34,7 @@ beforeAll(() => {
 
 const BUDGET = { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 };
 const renderDrawer = (entry: Parameters<typeof ReplayDrawer>[0]["annotation"]) => render(
-  <ReplayDrawer annotation={entry} caseLabel="Ghost 02" finding={luxLoop} fix={{ service: fixStub, ir, spec: "", yaml: "", budget: BUDGET }} initialIndex={luxLoop.violation.stepIndex} initialTab="replay" isMock={false} layout={layout} onClose={() => {}} />,
+  <ReplayDrawer annotation={entry} caseLabel="Ghost 02" finding={luxLoop} fix={{ service: fixStub, request: null, yaml: "" }} initialIndex={luxLoop.violation.stepIndex} initialTab="replay" isMock={false} layout={layout} onClose={() => {}} />,
 );
 
 describe("playback stops at the first violation", () => {

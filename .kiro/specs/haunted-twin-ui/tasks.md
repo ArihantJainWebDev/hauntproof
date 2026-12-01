@@ -72,12 +72,12 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
   - [x] 6.3 Add tests for selecting each finding, closing/reopening, keyboard-only replay, malformed trace recovery, and no-layout replay.
   - [x] 6.4 Commit and push to `upstream`.
 
-- [ ] 7. Fix and re-verification drawer
-  - [ ] 7.1 Implement `Fix_Service` worker requests and typed pending/success/failure states per finding/template/request ID.
+- [x] 7. Fix and re-verification drawer
+  - [x] 7.1 Implement `Fix_Service` worker requests and typed pending/success/failure states per finding/template/request ID.
   - [x] 7.2 Implement `FixDrawer`, escaped line-numbered diff, rationale, assumptions, apply/re-run controls, stored replay outcome, and fresh bounded outcome.
   - [x] 7.3 Render `no_violation_in_bound`, `ghost_persists`, and `new_ghost_introduced` with bound/assumptions and the claims policy. Never call a `for:`-only lux fix fixed.
   - [x] 7.4 Add regression tests for stale fix results, missing service, fixed/persistent/new ghost copy, local replay, and `for_stabilisation`.
-  - [ ] 7.5 Commit and push to `upstream`.
+  - [x] 7.5 Commit and push to `upstream`.
 
 - [x] 8. Export and share
   - [x] 8.1 Implement pure Markdown, patched-YAML, and versioned JSON report serializers with deterministic sections and safe fixed filenames.

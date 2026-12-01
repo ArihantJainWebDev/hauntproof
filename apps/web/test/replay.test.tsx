@@ -4,7 +4,7 @@ import type { TraceStep } from "@hauntproof/engine";
 import { REPLAY_IDLE, playbackDelay, replayReducer, type ReplayAction, type ReplayState } from "../src/features/replay/replayReducer";
 import { ReplayDrawer } from "../src/features/replay/ReplayDrawer";
 import { checkTrace, projectTrace } from "../src/features/replay/traceProjection";
-import { fixStub } from "../src/services/fixStub";
+import { FIX_UNAVAILABLE, fixStub } from "../src/services/fixStub";
 import { mockLayout, mockLuxLoopFinding } from "../src/services/mock/fixtures";
 import { assertProperty, fc } from "./helpers/fc";
 import { installMatchMedia } from "./setup";
@@ -180,7 +180,7 @@ describe("replay units", () => {
     }) as typeof window.clearTimeout;
     try {
       const finding = mockLuxLoopFinding(42);
-      const { unmount } = render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock layout={mockLayout} onClose={() => {}} />);
+      const { unmount } = render(<ReplayDrawer caseLabel="Ghost 01" finding={finding} fix={{ service: fixStub, request: null, yaml: "" }} initialTab="replay" isMock layout={mockLayout} onClose={() => {}} />);
       fireEvent.click(screen.getByRole("button", { name: "Play" }));
       act(() => vi.advanceTimersByTime(450));
       expect(screen.getByText("step 2 of 22")).toBeTruthy();
@@ -198,7 +198,7 @@ describe("replay units", () => {
 
 describe("replay drawer", () => {
   const renderDrawer = (overrides: Partial<Parameters<typeof ReplayDrawer>[0]> = {}) => render(
-    <ReplayDrawer caseLabel="Ghost 01" finding={mockLuxLoopFinding(42)} fix={{ service: fixStub, ir: { automations: [], coverage: { supported: 0, total: 0, unsupported: [] }, diagnostics: [] }, spec: "", yaml: "", budget: { numRuns: 300, maxCommands: 20, timeoutMs: 8000, seed: 42 } }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} {...overrides} />,
+    <ReplayDrawer caseLabel="Ghost 01" finding={mockLuxLoopFinding(42)} fix={{ service: fixStub, request: null, yaml: "" }} initialTab="replay" isMock={false} layout={mockLayout} onClose={() => {}} {...overrides} />,
   );
 
   it("one causal row per step, synchronised with the slider and the room state", () => {
@@ -260,7 +260,7 @@ describe("replay drawer", () => {
     replayTab.focus();
     fireEvent.keyDown(replayTab, { key: "ArrowRight" });
     await waitFor(() => expect(screen.getByRole("tab", { name: "Fix" }).getAttribute("aria-selected")).toBe("true"));
-    expect(screen.getByText("Fixes are not available in this build yet.")).toBeTruthy();
+    expect(screen.getByText(FIX_UNAVAILABLE)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /re-run/i })).toBeNull();
   });
 });
