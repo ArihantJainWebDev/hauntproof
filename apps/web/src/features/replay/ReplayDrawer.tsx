@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { Budget, Finding, FixResult, IR, Layout } from "@hauntproof/engine";
 import { ArrowLeft, Info } from "lucide-react";
 import { Drawer } from "../../components/Drawer";
 import { GHOST_LABEL, GhostGlyph } from "../../components/GhostGlyph";
+import { SegmentedTabs, Tabs } from "../../components/SegmentedTabs";
 import type { FixService } from "../../services/types";
 import { FixPanel } from "../fixes/FixPanel";
 import { useReducedMotion } from "../workspace/useLayoutMode";
@@ -51,13 +51,6 @@ export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, i
   const shown = evidence ?? finding;
   const baseId = useId();
   const tabs: Array<{ id: DetailTab; label: string }> = [{ id: "replay", label: "Replay" }, { id: "fix", label: "Fix" }];
-  const onTabKey = (event: ReactKeyboardEvent) => {
-    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    const next = event.key === "Home" ? "replay" : event.key === "End" ? "fix" : tab === "replay" ? "fix" : "replay";
-    setTab(next);
-    document.getElementById(`${baseId}-tab-${next}`)?.focus();
-  };
 
   return (
     <Drawer eyebrow={caseLabel} onClose={onClose} title={finding.title} wide>
@@ -75,25 +68,9 @@ export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, i
           {finding.counterexample.locallyMinimal === true && <p className="mt-2 text-[12px] text-ok" data-testid="minimal-badge">Minimal: removing any step makes this ghost disappear.</p>}
         </div>
 
-        <div aria-label="Finding detail" className="flex rounded-control border border-border bg-surface p-0.5" onKeyDown={onTabKey} role="tablist">
-          {tabs.map(({ id, label }) => (
-            <button
-              aria-controls={`${baseId}-panel-${id}`}
-              aria-selected={tab === id}
-              className={`h-8 flex-1 rounded-[4px] text-[13px] font-medium ${tab === id ? "bg-surface-2 text-text" : "text-text-2 hover:text-text"}`}
-              id={`${baseId}-tab-${id}`}
-              key={id}
-              onClick={() => setTab(id)}
-              role="tab"
-              tabIndex={tab === id ? 0 : -1}
-              type="button"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <div aria-labelledby={`${baseId}-tab-${tab}`} id={`${baseId}-panel-${tab}`} role="tabpanel">
+        <Tabs.Root className="flex flex-col gap-5" onValueChange={(value) => setTab(value as DetailTab)} value={tab}>
+        <SegmentedTabs label="Finding detail" size="sm" tabId={(id) => `${baseId}-tab-${id}`} tabs={tabs} />
+        <Tabs.Panel value={tab}>
           {tab === "replay"
             ? (
               <>
@@ -130,7 +107,8 @@ export function ReplayDrawer({ finding, caseLabel, layout, isMock, initialTab, i
                 yaml={fix.yaml}
               />
             )}
-        </div>
+        </Tabs.Panel>
+        </Tabs.Root>
       </div>
     </Drawer>
   );

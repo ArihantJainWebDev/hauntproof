@@ -1,0 +1,68 @@
+/*
+ * Structural rules for Sonner toasts (position, stacking, swipe), adapted from
+ * sonner/dist/styles.css (MIT, Emil Kowalski). Sonner normally injects these
+ * from JavaScript as an inline <style>, which our CSP (style-src 'self')
+ * blocks, so the build strips that call (vite.config.ts) and this file ships
+ * them as a same-origin stylesheet instead. Colours, shadows and the loading
+ * spinner are left out: toasts are unstyled and use our tokens (Toaster.tsx).
+ * Transitions follow the 160 ms UI limit (05 §2.5).
+ */
+[data-sonner-toaster] {
+  position: fixed;
+  width: var(--width);
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  outline: 0;
+  z-index: 70;
+  transition: transform 160ms ease-out;
+}
+[data-sonner-toaster][data-x-position="right"] { right: var(--offset-right); }
+[data-sonner-toaster][data-x-position="left"] { left: var(--offset-left); }
+[data-sonner-toaster][data-x-position="center"] { left: 50%; transform: translateX(-50%); }
+[data-sonner-toaster][data-y-position="top"] { top: var(--offset-top); }
+[data-sonner-toaster][data-y-position="bottom"] { bottom: var(--offset-bottom); }
+
+[data-sonner-toast] {
+  --y: translateY(100%);
+  --lift-amount: calc(var(--lift) * var(--gap));
+  z-index: var(--z-index);
+  position: absolute;
+  opacity: 0;
+  transform: var(--y);
+  touch-action: none;
+  transition: transform 160ms ease-out, opacity 160ms ease-out, height 160ms ease-out;
+  box-sizing: border-box;
+  outline: 0;
+  overflow-wrap: anywhere;
+}
+[data-sonner-toast]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-sonner-toast][data-y-position="top"] { top: 0; --y: translateY(-100%); --lift: 1; --lift-amount: calc(1 * var(--gap)); }
+[data-sonner-toast][data-y-position="bottom"] { bottom: 0; --y: translateY(100%); --lift: -1; --lift-amount: calc(var(--lift) * var(--gap)); }
+[data-sonner-toast][data-x-position="right"] { right: 0; }
+[data-sonner-toast][data-x-position="left"] { left: 0; }
+[data-sonner-toast][data-mounted="true"] { --y: translateY(0); opacity: 1; }
+[data-sonner-toast][data-expanded="false"][data-front="false"] {
+  --scale: var(--toasts-before) * 0.05 + 1;
+  --y: translateY(calc(var(--lift-amount) * var(--toasts-before))) scale(calc(-1 * var(--scale)));
+  height: var(--front-toast-height);
+}
+[data-sonner-toast] > * { transition: opacity 160ms ease-out; }
+[data-sonner-toast][data-expanded="false"][data-front="false"] > * { opacity: 0; }
+[data-sonner-toast][data-visible="false"] { opacity: 0; pointer-events: none; }
+[data-sonner-toast][data-mounted="true"][data-expanded="true"] { --y: translateY(calc(var(--lift) * var(--offset))); height: var(--initial-height); }
+[data-sonner-toast][data-removed="true"][data-front="true"][data-swipe-out="false"] { --y: translateY(calc(var(--lift) * -100%)); opacity: 0; }
+[data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="true"] { --y: translateY(calc(var(--lift) * var(--offset) + var(--lift) * -100%)); opacity: 0; }
+[data-sonner-toast][data-removed="true"][data-front="false"][data-swipe-out="false"][data-expanded="false"] { --y: translateY(40%); opacity: 0; }
+/* Hover bridge between stacked toasts, so the stack stays expanded while the pointer moves across the gap. */
+[data-sonner-toast][data-expanded="true"]::after { content: ""; position: absolute; left: 0; height: calc(var(--gap) + 1px); bottom: 100%; width: 100%; }
+[data-sonner-toast][data-swiping="true"] { transform: var(--y) translateY(var(--swipe-amount-y, 0)) translateX(var(--swipe-amount-x, 0)); transition: none; }
+[data-sonner-toast][data-swipe-out="true"] { opacity: 0; }
+
+@media (max-width: 600px) {
+  [data-sonner-toaster] { position: fixed; right: var(--mobile-offset-right); left: var(--mobile-offset-left); width: 100%; }
+  [data-sonner-toaster] [data-sonner-toast] { left: 0; right: 0; width: calc(100% - var(--mobile-offset-left) * 2); }
+  [data-sonner-toaster][data-y-position="bottom"] { bottom: var(--mobile-offset-bottom); }
+  [data-sonner-toaster][data-y-position="top"] { top: var(--mobile-offset-top); }
+}

@@ -16,13 +16,18 @@
     "bench:perf": "HP_BENCH=1 playwright test"
   },
   "dependencies": {
+    "@base-ui/react": "1.9.0",
     "@fontsource/instrument-serif": "5.3.0",
     "@fontsource/inter": "5.3.0",
     "@fontsource/jetbrains-mono": "5.3.0",
     "@hauntproof/engine": "workspace:*",
+    "clsx": "2.1.1",
+    "cmdk": "1.1.1",
     "lucide-react": "1.84.0",
+    "motion": "14.14.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sonner": "2.0.8"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

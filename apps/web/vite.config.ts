@@ -39,6 +39,27 @@ function productionCsp(): Plugin {
   };
 }
 
+/**
+ * Sonner injects its stylesheet from JavaScript as an inline <style>, which
+ * `style-src 'self'` blocks (and logs a CSP error). This removes that one call;
+ * the structural rules ship as src/styles/toast.css. The build fails if the
+ * call is not found exactly once, so a Sonner upgrade cannot silently bring it
+ * back or break toasts.
+ */
+export function stripSonnerStyleInjection(): Plugin {
+  const CALL = /__insertCSS\("(?:[^"\\]|\\.)*"\);?/g;
+  return {
+    name: "hauntproof-strip-sonner-style-injection",
+    enforce: "pre",
+    transform(code, id) {
+      if (!/[\\/]sonner[\\/]dist[\\/]index\.m?js$/.test(id)) return null;
+      const calls = code.match(CALL) ?? [];
+      if (calls.length !== 1) this.error(`expected one __insertCSS call in ${id}, found ${calls.length}`);
+      return { code: code.replace(CALL, ""), map: null };
+    },
+  };
+}
+
 /** Self-hosted fonts ship with their SIL Open Font License files, as OFL 1.1 requires. */
 const FONT_PACKAGES = ["@fontsource/inter", "@fontsource/instrument-serif", "@fontsource/jetbrains-mono"];
 
@@ -65,7 +86,7 @@ const BASE = process.env.HP_BASE ?? "/";
 if (!/^\/([A-Za-z0-9._-]+\/)*$/.test(BASE)) throw new Error(`HP_BASE must be an absolute path ending in "/", got ${JSON.stringify(BASE)}`);
 export default defineConfig({
   base: BASE,
-  plugins: [react(), tailwindcss(), productionCsp(), fontLicences()],
+  plugins: [stripSonnerStyleInjection(), react(), tailwindcss(), productionCsp(), fontLicences()],
   server: {
     port: 5173,
   },

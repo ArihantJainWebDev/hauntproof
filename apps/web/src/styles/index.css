@@ -273,6 +273,94 @@
   }
 }
 
+/* Base UI primitives. Enter and exit use data-starting-style / data-ending-style, 160 ms ease-out (05 §2.5). */
+@layer components {
+  .sheet,
+  .sheet-backdrop,
+  .dialog,
+  .dialog-backdrop,
+  .popover {
+    transition: transform 160ms cubic-bezier(0.2, 0, 0, 1), opacity 160ms ease-out;
+  }
+  .sheet-right {
+    transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  }
+  .sheet-left {
+    transform: translateX(var(--drawer-swipe-movement-x, 0px));
+  }
+  .sheet[data-swiping] {
+    transition: none;
+  }
+  .sheet-right[data-starting-style],
+  .sheet-right[data-ending-style] {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  .sheet-left[data-starting-style],
+  .sheet-left[data-ending-style] {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+  .sheet-backdrop[data-starting-style],
+  .sheet-backdrop[data-ending-style],
+  .dialog-backdrop[data-starting-style],
+  .dialog-backdrop[data-ending-style] {
+    opacity: 0;
+  }
+  .dialog[data-starting-style],
+  .dialog[data-ending-style] {
+    transform: translateY(6px) scale(0.985);
+    opacity: 0;
+  }
+  .popover {
+    transform-origin: var(--transform-origin);
+  }
+  .popover[data-starting-style],
+  .popover[data-ending-style] {
+    transform: scale(0.97);
+    opacity: 0;
+  }
+
+  /* Sliding indicator of SegmentedTabs; Base UI sets the --active-tab-* variables. */
+  .segmented-indicator {
+    left: var(--active-tab-left);
+    top: var(--active-tab-top);
+    width: var(--active-tab-width);
+    height: var(--active-tab-height);
+    transition: left 160ms cubic-bezier(0.2, 0, 0, 1), width 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  .kbd {
+    align-items: center;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-2);
+    display: inline-flex;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    height: 20px;
+    justify-content: center;
+    line-height: 1;
+    min-width: 20px;
+    padding: 0 5px;
+  }
+
+  .cmdk-group [cmdk-group-heading] {
+    color: var(--text-2);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    padding: 10px 12px 6px;
+    text-transform: uppercase;
+  }
+
+  /* Landing: a static blueprint grid drawn by an SVG pattern (no CSS gradients). */
+  .blueprint {
+    color: var(--border);
+  }
+}
+
 @keyframes twin-pulse {
   from {
     opacity: 0.9;

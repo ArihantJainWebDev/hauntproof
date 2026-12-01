@@ -1,4 +1,5 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -152,41 +153,49 @@ describe("persistence in the workspace", () => {
 });
 
 describe("sample overwrite confirmation", () => {
-  const select = () => screen.getByRole("combobox", { name: "House" }) as HTMLSelectElement;
+  const trigger = () => screen.getByRole("combobox", { name: "House" });
+  /** Opens the Base UI house picker and picks a house by its name. */
+  const chooseHouse = async (name: string) => {
+    const user = userEvent.setup();
+    await user.click(trigger());
+    await user.click(await screen.findByRole("option", { name }));
+  };
 
-  it("loads directly when nothing was edited", () => {
+  it("loads directly when nothing was edited", async () => {
     renderWorkspace();
-    fireEvent.change(select(), { target: { value: "hollow-house" } });
+    await chooseHouse("Hollow House");
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(editor("automations.yaml").value).toBe(HOLLOW_YAML);
-    expect(select().value).toBe("hollow-house");
+    expect(trigger().textContent).toContain("Hollow House");
   });
 
-  it("asks before replacing edited text; Cancel keeps it", () => {
+  it("asks before replacing edited text; Cancel keeps it", async () => {
     renderWorkspace();
     fireEvent.change(editor("automations.yaml"), { target: { value: "- id: mine\n" } });
-    fireEvent.change(select(), { target: { value: "hollow-house" } });
-    const dialog = screen.getByRole("alertdialog", { name: "Replace your edited text?" });
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("alertdialog")).toBeNull();
+    await chooseHouse("Hollow House");
+    const dialog = await screen.findByRole("alertdialog", { name: "Replace your edited text?" });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(editor("automations.yaml").value).toBe("- id: mine\n");
-    expect(select().value).toBe("");
-    fireEvent.change(select(), { target: { value: "hollow-house" } });
-    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Load the Hollow House" }));
-    expect(dialog.isConnected).toBe(false);
+    expect(trigger().textContent).toContain("Untitled house");
+    await chooseHouse("Hollow House");
+    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Load the Hollow House" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(editor("automations.yaml").value).toBe(HOLLOW_YAML);
   });
 
-  it("does not ask again after a sample is loaded and left unedited", () => {
+  it("does not ask again after a sample is loaded and left unedited", async () => {
     renderWorkspace({ sample: "hollow-house", samples: [...TEST_SAMPLES, { ...TEST_SAMPLES[0], id: "quiet-house", name: "Quiet House", yaml: "- id: q\n" }] });
-    fireEvent.change(select(), { target: { value: "quiet-house" } });
+    await chooseHouse("Quiet House");
     expect(screen.queryByRole("alertdialog")).toBeNull();
     expect(editor("automations.yaml").value).toBe("- id: q\n");
   });
 
-  it("shows an empty selector when there are no samples", () => {
+  it("shows an empty selector when there are no samples", async () => {
     renderWorkspace({ samples: [] });
-    expect([...select().options].map((o) => o.textContent)).toEqual(["Untitled house"]);
+    await userEvent.setup().click(trigger());
+    expect((await screen.findAllByRole("option")).map((o) => o.textContent)).toEqual(["Untitled house"]);
   });
 });
 
@@ -209,30 +218,31 @@ describe("layout modes", () => {
     expect(document.querySelector("main")?.getAttribute("data-layout")).toBe(mode);
   });
 
-  it("900–1279 px: Sources opens as a labelled drawer, Escape closes it and focus returns", () => {
+  it("900–1279 px: Sources opens as a labelled drawer, Escape closes it and focus returns", async () => {
     renderWorkspace({ width: 1000, sample: "hollow-house" });
     expect(screen.queryByLabelText("automations.yaml")).toBeNull();
     const open = screen.getByRole("button", { name: "Sources" });
     open.focus();
     fireEvent.click(open);
-    const drawer = screen.getByRole("dialog", { name: "Sources" });
+    const drawer = await screen.findByRole("dialog", { name: "Sources" });
     expect(within(drawer).getByLabelText("automations.yaml")).toBeTruthy();
-    expect(drawer.contains(document.activeElement)).toBe(true);
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(document.activeElement).toBe(open);
+    await waitFor(() => expect(drawer.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(document.activeElement).toBe(open));
   });
 
-  it("below 900 px: Twin, Findings and Sources tabs with arrow-key navigation", () => {
+  it("below 900 px: Twin, Findings and Sources tabs with arrow-key navigation", async () => {
     renderWorkspace({ width: 375, sample: "hollow-house" });
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((t) => t.textContent)).toEqual(["Twin", "Findings", "Sources"]);
     expect(tabs[0].getAttribute("aria-selected")).toBe("true");
+    tabs[0].focus();
     fireEvent.keyDown(tabs[0], { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "Findings" }).getAttribute("aria-selected")).toBe("true");
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Findings" }).getAttribute("aria-selected")).toBe("true"));
     expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe("tab-findings");
     fireEvent.keyDown(screen.getByRole("tab", { name: "Findings" }), { key: "End" });
-    expect(screen.getByLabelText("automations.yaml")).toBeTruthy();
+    expect(await screen.findByLabelText("automations.yaml")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Timeline" })).toBeTruthy();
   });
 
@@ -244,33 +254,30 @@ describe("layout modes", () => {
 });
 
 describe("drawer and dialog focus", () => {
-  it("Drawer moves focus in, traps Tab and returns focus on close", () => {
+  // Base UI owns the focus trap; jsdom cannot move focus on a synthetic Tab, so the trap itself is covered by Playwright.
+  it("Drawer moves focus in, is modal, closes on Escape and returns focus", async () => {
     const onClose = vi.fn();
     const Opener = () => <button type="button">open</button>;
     const { rerender } = render(<Opener />);
     const opener = screen.getByRole("button", { name: "open" });
     opener.focus();
     rerender(<><Opener /><Drawer eyebrow="e" onClose={onClose} title="T"><button type="button">inside</button></Drawer></>);
+    const dialog = await screen.findByRole("dialog", { name: "T" });
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     expect(document.activeElement?.getAttribute("aria-label")).toBe("Close");
-    const inside = screen.getByRole("button", { name: "inside" });
-    inside.focus();
-    fireEvent.keyDown(window, { key: "Tab" });
-    expect(document.activeElement?.getAttribute("aria-label")).toBe("Close");
-    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     expect(onClose).toHaveBeenCalled();
     rerender(<Opener />);
-    expect(document.activeElement).toBe(opener);
+    await waitFor(() => expect(document.activeElement).toBe(opener));
   });
-
-  it("ConfirmDialog starts on Cancel and Escape cancels", () => {
+  it("ConfirmDialog starts on Cancel and Escape cancels", async () => {
     const onCancel = vi.fn();
     render(<ConfirmDialog confirmLabel="Go" onCancel={onCancel} onConfirm={() => {}} title="Sure?">Body</ConfirmDialog>);
-    expect(document.activeElement?.textContent).toBe("Cancel");
-    fireEvent.keyDown(window, { key: "Escape" });
+    await waitFor(() => expect(document.activeElement?.textContent).toBe("Cancel"));
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });
-
 describe("routing", () => {
   it.each([
     ["", { screen: "landing" }],

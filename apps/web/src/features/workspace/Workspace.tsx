@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Budget, Diagnostic, Finding, FixResult, FixTemplateId, IR } from "@hauntproof/engine";
 import { AssumptionsPanel } from "../../components/AssumptionsPanel";
 import { ConfirmDialog } from "../../components/ConfirmDialog";
@@ -7,6 +7,7 @@ import { CoverageChip } from "../../components/CoverageChip";
 import { CoveragePanel } from "../../components/CoveragePanel";
 import { Drawer } from "../../components/Drawer";
 import { PaneHeader } from "../../components/PaneHeader";
+import { SegmentedTabs, Tabs } from "../../components/SegmentedTabs";
 import type { Theme } from "../../components/ThemeToggle";
 import type { CodeEditorHandle } from "../../editor/CodeEditor";
 import { diagnosticMarkers, gutterMarkers } from "../../editor/markers";
@@ -352,7 +353,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
 
   return (
     // At 900 px and wider the workspace is an instrument that fits the window: panes scroll, the timeline stays docked.
-    <div className={`flex flex-col bg-bg text-text ${layoutMode === "tabs" ? "min-h-screen" : "h-screen overflow-hidden"}`}>
+    <Tabs.Root className={`flex flex-col bg-bg text-text ${layoutMode === "tabs" ? "min-h-screen" : "h-screen overflow-hidden"}`} onValueChange={(value) => setTab(value as Tab)} value={tab}>
       <Header
         coverage={yamlIr.coverage}
         isMock={isMock}
@@ -380,7 +381,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
           </p>
         </div>
         <span className="sm:hidden"><CoverageChip coverage={yamlIr.coverage} onOpen={() => setDrawer("coverage")} /></span>
-        {layoutMode === "tabs" && <Tabs onChange={setTab} value={tab} />}
+        {layoutMode === "tabs" && <SegmentedTabs className="w-full" label="Workspace panes" tabId={(id) => `tab-${id}`} tabs={TABS} />}
       </div>
       {applied && (
         <div className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-2 rounded-control border border-accent/50 bg-surface px-3 py-2 threepane:mx-6" role="status">
@@ -397,10 +398,17 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         className={`grid flex-1 gap-4 p-4 threepane:px-6 ${layoutMode === "tabs" ? "" : "min-h-0"} ${layoutMode === "three" ? "grid-cols-[minmax(340px,420px)_minmax(0,1fr)_minmax(300px,360px)]" : layoutMode === "two" ? "grid-cols-[minmax(0,1fr)_minmax(300px,360px)]" : "grid-cols-1"}`}
         data-layout={layoutMode}
       >
-        {layoutMode === "three" && <Pane label="Sources">{sourcesPane}</Pane>}
-        {(layoutMode !== "tabs" || tab === "twin") && <Pane className={layoutMode === "tabs" ? "min-h-[420px]" : ""} label="Haunted twin" tab={layoutMode === "tabs" ? "twin" : undefined}>{twinPane}</Pane>}
-        {(layoutMode !== "tabs" || tab === "findings") && <Pane label="Investigation" tab={layoutMode === "tabs" ? "findings" : undefined}>{investigationPane}</Pane>}
-        {layoutMode === "tabs" && tab === "sources" && <Pane label="Sources" tab="sources">{sourcesPane}</Pane>}
+        {layoutMode === "tabs"
+          ? <>
+            <TabPane className="min-h-[420px]" tab="twin">{twinPane}</TabPane>
+            <TabPane tab="findings">{investigationPane}</TabPane>
+            <TabPane tab="sources">{sourcesPane}</TabPane>
+          </>
+          : <>
+            {layoutMode === "three" && <Pane label="Sources">{sourcesPane}</Pane>}
+            <Pane label="Haunted twin">{twinPane}</Pane>
+            <Pane label="Investigation">{investigationPane}</Pane>
+          </>}
       </main>
 
       <section aria-label="Timeline" className={`panel mx-4 mb-4 shrink-0 threepane:mx-6 ${layoutMode === "tabs" ? "sticky bottom-2 z-20" : ""}`}>
@@ -475,47 +483,16 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
           This removes the saved workspace and theme from this browser and empties both editors.
         </ConfirmDialog>
       )}
-    </div>
+    </Tabs.Root>
   );
 }
 
-function Pane({ label, tab, className = "", children }: { label: string; tab?: Tab; className?: string; children: ReactNode }) {
-  const tabProps = tab ? { role: "tabpanel", id: `panel-${tab}`, "aria-labelledby": `tab-${tab}` } : { "aria-label": label };
-  // A pane that scrolls on its own is focusable, so keyboard users can scroll it even when it holds no control.
-  const scrolls = !tab;
-  return <section className={`panel flex min-w-0 flex-col ${scrolls ? "min-h-0 overflow-y-auto overscroll-contain" : ""} ${className}`} tabIndex={scrolls ? 0 : undefined} {...tabProps}>{children}</section>;
+/** A pane of the wide layouts. It scrolls on its own, so it is focusable for keyboard scrolling even when it holds no control. */
+function Pane({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
+  return <section aria-label={label} className={`panel flex min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain ${className}`} tabIndex={0}>{children}</section>;
 }
 
-function Tabs({ value, onChange }: { value: Tab; onChange: (tab: Tab) => void }) {
-  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    const index = TABS.findIndex((t) => t.id === value);
-    const next = event.key === "ArrowRight" ? (index + 1) % TABS.length
-      : event.key === "ArrowLeft" ? (index + TABS.length - 1) % TABS.length
-        : event.key === "Home" ? 0
-          : event.key === "End" ? TABS.length - 1
-            : -1;
-    if (next < 0) return;
-    event.preventDefault();
-    onChange(TABS[next].id);
-    document.getElementById(`tab-${TABS[next].id}`)?.focus();
-  };
-  return (
-    <div aria-label="Workspace panes" className="flex w-full rounded-control border border-border bg-surface p-0.5" onKeyDown={onKeyDown} role="tablist">
-      {TABS.map(({ id, label }) => (
-        <button
-          aria-controls={`panel-${id}`}
-          aria-selected={value === id}
-          className={`h-9 flex-1 rounded-[4px] px-3 text-[13px] font-medium transition-colors duration-[120ms] ${value === id ? "bg-surface-2 text-text" : "text-text-2 hover:text-text"}`}
-          id={`tab-${id}`}
-          key={id}
-          onClick={() => onChange(id)}
-          role="tab"
-          tabIndex={value === id ? 0 : -1}
-          type="button"
-        >
-          {label}
-        </button>
-      ))}
-    </div>
-  );
+/** A pane of the phone layout: a Base UI tab panel, unmounted while its tab is not selected. */
+function TabPane({ tab, className = "", children }: { tab: Tab; className?: string; children: ReactNode }) {
+  return <Tabs.Panel className={`panel flex min-w-0 flex-col ${className}`} id={`panel-${tab}`} render={<section />} value={tab}>{children}</Tabs.Panel>;
 }
