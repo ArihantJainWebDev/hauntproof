@@ -20,7 +20,7 @@ import {
 // - R-28 is inferred: the service's domain decides the target value.
 // - R-03 is verified: a write of the current value is not a change.
 // - R-25 is a design decision: an opaque action is a no-op with a warning.
-// - R-18 is an assumption: a zero `delay` still yields to a timer at the current instant.
+// - R-18 is verified (HA source): a zero `delay` neither waits nor yields; the run continues inline.
 // - R-29 is an assumption: a write to an unseen entity creates it with old null.
 // - A-ORD-2 (also R-21) is an assumption: a run executes inline up to its first `delay`.
 //   HA runs actions as asynchronous tasks, so real interleaving may differ.
@@ -178,16 +178,17 @@ describe("R-25 (design decision): opaque actions (Requirement 8.5)", () => {
   });
 });
 
-describe("R-18 (assumption): delay 0 is a yield point (Requirement 8.3)", () => {
-  it("R-18: delay 0 continues in FIFO order, not inline", () => {
+describe("R-18 (HA source): delay 0 continues inline (Requirement 8.3)", () => {
+  it("R-18 (HA source): delay 0 continues inline, without a timer", () => {
     // A: door on -> light on, delay 0, switch on.
     // B: light on -> marker on.
-    // A's light write queues StateChanged(light) before the zero-delay timer, so B runs
-    // and writes the marker before A resumes and writes the switch (A-ORD (b), an
-    // assumption). Inline continuation would write the switch right after the light.
+    // HA's `_async_step_delay` returns at once for an empty delay (script.py lines
+    // 1446-1457 at e8ded26), so A writes the switch inline right after the light, before
+    // StateChanged(light) is processed and B runs (A-ORD-2, an assumption).
     const LIGHT = "light.hall";
     const SWITCH = "switch.fan";
     const MARKER = "input_boolean.b_ran";
+    const b = automation("b_on_light", stateTo(LIGHT, "on"), [service("input_boolean.turn_on", MARKER)]);
     const sim = make(
       ir(
         automation("a_zero_delay", stateTo(DOOR, "on"), [
@@ -195,7 +196,7 @@ describe("R-18 (assumption): delay 0 is a yield point (Requirement 8.3)", () => 
           { kind: "delay", duration: 0 },
           service("switch.turn_on", SWITCH),
         ]),
-        automation("b_on_light", stateTo(LIGHT, "on"), [service("input_boolean.turn_on", MARKER)]),
+        b,
       ),
     );
     const outcome = quiescent(sim.apply(doorOpen));
@@ -205,24 +206,36 @@ describe("R-18 (assumption): delay 0 is a yield point (Requirement 8.3)", () => 
       "state", // door on
       "automation", // a_zero_delay started
       "state", // light on
-      "automation", // b_on_light started (the event queued before the timer)
+      "state", // switch on, inline after the zero delay
+      "automation", // b_on_light started
       "state", // marker on
-      "timer", // zero-delay timer
-      "state", // switch on (a_zero_delay resumed)
     ]);
-    expect(sim.trace[4]?.cause?.automationId).toBe("b_on_light");
-    expect(sim.trace[5]?.effect).toEqual({ entityId: MARKER, old: "off", new: "on" });
-    expect(sim.trace[7]?.effect).toEqual({ entityId: SWITCH, old: "off", new: "on" });
-    expect(sim.trace[7]?.cause?.automationId).toBe("a_zero_delay");
-    expect(stateStepIndex(sim, MARKER)).toBeLessThan(stateStepIndex(sim, SWITCH));
-    // Everything happens at t = 0: the timer is at the current instant.
+    expect(sim.trace[4]?.effect).toEqual({ entityId: SWITCH, old: "off", new: "on" });
+    expect(sim.trace[4]?.cause?.automationId).toBe("a_zero_delay");
+    expect(sim.trace[4]?.cause?.causedByStep).toBe(2);
+    expect(sim.trace[5]?.cause?.automationId).toBe("b_on_light");
+    expect(sim.trace[6]?.effect).toEqual({ entityId: MARKER, old: "off", new: "on" });
+    expect(stateStepIndex(sim, SWITCH)).toBeLessThan(stateStepIndex(sim, MARKER));
     expect(sim.trace.every((s) => s.time === 0)).toBe(true);
     expect(sim.now).toBe(0);
-    // EnvCommand, StateChanged(door), StateChanged(light), TimerFired,
-    // StateChanged(marker), StateChanged(switch).
-    expect(outcome.eventsProcessed).toBe(6);
+    // EnvCommand, StateChanged(door), StateChanged(light), StateChanged(switch),
+    // StateChanged(marker). No TimerFired.
+    expect(outcome.eventsProcessed).toBe(5);
     expect(sim.snapshot().pendingTimers).toEqual([]);
     expect(sim.snapshot().activeRuns).toEqual([]);
+
+    // The trace equals the trace of the same IR without the delay action.
+    const twin = make(
+      ir(
+        automation("a_zero_delay", stateTo(DOOR, "on"), [
+          service("light.turn_on", LIGHT),
+          service("switch.turn_on", SWITCH),
+        ]),
+        b,
+      ),
+    );
+    quiescent(twin.apply(doorOpen));
+    expect(JSON.stringify(sim.trace)).toBe(JSON.stringify(twin.trace));
   });
 });
 

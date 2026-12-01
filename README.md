@@ -147,12 +147,13 @@ bench             AI-reviewer benchmark (dev only)
 </details>
 
 <details>
-<summary><b>Assumptions</b> (all shown in the app's Assumptions drawer and in exported reports)</summary>
+<summary><b>Assumptions</b> (the app's Assumptions drawer and the exported Markdown report show the A-ORD ordering and the environment values)</summary>
 
-- **Cascade ordering (A-ORD).** Home Assistant documents no ordering for cascades. Each action's state change applies immediately and its event is queued first-in first-out at the current instant. A run executes synchronously up to its first `delay`. Runs triggered by one event start in automation order.
+- **Cascade ordering (A-ORD).** Home Assistant documents no ordering for cascades. Each action's state change applies immediately and its event is queued first-in first-out at the current instant. A run executes synchronously up to its first non-zero `delay`. Runs triggered by one event start in automation order.
 - **Environment.** Room lux = ambient + each light that is on, at full brightness. Defaults: 350 lx per living-room light, sensor report interval 2 s, deadband 5 lx, ambient dark 5 / dusk 80 / day 600 lx. These are modelled values, not measurements.
 - **Built-in oscillation monitor:** more than 4 automation flips in 60 s.
 - **House rules.** FLIP rules count only automation-caused flips. `WHILE` rules count a forbidden state only when an automation entered it. `ABOVE`/`BELOW` match finite numbers only, which differs from Home Assistant's `numeric_state`.
+- **`for: 0`.** A trigger with `for: 0` behaves like a trigger without `for:`, but the `for:` stabilisation fix treats it as already having `for:` and does not patch it.
 - **Unvalidated product assumptions:** that users will write EARS house specs, that these misconfigurations are common, and that installers would use the tool.
 
 </details>

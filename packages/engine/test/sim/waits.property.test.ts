@@ -153,8 +153,9 @@ const reportArb: fc.Arbitrary<ScriptedReport> = fc.record({
 const scenarioArb: fc.Arbitrary<Scenario> = fc.record({
   initial: fc.constantFrom(...STATES),
   from: fc.subarray([...FROM_POOL], { minLength: 1 }),
-  // for: 0 is left out: with for: 0, plain queue order decides (R-37), which this reference does not model.
-  forMs: fc.constantFrom(500, 1_000, 2_000, 3_000, 5_000),
+  // for: 0 is included: it behaves as no for: (R-42), so the trigger fires on the change itself.
+  // The reference covers it: end = change time, and no later change is strictly earlier.
+  forMs: fc.constantFrom(0, 500, 1_000, 2_000, 3_000, 5_000),
   reports: fc.array(reportArb, { minLength: 0, maxLength: 12 }),
 });
 
@@ -212,6 +213,30 @@ describe("Property 20: from-only for: wait (R-34, R-04)", () => {
       .filter((st) => st.channel === "automation" && st.cause?.runOutcome === "started")
       .map((st) => st.time);
     expect(started, simSeedMessage(seed, JSON.stringify(sim.trace))).toEqual([5_000, 7_000]);
+  });
+
+  it("R-42: from on, for 0: on -> off and off -> on at one instant; exactly one firing, on on -> off", () => {
+    const seed = 42;
+    const s: Scenario = {
+      initial: "1",
+      from: ["1"],
+      forMs: 0,
+      reports: [
+        { at: 1_000, entityId: PROBE, value: 2 },
+        { at: 1_000, entityId: PROBE, value: 1 },
+      ],
+    };
+    expect(referenceFireTimes(s)).toEqual([1_000]);
+    const { fireTimes, sim } = simulateFireTimes(s, seed);
+    const msg = simSeedMessage(seed, JSON.stringify(sim.trace));
+    expect(fireTimes, msg).toEqual([1_000]);
+    const fire = sim.trace.find((st) => st.channel === "automation" && st.cause?.automationId === AUTOMATION_ID);
+    const write2 = sim.trace.find(
+      (st) => st.channel === "state" && st.effect?.entityId === PROBE && st.effect.old === "1" && st.effect.new === "2",
+    );
+    expect(write2, msg).toBeDefined();
+    expect(fire?.cause?.causedByStep, msg).toBe(write2?.index);
+    expect(sim.trace.some((st) => st.channel === "timer"), msg).toBe(false);
   });
 
   it("fire times over random from-only timelines equal a brute-force check of each wait's window", () => {

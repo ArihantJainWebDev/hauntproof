@@ -89,6 +89,15 @@ describe("mapAction", () => {
       expect(ctx.diagnostics).toHaveLength(0);
     });
 
+    // Zero-durations bugfix, design Property 4 (Requirement 3.8): the parser keeps a zero
+    // `delay` as a delay action of duration 0. Whether it yields is the simulator's decision (R-18).
+    it.each([["0"], ['"00:00:00"']])("keeps delay %s as a delay of duration 0", (value) => {
+      const { action, ctx } = one(`actions:\n  - delay: ${value}\n`);
+      expect(action).toMatchObject({ kind: "delay", duration: 0 });
+      expect(ctx.unsupported).toHaveLength(0);
+      expect(ctx.diagnostics).toHaveLength(0);
+    });
+
     it("negative delay is Opaque with an error and a no-op warning", () => {
       const { action, ctx } = one(`actions:\n  - delay: -5\n`);
       expect(action).toMatchObject({ kind: "opaque", reason: "negative duration" });

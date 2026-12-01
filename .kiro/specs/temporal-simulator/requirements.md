@@ -4,7 +4,7 @@
 
 The temporal simulator (milestone M2) replays a list of environment commands against the IR produced by `parseAutomations`, on Home Assistant timing semantics. It owns a virtual clock, an entity state store, `state` and `numeric_state` triggers (including `for:`), conditions evaluated once at trigger time, service and `delay` actions, and the modes `single` and `restart`. It produces an append-only `TraceStep[]` with the causal links that milestone M6 will use, stops a runaway cascade at the cascade bound, and halts time at the 24 h horizon.
 
-These requirements are derived from the approved design at `.kiro/specs/temporal-simulator/design.md`, including its Semantics Register (R-01 to R-41, A-ORD, A-ORD-2, A-ORD-3), the Components and Interfaces, the Algorithmic Pseudocode, the Correctness Properties (Property 1 to Property 20) and the Testing Strategy. Supporting sources: `docs/planning/02_FINAL_PRODUCT_REQUIREMENTS.md` (REQ-S1, REQ-S2, MWP-4), `docs/planning/03_FINAL_TECHNICAL_ARCHITECTURE.md` §3.2, `docs/planning/07_TESTING_AND_VALIDATION_PLAN.md` (PB-3 to PB-8), and the steering files `.kiro/steering/ha-semantics.md`, `architecture-and-tech.md` and `testing-and-security.md`.
+These requirements are derived from the approved design at `.kiro/specs/temporal-simulator/design.md`, including its Semantics Register (R-01 to R-42, A-ORD, A-ORD-2, A-ORD-3), the Components and Interfaces, the Algorithmic Pseudocode, the Correctness Properties (Property 1 to Property 20) and the Testing Strategy. Supporting sources: `docs/planning/02_FINAL_PRODUCT_REQUIREMENTS.md` (REQ-S1, REQ-S2, MWP-4), `docs/planning/03_FINAL_TECHNICAL_ARCHITECTURE.md` §3.2, `docs/planning/07_TESTING_AND_VALIDATION_PLAN.md` (PB-3 to PB-8), and the steering files `.kiro/steering/ha-semantics.md`, `architecture-and-tech.md` and `testing-and-security.md`.
 
 ### Semantic status of each behaviour
 
@@ -40,7 +40,7 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 - **Wait**: A pending `for:` timer of a trigger, with a hold predicate that decides whether the Wait survives a later state change. Each Wait belongs to one `(automation, trigger, entity)`.
 - **Armed_Flag**: A per-`(automation, trigger, entity)` boolean used by `numeric_state` triggers to decide crossing. Crossing is never decided by comparing old and new values.
 - **A-ORD**: The ordering assumption of `docs/planning/03` §3.2: immediate state application, FIFO enqueue of same-instant events keyed `(time, seq)`, and Runs starting in queue order. An assumption, never a Home Assistant fact.
-- **A-ORD-2**: The assumption that a Run executes inline (synchronously) up to its first `delay`. Separate from A-ORD.
+- **A-ORD-2**: The assumption that a Run executes inline (synchronously) up to its first non-zero `delay`. Separate from A-ORD.
 - **A-ORD-3**: The assumption that when one event matches several triggers, Runs start in IR order (automation index, then trigger index). Separate from A-ORD.
 - **Opaque_Trigger**: An unsupported trigger represented as an opaque node. It fires only through a `FireOpaque` command, so the non-deterministic choice stays inside the seeded command stream.
 - **Opaque_Condition**: An unsupported condition represented as an opaque node. It is resolved by a keyed seeded choice and its result is recorded in the trace.
@@ -115,7 +115,7 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 
 #### Acceptance Criteria
 
-1. WHEN a `state` trigger with `for:` matches a transition, THE Simulator SHALL start a new Wait of the `for:` duration and SHALL NOT cancel any other Wait when starting it, following R-04.
+1. WHEN a `state` trigger with a `for:` greater than 0 matches a transition, THE Simulator SHALL start a new Wait of the `for:` duration and SHALL NOT cancel any other Wait when starting it, following R-04.
 2. WHEN a state change occurs, THE Simulator SHALL cancel every pending Wait on that entity whose hold predicate fails for the new state, following R-04.
 3. WHERE a `state` trigger sets `to` (with or without `from`), or sets neither `from` nor `to`, THE Simulator SHALL hold its Wait while the entity keeps the state that started the Wait, following R-04 and R-06.
 4. WHERE a `state` trigger sets only `from`, THE Simulator SHALL hold its Wait while the entity has not returned to the state it left, so changes to other states neither cancel the Wait nor start a replacement, following R-34.
@@ -123,6 +123,7 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 6. WHEN a Wait expires, THE Simulator SHALL fire the trigger, following R-04.
 7. THE Simulator SHALL keep each Wait bound to one `(automation, trigger, entity)` so a change of one entity never affects a Wait on another entity, following R-07.
 8. WHERE a `state` trigger sets only `from` with several listed states, THE Simulator SHALL allow its Waits for the same `(trigger, entity)` to overlap and SHALL fire each Wait that reaches its expiry, following R-34.
+9. WHEN a `state` trigger with `for: 0` matches a transition, THE Simulator SHALL fire it exactly as the same trigger without `for:`, following R-42.
 
 ### Requirement 6: Match numeric_state triggers by an armed model
 
@@ -131,10 +132,10 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 #### Acceptance Criteria
 
 1. WHEN a `numeric_state` trigger sees a value that classifies as `no_match` (out of range, `unknown`, or `unavailable`), THE Simulator SHALL set that trigger's Armed_Flag for the entity, following R-08.
-2. WHEN a `numeric_state` trigger without `for:` sees an in-range value while its Armed_Flag is set, THE Simulator SHALL fire the trigger and clear the Armed_Flag, following R-08.
+2. WHEN a `numeric_state` trigger without `for:` or with `for: 0` sees an in-range value while its Armed_Flag is set, THE Simulator SHALL fire the trigger and clear the Armed_Flag, following R-08.
 3. WHILE a `numeric_state` trigger's Armed_Flag is clear, THE Simulator SHALL take no action on a further in-range value, following R-08.
 4. WHEN a `numeric_state` trigger sees a value that classifies as `error` (a non-numeric value such as `"abc"`), THE Simulator SHALL leave the Armed_Flag unchanged and take no further action, following R-09.
-5. WHEN a `numeric_state` trigger with `for:` sees an in-range value while armed, THE Simulator SHALL clear the Armed_Flag and start a Wait whose hold is "in range" instead of firing, following R-11.
+5. WHEN a `numeric_state` trigger with a `for:` greater than 0 sees an in-range value while armed, THE Simulator SHALL clear the Armed_Flag and start a Wait whose hold is "in range" instead of firing, following R-11.
 6. WHILE a `numeric_state` `for:` Wait is pending, THE Simulator SHALL cancel it when the value leaves the range, becomes `unknown`, becomes `unavailable`, or classifies as `error`, and SHALL NOT restart it on an in-range change, following R-11.
 7. THE Simulator SHALL classify a value as `no_match` when `below` is set and the value is at least `below`, or when `above` is set and the value is at most `above`, so a value equal to a threshold does not match, following R-10.
 8. THE Simulator SHALL parse numeric state strings with a grammar that mirrors Python `float()` for the forms listed in assumption R-40 (sign, decimal digits with single underscores, optional fraction and exponent, and `nan`/`inf`/`infinity`), rejecting `""` and `"0x10"`, so that `"nan"` classifies as a match against every threshold, following assumption R-40.
@@ -162,8 +163,8 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 
 1. WHEN a Run executes a service action, THE Simulator SHALL set each targeted entity to the state implied by the service (`turn_on` to on, `turn_off` to off, `toggle` to the opposite of the current state, `lock.lock` to locked, `lock.unlock` to unlocked), following assumption R-28.
 2. WHEN a Run reaches a `delay` action with a non-zero duration, THE Simulator SHALL schedule a timer at the current time plus the delay duration and suspend the Run until that timer fires, following the Run lifecycle design section (`advanceRun` in `sim/simulator.ts`) and the S2 fixtures (criteria 17.1 and 17.2).
-3. WHEN a `delay` action has a duration of zero, THE Simulator SHALL schedule a timer at the current Virtual_Instant and continue in FIFO order rather than inline, following assumption R-18.
-4. WHEN a Run starts, THE Simulator SHALL execute its actions inline up to its first `delay`, processing no other queued event in between, following assumption A-ORD-2 (also referenced as R-21).
+3. WHEN a `delay` action has a duration of zero, THE Simulator SHALL continue the Run inline to its next action without scheduling a timer, without yielding and without adding a trace step, following R-18.
+4. WHEN a Run starts, THE Simulator SHALL execute its actions inline up to its first non-zero `delay`, processing no other queued event in between, following assumption A-ORD-2 (also referenced as R-21).
 5. WHEN a Run reaches an opaque action, THE Simulator SHALL treat it as a no-op, record a warning, and continue the Run, following R-25.
 6. WHEN a service action names an unsupported service, THE Simulator SHALL record a warning and make no state change for it.
 7. WHEN a Run writes to an entity that the state store has never seen, THE Simulator SHALL create it with no previous state, following assumption R-29.
@@ -357,7 +358,7 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 | R-15 | Verified | 9.2 |
 | R-16 | Verified | 9.3 |
 | R-17 | Inferred | 9.4 |
-| R-18 | Assumption | 8.3 |
+| R-18 | Verified (HA source) | 8.3 |
 | R-19 | Assumption | 9.7 |
 | R-20 | Assumption | 3.2 |
 | R-21 | Assumption | 8.4 |
@@ -382,5 +383,6 @@ Out of scope: the environment model (M3) and the explorer (M4). Only the port in
 | R-39b | Assumption | 7.6 |
 | R-40 | Verified (HA source); Assumption (grammar) | 6.8 |
 | R-41 | Assumption | 2.5, 2.7 |
+| R-42 | Verified (HA source) | 5.9, 6.2 |
 
 Note: Requirement 10 criterion 10.4 covers a runaway produced by the combined cascade of several same-instant commands; criterion 10.5 covers the `halted` failure returned after a runaway.

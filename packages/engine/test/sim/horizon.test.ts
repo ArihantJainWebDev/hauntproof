@@ -189,10 +189,13 @@ function checkHorizon(c: HorizonCase, seed: number): void {
   }
 
   // The timer is processed if and only if it is at or before the horizon (design: every
-  // live event with time at most `limit` is processed). One timer step, at its own time.
+  // live event with time at most `limit` is processed). One timer step, at its own time,
+  // unless the duration is zero: a zero `delay` or `for:` starts no timer (R-18, R-42).
   const processed = c.timerAt <= h;
   const timerSteps = sim.trace.filter((s) => s.channel === "timer");
-  expect(timerSteps.map((s) => s.time), msg("timer steps")).toEqual(processed ? [c.timerAt] : []);
+  expect(timerSteps.map((s) => s.time), msg("timer steps")).toEqual(
+    processed && c.timerAt > c.startAt ? [c.timerAt] : [],
+  );
   expect(sim.getState(LIGHT), msg("light state")).toBe(lightAfter(c.kind, processed));
   const pending = sim.snapshot().pendingTimers.map((t) => t.at);
   expect(pending, msg("pending timers")).toEqual(processed ? [] : [c.timerAt]);
@@ -263,5 +266,23 @@ describe("horizon examples (R-31)", () => {
     expect(sim.trace.some((s) => s.channel === "timer" || s.time > 5_000)).toBe(false);
     expect(sim.getState(LIGHT)).toBe("off");
     expect(sim.snapshot().pendingTimers.map((t) => t.at)).toEqual([5_001]);
+  });
+
+  // Property 18's generator reaches a zero duration only when `timerAt` happens to equal
+  // `startAt`, so these fixed examples carry that case (R-18, R-42).
+  it("R-18: a zero delay schedules no timer", () => {
+    const sim = make(delayHouse(0), SEED, undefined);
+    quiescent(sim.apply(startCommand("delay")), simSeedMessage(SEED, "motion on"));
+    expect(sim.trace.some((s) => s.channel === "timer"), simSeedMessage(SEED, "timer steps")).toBe(false);
+    expect(sim.getState(LIGHT), simSeedMessage(SEED, "light state")).toBe(lightAfter("delay", true));
+    expect(sim.snapshot().pendingTimers, simSeedMessage(SEED, "pending timers")).toEqual([]);
+  });
+
+  it("R-42: for: 0 fires on the matching change", () => {
+    const sim = make(forHouse(0), SEED, undefined);
+    quiescent(sim.apply(startCommand("for")), simSeedMessage(SEED, "door open"));
+    expect(sim.trace.some((s) => s.channel === "timer"), simSeedMessage(SEED, "timer steps")).toBe(false);
+    expect(sim.getState(LIGHT), simSeedMessage(SEED, "light state")).toBe(lightAfter("for", true));
+    expect(sim.snapshot().pendingTimers, simSeedMessage(SEED, "pending timers")).toEqual([]);
   });
 });

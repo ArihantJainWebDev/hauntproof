@@ -258,6 +258,19 @@ describe("for_stabilisation Not_Applicable reasons (Req 5.3, 5.4, 16.6)", () => 
     expect(reason).toContain("for_stabilisation has nothing to add.");
     expectClean([reason], DEN_VALUES);
   });
+
+  // Zero-durations bugfix, design Property 4 (Requirement 3.9): a trigger with `for: 0`
+  // still counts as already having a for: key, so it is not patched. This is the documented
+  // limitation in limitations.md and the README.
+  it('a for: "00:00:00" trigger counts as already having a for: key', () => {
+    const yaml = denYaml({ onLuxFor: "00:00:00", offLuxFor: "00:00:00" });
+    const input = fixInput({ yaml, trace: loopTrace() });
+    expect(forOf(triggerOf(input.ir, "den-on", 1))).toBe(0);
+    expect(forOf(triggerOf(input.ir, "den-off", 0))).toBe(0);
+    const reason = reasonOf(plan(input));
+    expect(reason).toContain(`Every oscillating trigger of ${LIGHT} already has a for: key`);
+    expect(reason).toContain("for_stabilisation has nothing to add.");
+  });
 });
 
 // ---------------------------------------------------------------------------

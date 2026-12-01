@@ -199,7 +199,8 @@ function firings(trace: readonly TraceStep[], automationId: string, triggerIndex
  * armed, and every later write in the half-open window [T - for, T) classifies as `match`.
  * Writes at exactly T are not constrained, because under assumption R-37 the expiry is
  * processed before a same-instant cancelling change. With `for: 0` the window is empty,
- * so only the start write is checked. Only writes before the firing step are considered.
+ * so only the start write is checked here; `checkWithFor` also applies the "without for"
+ * crossing check to `for: 0` triggers (R-42). Only writes before the firing step are considered.
  */
 function withForJustified(
   writes: readonly Write[],
@@ -231,6 +232,52 @@ function describeRun(run: SimRun, t: Threshold): string {
 }
 
 /**
+ * Property 5 "without for" crossing check for one trigger of one run: every firing is
+ * caused by a sensor write, and between two consecutive firings some written value is
+ * `no_match` (`error` values do not count). Applies to triggers without `for` and, since
+ * a `for: 0` trigger behaves as one without `for` (R-42), to triggers with `for: 0`
+ * (design Property 3). Returns the number of firings it checked.
+ */
+function checkCrossingForTrigger(
+  run: SimRun,
+  writes: readonly Write[],
+  automationId: string,
+  ai: number,
+  ti: number,
+  t: Threshold,
+  seed: number,
+): number {
+  const fires = firings(run.trace, automationId, ti);
+  // Before the first firing: armed at t = 0 or an earlier no_match value (R-09).
+  let sawNoMatch = classifyNumeric(run.initial, t.above, t.below) === "no_match";
+  let w = 0;
+  for (const f of fires) {
+    // A firing is placed in the value sequence by the write that caused it
+    // (`causedByStep`), not by its own trace index: a write is committed at once
+    // (A-ORD (a)) but its StateChanged is matched later in FIFO order (A-ORD (b)),
+    // so later writes at the same instant can appear before the automation step.
+    const causeIdx = f.cause?.causedByStep;
+    expect(
+      causeIdx !== undefined && writes.some((x) => x.index === causeIdx),
+      simSeedMessage(seed, `firing at step ${f.index} is not caused by a sensor write`),
+    ).toBe(true);
+    while (w < writes.length && writes[w]!.index < causeIdx!) {
+      if (classifyNumeric(writes[w]!.value, t.above, t.below) === "no_match") sawNoMatch = true;
+      w += 1;
+    }
+    expect(
+      sawNoMatch,
+      simSeedMessage(
+        seed,
+        `PB-7: automation ${ai} trigger ${ti} fired at step ${f.index} (t=${f.time}) with no no_match value since the previous firing; ${describeRun(run, t)}`,
+      ),
+    ).toBe(true);
+    sawNoMatch = false;
+  }
+  return fires.length;
+}
+
+/**
  * Property 5 "without for" check for one simulator case. Returns the number of firings
  * it checked, so the fixed example below can show the firing branch really runs.
  */
@@ -243,34 +290,7 @@ function checkWithoutFor(c: NumericCase, seed: number): number {
     a.triggers.forEach((trig, ti) => {
       if (trig.kind !== "numeric_state") return;
       const t: Threshold = { above: trig.above, below: trig.below };
-      const fires = firings(run.trace, a.id, ti);
-      checked += fires.length;
-      // Before the first firing: armed at t = 0 or an earlier no_match value (R-09).
-      let sawNoMatch = classifyNumeric(run.initial, t.above, t.below) === "no_match";
-      let w = 0;
-      for (const f of fires) {
-        // A firing is placed in the value sequence by the write that caused it
-        // (`causedByStep`), not by its own trace index: a write is committed at once
-        // (A-ORD (a)) but its StateChanged is matched later in FIFO order (A-ORD (b)),
-        // so later writes at the same instant can appear before the automation step.
-        const causeIdx = f.cause?.causedByStep;
-        expect(
-          causeIdx !== undefined && writes.some((x) => x.index === causeIdx),
-          simSeedMessage(seed, `firing at step ${f.index} is not caused by a sensor write`),
-        ).toBe(true);
-        while (w < writes.length && writes[w]!.index < causeIdx!) {
-          if (classifyNumeric(writes[w]!.value, t.above, t.below) === "no_match") sawNoMatch = true;
-          w += 1;
-        }
-        expect(
-          sawNoMatch,
-          simSeedMessage(
-            seed,
-            `PB-7: automation ${ai} trigger ${ti} fired at step ${f.index} (t=${f.time}) with no no_match value since the previous firing; ${describeRun(run, t)}`,
-          ),
-        ).toBe(true);
-        sawNoMatch = false;
-      }
+      checked += checkCrossingForTrigger(run, writes, a.id, ai, ti, t, seed);
     });
   });
   return checked;
@@ -292,6 +312,9 @@ function checkWithFor(c: NumericCase, seed: number): number {
       const forMs = trig.for;
       const fires = firings(run.trace, a.id, ti);
       checked += fires.length;
+      // R-42: a `for: 0` trigger behaves as one without `for`, so the "without for"
+      // crossing rule applies to it as well (design Property 3).
+      if (forMs === 0) checkCrossingForTrigger(run, writes, a.id, ai, ti, t, seed);
       for (const f of fires) {
         expect(
           withForJustified(writes, run.initial, t, forMs, f),
@@ -415,6 +438,7 @@ describe("Property 5 regression examples: R-37 (assumption) and PB-7", () => {
   it("R-37, PB-7: a for: 2000 wait expiring at t=5000 fires although the no_match 330 write at t=5000 is committed before the expiry", () => {
     // Shrunk counterexample from the closed-window version of the property
     // (fast-check seed -1613228103, simulator seed 0).
+    // Trigger 1's `for: 0` behaves as no `for:` (R-42); the assertions concern trigger 0 only.
     const seed = 0;
     const below50: NumericStateTrigger = { kind: "numeric_state", entityIds: [SENSOR], below: 50, for: 2_000 };
     const above300: NumericStateTrigger = { kind: "numeric_state", entityIds: [SENSOR], above: 300, for: 0 };
@@ -451,39 +475,51 @@ describe("Property 5 regression examples: R-37 (assumption) and PB-7", () => {
     expect(withForJustified(writes, initial, t, 2_000, fire), simSeedMessage(seed, describeRun(run!, t))).toBe(true);
   });
 
-  /** **Validates: Requirements 3.7, 6.5** */
-  it("R-37, PB-7: with for: 0 only the start write is checked; a same-instant no_match write before the expiry does not block the fire", () => {
+});
+
+/**
+ * Runs `singleAutomationIr([trigger])` from initial `unknown` with one SetAmbient day
+ * command. When the 600 write is handled, the port queues a 5 report at the same instant
+ * (the hook runs before trigger matching, R-36 step 1).
+ */
+function runWithSameInstantNoMatch(trigger: NumericStateTrigger, seed: number): SimRun | undefined {
+  const stub = createStubPort({ layout: LAYOUT });
+  const port: EnvironmentPort = {
+    onEnvCommand: stub.port.onEnvCommand,
+    onStateChanged(change, ctx) {
+      stub.port.onStateChanged?.(change, ctx);
+      if (change.entityId === SENSOR && change.new === "600") ctx.scheduleSensorReport(ctx.now, SENSOR, 5);
+    },
+  };
+  const made = createSimulator(singleAutomationIr([trigger]), {
+    seed,
+    layout: LAYOUT,
+    environment: port,
+    initialStates: { [SENSOR]: "unknown" },
+  });
+  expect(made.ok ? "ok" : JSON.stringify(made.error), simSeedMessage(seed, "createSimulator")).toBe("ok");
+  if (!made.ok) return undefined;
+  const res = made.sim.apply({ kind: "SetAmbient", area: AREA, level: "day" });
+  expect(res.ok ? res.outcome.kind : JSON.stringify(res.error), simSeedMessage(seed, "apply")).toBe("quiescent");
+  return { initial: "unknown", trace: made.sim.trace };
+}
+
+describe("Property 5 regression examples: R-42 (HA source) and PB-7", () => {
+  // R-42: HA numeric_state.py at e8ded26 checks the armed flag first and then starts a
+  // wait only `if time_delta:`, so `for: 0` fires as a trigger without `for:`.
+
+  /** **Validates: Requirements 2.4, 2.5 (zero-durations bugfix); 6.5** */
+  it("R-42, PB-7: with for: 0 the trigger fires on the matching change, as without for:", () => {
     const seed = 0;
     const above300: NumericStateTrigger = { kind: "numeric_state", entityIds: [SENSOR], above: 300, for: 0 };
-    const stub = createStubPort({ layout: LAYOUT });
-    // When the 600 write is handled, the port queues a 5 report at the same instant. The
-    // hook runs before trigger matching (R-36 step 1), so the report is queued before the
-    // for: 0 wait timer and its write is committed before the expiry, while its
-    // StateChanged is queued after the timer.
-    const port: EnvironmentPort = {
-      onEnvCommand: stub.port.onEnvCommand,
-      onStateChanged(change, ctx) {
-        stub.port.onStateChanged?.(change, ctx);
-        if (change.entityId === SENSOR && change.new === "600") ctx.scheduleSensorReport(ctx.now, SENSOR, 5);
-      },
-    };
-    const made = createSimulator(singleAutomationIr([above300]), {
-      seed,
-      layout: LAYOUT,
-      environment: port,
-      initialStates: { [SENSOR]: "unknown" },
-    });
-    expect(made.ok ? "ok" : JSON.stringify(made.error), simSeedMessage(seed, "createSimulator")).toBe("ok");
-    if (!made.ok) return;
-    const res = made.sim.apply({ kind: "SetAmbient", area: AREA, level: "day" });
-    expect(res.ok ? res.outcome.kind : JSON.stringify(res.error), simSeedMessage(seed, "apply")).toBe("quiescent");
-    const run: SimRun = { initial: "unknown", trace: made.sim.trace };
+    const run = runWithSameInstantNoMatch(above300, seed);
+    expect(run, simSeedMessage(seed, "run")).toBeDefined();
+    if (run === undefined) return;
     const t: Threshold = { above: 300 };
     const fires = firings(run.trace, "a0", 0);
-    expect(fires, simSeedMessage(seed, `one firing at t=0; ${describeRun(run, t)}`)).toHaveLength(1);
+    expect(fires, simSeedMessage(seed, `one firing; ${describeRun(run, t)}`)).toHaveLength(1);
     const fire = fires[0]!;
-    const timerStep = run.trace.find((s) => s.index === fire.cause?.causedByStep)!;
-    expect(timerStep.channel, simSeedMessage(seed, "the firing is caused by the for: 0 expiry")).toBe("timer");
+    expect(fire.time, simSeedMessage(seed, "the firing is at t=0")).toBe(0);
     const writes = sensorWrites(run.trace);
     expect(
       writes.map((w) => `${w.time}=${w.value}`),
@@ -492,10 +528,21 @@ describe("Property 5 regression examples: R-37 (assumption) and PB-7", () => {
     const [start, cancel] = writes as [Write, Write];
     expect(classifyNumeric(start.value, t.above, t.below)).toBe("match");
     expect(classifyNumeric(cancel.value, t.above, t.below)).toBe("no_match");
-    // The no_match write sits between the start write and the expiry in the trace.
-    expect(start.index).toBeLessThan(cancel.index);
-    expect(cancel.index).toBeLessThan(timerStep.index);
-    expect(withForJustified(writes, run.initial, t, 0, fire), simSeedMessage(seed, describeRun(run, t))).toBe(true);
+    const causeStep = run.trace.find((s) => s.index === fire.cause?.causedByStep);
+    expect(causeStep?.channel, simSeedMessage(seed, "the firing is caused by a state step")).toBe("state");
+    expect(causeStep?.index, simSeedMessage(seed, "the firing is caused by the 600 write")).toBe(start.index);
+    expect(
+      run.trace.filter((s) => s.channel === "timer").map((s) => s.index),
+      simSeedMessage(seed, `no timer step; ${describeRun(run, t)}`),
+    ).toEqual([]);
+    // The trigger fires before the same-instant 5 write is committed.
+    expect(fire.index, simSeedMessage(seed, "the firing precedes the 5 write")).toBeLessThan(cancel.index);
+    const withoutFor: NumericStateTrigger = { kind: "numeric_state", entityIds: [SENSOR], above: 300 };
+    const twin = runWithSameInstantNoMatch(withoutFor, seed);
+    expect(twin, simSeedMessage(seed, "twin run")).toBeDefined();
+    expect(JSON.stringify(run.trace), simSeedMessage(seed, "the trace equals the no-for twin's")).toBe(
+      JSON.stringify(twin?.trace),
+    );
   });
 });
 

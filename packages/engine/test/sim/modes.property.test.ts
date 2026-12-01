@@ -17,9 +17,9 @@ import { createStubPort } from "./helpers/stubPort";
 // R-15 is Verified from HA docs; R-19 (`queued` and `parallel` simulated as `single`) is
 // an Assumption, so those automations are checked here as effective-single; R-35 is
 // Inferred. The run model below also relies on assumption A-ORD-2 (a run executes
-// inline up to its first `delay`) and assumption A-ORD (b) (FIFO at one instant, so
-// timers due at one instant fire in scheduling order) and on R-18 (assumption: `delay`
-// 0 schedules a timer at the current instant instead of continuing inline).
+// inline up to its first non-zero `delay`) and assumption A-ORD (b) (FIFO at one
+// instant, so timers due at one instant fire in scheduling order) and on R-18 (verified
+// from HA source: a `delay` of 0 neither waits nor yields; the run continues inline).
 
 // ===========================================================================
 // Shared helpers (tasks 11.3, 11.4 and 11.5 reuse these)
@@ -82,8 +82,10 @@ type AutomationStepObserver = (
  *   and `skipped_conditions_failed` change nothing.
  * - Under A-ORD-2 a run executes its actions inline right after the step that started or
  *   resumed it, before any other event is dispatched. The model walks the IR actions the
- *   same way: it skips non-`delay` actions and stops at the first `delay`, recording the
- *   timer as due at `step.time + duration` (R-18: also for 0). With no `delay` left the
+ *   same way: it skips non-`delay` actions and zero `delay` actions (R-18, verified from
+ *   HA source: a zero `delay` neither waits nor yields) and stops at the first `delay`
+ *   greater than 0, recording the timer as due at `step.time + duration`. With no such
+ *   `delay` left the
  *   run finishes during that same dispatch, so it is not live at any later step.
  * - A `timer` step is a `for:` wait expiry exactly when the next step is an `automation`
  *   step with `causedByStep` equal to it (the wait's `handleFire` emits that step at once;
@@ -109,13 +111,17 @@ function createRunModel(ir: IR): RunModel {
   const live: Array<ModelRun | undefined> = ir.automations.map(() => undefined);
   let next = 0;
 
-  /** Executes actions inline from `run.actionIndex` up to the first `delay` (A-ORD-2). */
+  /**
+   * Executes actions inline from `run.actionIndex` up to the first `delay` greater than 0
+   * (A-ORD-2). A zero `delay` is passed over like any other action (R-18, verified from
+   * HA source). The `> 0` check is written here, independent of the simulator's code.
+   */
   function runInline(run: ModelRun, now: TimeMs, order: number): void {
     const actions = ir.automations[run.automationIndex]!.actions;
     while (run.actionIndex < actions.length) {
       const action = actions[run.actionIndex]!;
       run.actionIndex += 1;
-      if (action.kind === "delay") {
+      if (action.kind === "delay" && action.duration > 0) {
         run.pendingDelay = { at: now + action.duration, order };
         return;
       }
@@ -527,7 +533,8 @@ const BIAS_DELAY_MS = 120_000;
  * extra `state` trigger with neither `from` nor `to` on the first motion sensor, so every
  * motion change re-triggers it, and a 2 min `delay` before its last action, so its run
  * stays live long enough to be re-triggered and still has an action left to (not) execute. The generated actions,
- * including other `delay` values such as 0 (R-18), stay in place. Entity pools and
+ * including other `delay` values such as 0 (R-18, verified from HA source: no wait, no
+ * yield), stay in place. Entity pools and
  * opaque triggers are unchanged, so the generated commands stay valid.
  */
 function forceRestart(house: GeneratedHouse): GeneratedHouse {

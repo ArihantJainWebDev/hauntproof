@@ -7,7 +7,9 @@
  * Automation 0 is triggered by entity A and writes entity B; automation 1 is triggered
  * by B and writes A. Depending on the drawn `to`/`from` filters, services, delays, `for:`
  * values and modes, the pair either settles or loops. A loop with no delay and no `for:`
- * stays at one instant and reaches the cascade bound (R-30); other loops spread over time.
+ * stays at one instant and reaches the cascade bound (R-30). So does a loop whose only
+ * delays and `for:` values are 0, because a `delay: 0` continues inline (R-18) and a
+ * `for: 0` behaves as no `for:` (R-42). Other loops spread over time.
  *
  * All durations are finite and non-negative, so `invalid_duration` never occurs. The
  * commands only use `ManualToggle` (no layout needed) and `Advance`, so every command is
@@ -34,10 +36,10 @@ const modeArb: fc.Arbitrary<AutomationMode> = fc.constantFrom("single", "restart
 /** Optional `to`/`from` filters; no filter matches every change (R-06). */
 const filterArb: fc.Arbitrary<string[] | undefined> = fc.constantFrom(undefined, ["on"], ["off"]);
 
-/** Mostly no `for:`, so zero-delay loops are common; `for: 0` queues a wait at the same instant. */
+/** Mostly no `for:`, so zero-delay loops are common; `for: 0` behaves as no `for:` (R-42). */
 const forArb: fc.Arbitrary<number | undefined> = fc.constantFrom(undefined, undefined, undefined, 0, 1_000);
 
-/** Mostly no delay; `delay: 0` yields to the queue at the same instant (R-18). */
+/** Mostly no delay; `delay: 0` continues inline (R-18). */
 const delayArb: fc.Arbitrary<number | undefined> = fc.constantFrom(undefined, undefined, 0, 2_000);
 
 const serviceArb: fc.Arbitrary<"turn_on" | "turn_off" | "toggle"> = fc.constantFrom("turn_on", "turn_off", "toggle");

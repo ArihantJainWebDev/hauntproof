@@ -8,10 +8,17 @@
  * This function never cancels a wait: a pending `in_range` wait is cancelled by its
  * hold failing, before matching (R-11, assumption R-36).
  *
+ * Verified from HA source: R-42 (`for: 0` behaves exactly as no `for:`, after the
+ * armed check; homeassistant/components/homeassistant/triggers/numeric_state.py
+ * lines 229-255 at commit e8ded26: arm and disarm first (229-232), then
+ * `if time_delta:` (line 234) starts the wait, `else: call_action()` (lines
+ * 254-255)). The zero rule itself lives in sim/duration.ts (`effectiveWaitMs`).
+ *
  * Pure and total: never throws, no clock, no randomness.
  */
 
 import type { NumericStateTrigger } from "../../types";
+import { effectiveWaitMs } from "../duration";
 import { classifyNumeric } from "../numeric";
 import type { NumericStep, TransitionContext } from "../types";
 
@@ -29,7 +36,9 @@ function describeCrossing(t: NumericStateTrigger, c: TransitionContext): string 
  * - `error` (a value `parseHaFloat` rejects, such as `"abc"`): flag unchanged, no action (R-09).
  * - `no_match` (out of range, `unknown`, `unavailable`): arm, no action (R-08).
  * - `match` while disarmed: nothing, so staying in range never fires (R-08, R-11).
- * - `match` while armed: disarm and fire, or start an `in_range` wait when `for` is set (R-08, R-11).
+ * - `match` while armed: disarm and fire, or start an `in_range` wait when `for`
+ *   is greater than 0 (R-08, R-11, R-42). The armed check comes before the
+ *   duration check, so a `for: 0` trigger fires exactly as one without `for`.
  */
 export function matchNumericTrigger(
   t: NumericStateTrigger,
@@ -41,18 +50,20 @@ export function matchNumericTrigger(
       return { armed, action: { kind: "none" } };
     case "no_match":
       return { armed: true, action: { kind: "none" } };
-    case "match":
+    case "match": {
       if (!armed) return { armed: false, action: { kind: "none" } };
-      if (t.for === undefined) {
+      const forMs = effectiveWaitMs(t.for); // R-42: for: 0 behaves as no for:
+      if (forMs === undefined) {
         return { armed: false, action: { kind: "fire", description: describeCrossing(t, c) } };
       }
       return {
         armed: false,
         action: {
           kind: "start_wait",
-          forMs: t.for,
+          forMs,
           hold: { holdKind: "in_range", above: t.above, below: t.below },
         },
       };
+    }
   }
 }

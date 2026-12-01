@@ -133,6 +133,23 @@ describe("mapTrigger", () => {
       );
       expect(trigger).toMatchObject({ kind: "numeric_state", for: 10_000 });
     });
+
+    // Zero-durations bugfix, design Property 4 (Requirement 3.8): the parser keeps a zero
+    // `for:` as written. Whether it waits is the simulator's decision (R-42).
+    it.each([
+      ["0", "state"],
+      ['"00:00:00"', "state"],
+      ["0", "numeric_state"],
+      ['"00:00:00"', "numeric_state"],
+    ])("keeps for: %s on a %s trigger as for: 0", (value, kind) => {
+      const bound = kind === "numeric_state" ? "    above: 1\n" : "";
+      const { trigger, ctx } = one(
+        `triggers:\n  - trigger: ${kind}\n    entity_id: sensor.x\n${bound}    for: ${value}\n`,
+      );
+      expect(trigger).toMatchObject({ kind, for: 0 });
+      expect(ctx.unsupported).toHaveLength(0);
+      expect(ctx.diagnostics).toHaveLength(0);
+    });
   });
 
   describe("numeric_state trigger", () => {

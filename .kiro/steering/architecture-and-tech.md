@@ -64,7 +64,7 @@ HA documents no ordering for cascades. Our assumption:
 
 Two separate assumptions, not part of A-ORD:
 
-- **A-ORD-2:** a run executes inline (synchronously) up to its first `delay`.
+- **A-ORD-2:** a run executes inline (synchronously) up to its first non-zero `delay`.
 - **A-ORD-3:** when one event matches several triggers, runs start in IR order (automation index, then trigger index).
 
 S1–S3 test end-to-end timing that depends on A-ORD, not A-ORD itself (same-instant order is not observable at the ±1 s real-HA tolerance). Any mismatch is reported, not hidden.

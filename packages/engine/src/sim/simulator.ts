@@ -15,8 +15,8 @@
  * - A-ORD (a), immediate state application: `commitWrite` (task 7.2).
  * - A-ORD (b) and A-ORD-3: the injected `OrderingPolicy` (sim/ordering.ts). This file
  *   never compares `seq` values or reorders trigger matches itself.
- * - A-ORD-2, inline execution up to the first `delay`, and R-18, a zero `delay` still
- *   yields to a timer at the current instant: `advanceRun` (task 7.6).
+ * - A-ORD-2, inline execution up to the first non-zero `delay` (a zero `delay`
+ *   continues inline, R-18): `advanceRun` (task 7.6).
  * - R-16 and R-17, restart stops the live run and its delay timer: `handleFire`.
  * - R-36, the step order inside one StateChanged, and R-35, one `handleFire` call per
  *   matching trigger: `onStateChanged` (task 7.5).
@@ -633,8 +633,8 @@ export function createSimulator(
   }
 
   /**
-   * Executes a run's actions inline from `run.actionIndex` up to its first `delay`,
-   * or to the end. This is assumption A-ORD-2 (also R-21), not an HA fact: HA runs
+   * Executes a run's actions inline from `run.actionIndex` up to its first non-zero
+   * `delay`, or to the end. This is assumption A-ORD-2 (also R-21), not an HA fact: HA runs
    * actions as asynchronous tasks. No other queued event is processed in between,
    * because `commitWrite` only queues the StateChanged events it produces.
    *
@@ -643,9 +643,9 @@ export function createSimulator(
    *   run's automation step (Requirement 11.4). A no-change write adds nothing (R-03).
    *   An unsupported service records a warning and writes nothing (Requirement 8.6).
    * - Opaque actions (R-25, a design decision): no-op plus a warning; the run continues.
-   * - `delay`: schedules the run's delay timer at `now + duration` and yields with
-   *   status `waiting`. A zero duration also schedules a timer at `now`, so the run
-   *   continues in FIFO order rather than inline (assumption R-18).
+   * - `delay` greater than 0: schedules the run's delay timer at `now + duration` and
+   *   yields with status `waiting`. A zero `delay` neither waits nor yields; the run
+   *   continues inline (R-18, verified from HA source).
    * - When no action is left the run is `finished` and removed from the run table.
    *
    * `run.actionIndex` increases once per action, so executed actions never run again.
@@ -671,8 +671,12 @@ export function createSimulator(
         case "warning":
           warnings.push(step.warning);
           break;
+        case "continue":
+          // Zero delay (R-18): no timer, no yield, no `waiting` status; the loop
+          // goes on to the next action.
+          break;
         case "delay":
-          run.delayTimerId = timers.startDelay(run.runId, step.until); // R-18 for duration 0
+          run.delayTimerId = timers.startDelay(run.runId, step.until);
           run.status = "waiting";
           return; // yields (A-ORD-2)
       }

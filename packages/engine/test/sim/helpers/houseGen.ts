@@ -5,7 +5,7 @@
  * IRs are built directly (not via YAML) together with a matching `Layout`. A house has
  * one or two areas, a few extra entities and one to three automations, so properties
  * run fast. Generated `for:` and `delay` durations come from fixed lists of finite,
- * non-negative values (zero included, R-18), so a generated IR never makes
+ * non-negative values (zero included: no wait, R-18 and R-42), so a generated IR never makes
  * `createSimulator` return `invalid_duration`. Automation ids are `a0`, `a1`, ... by
  * position, so it never returns `duplicate_automation_id` either.
  */
@@ -27,9 +27,9 @@ export const AREA_IDS = ["hall", "living", "kitchen"] as const;
 export const EXTRA_ENTITIES = ["switch.fan", "input_boolean.guest", "lock.front"] as const;
 export const PERSONS = ["alice", "bob"] as const;
 
-/** Trigger `for:` values in ms. Finite and non-negative. */
+/** Trigger `for:` values in ms. Finite and non-negative; zero included: no wait, R-18 and R-42. */
 export const FOR_MS = [0, 1_000, 2_000, 5_000, 10_000, 60_000] as const;
-/** `delay` values in ms. Finite and non-negative. */
+/** `delay` values in ms. Finite and non-negative; zero included: no wait, R-18 and R-42. */
 export const DELAY_MS = [0, 1_000, 2_000, 5_000, 10_000, 30_000] as const;
 /** numeric_state thresholds, chosen around the stub port's ambient levels (5, 80, 600). */
 export const THRESHOLDS: ReadonlyArray<{ above?: number; below?: number }> = [

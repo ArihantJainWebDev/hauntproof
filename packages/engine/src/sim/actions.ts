@@ -11,22 +11,23 @@
  *   `unlock` gives `unlocked`. The entity's own domain is not consulted.
  *   Brightness is not modelled. Any other service is unsupported: it produces a
  *   `unsupported_service` warning and no write (Requirement 8.6).
- * - R-18 (assumption): a `delay` yields until `now + duration`, including a
- *   duration of 0. The caller schedules that timer, so a zero delay continues in
- *   FIFO order, not inline.
+ * - R-18 (verified, HA source): a `delay` of 0 neither waits nor yields; the run
+ *   continues to its next action. A `delay` greater than 0 yields until
+ *   `now + duration`; the caller schedules that timer.
  * - R-25 (design decision): an opaque action is a no-op that produces an
  *   `opaque_action_skipped` warning; the run continues.
  *
  * This module only computes what an action asks for. Applying writes
  * (`commitWrite`, R-03, R-29), scheduling the delay timer and recording warnings
  * belong to `advanceRun` in sim/simulator.ts, which runs a run's actions inline up
- * to its first `delay` (assumption A-ORD-2).
+ * to its first non-zero `delay` (assumption A-ORD-2).
  *
  * Pure: reads state through the supplied getter only, writes nothing. No DOM, no
  * network, no clock, no randomness, no exception handling.
  */
 
 import type { Action, DelayAction, Opaque, ServiceAction, TimeMs } from "../types";
+import { effectiveWaitMs } from "./duration";
 import type { SimWarning, WriteIntent } from "./types";
 
 /** What an action needs from the simulator at the moment it executes. */
@@ -51,7 +52,9 @@ export type ServiceStep =
 export type ActionStep =
   | ServiceStep
   /** Yield point: the run waits for a delay timer at `until` (R-18). */
-  | { kind: "delay"; until: TimeMs };
+  | { kind: "delay"; until: TimeMs }
+  /** A zero `delay`: no timer, no yield; the run goes on to its next action (R-18). */
+  | { kind: "continue" };
 
 /** Domains whose `turn_on`, `turn_off` and `toggle` services are simulated (R-28). */
 const ON_OFF_DOMAINS: ReadonlySet<string> = new Set(["light", "switch", "input_boolean"]);
@@ -114,7 +117,7 @@ export function resolveServiceAction(action: ServiceAction, ctx: ActionContext):
   return { kind: "writes", writes };
 }
 
-/** Time at which a `delay` resumes its run: `now + duration`, also for 0 (R-18). */
+/** Time at which a `delay` resumes its run: `now + duration`, for a duration greater than 0 (R-18). */
 export function delayUntil(action: DelayAction, now: TimeMs): TimeMs {
   return now + action.duration;
 }
@@ -134,8 +137,10 @@ export function stepAction(action: Action, ctx: ActionContext): ActionStep {
   switch (action.kind) {
     case "service":
       return resolveServiceAction(action, ctx);
-    case "delay":
-      return { kind: "delay", until: delayUntil(action, ctx.now) };
+    case "delay": {
+      const waitMs = effectiveWaitMs(action.duration);
+      return waitMs === undefined ? { kind: "continue" } : { kind: "delay", until: delayUntil(action, ctx.now) };
+    }
     case "opaque":
       return { kind: "warning", warning: opaqueActionWarning(action, ctx) };
   }

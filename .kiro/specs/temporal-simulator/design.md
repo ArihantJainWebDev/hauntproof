@@ -42,7 +42,7 @@ A-ORD is exactly the three rules of `docs/planning/03` §3.2:
 
 Two further assumptions are separate from A-ORD and have their own ids:
 
-- **A-ORD-2: inline execution.** A run executes synchronously up to its first `delay`. Once started, it applies all its actions until it reaches a `delay` or ends. No other queued event is processed in between.
+- **A-ORD-2: inline execution.** A run executes synchronously up to its first non-zero `delay`. Once started, it applies all its actions until it reaches a non-zero `delay` or ends. No other queued event is processed in between.
 - **A-ORD-3: IR-order tie-break.** If one event matches several triggers, the runs start in IR order: automation index ascending, then trigger index ascending.
 
 Consequences:
@@ -81,10 +81,10 @@ How it is isolated and made swappable:
 | R-15 | `single`: re-trigger ignored | Verified | Outcome `ignored_already_running`, no state change. | HA docs ("Already running"). | **S2** | `sim/modes.ts` |
 | R-16 | `restart`: stops the run including a pending `delay` | Verified | The run is stopped and its delay timer removed from the queue. A new run starts if conditions passed. | HA docs. | **S2** | `sim/modes.ts`, `sim/timers.ts` |
 | R-17 | A stopped run executes no further action | Inferred | Cancellation is complete at the instant of the restart. No action from the old run runs afterwards (PB-6). | Consequence of R-16. HA's task cancellation is not instantaneous at the task level, but no later action is documented to run. | S2 | `sim/modes.ts` |
-| R-18 | `delay` duration 0 | Assumption | Schedules a timer at the current instant. Continues in FIFO order, not inline. | Keeps "delay" visible as a yield point. | None. | `sim/actions.ts` |
+| R-18 | `delay` duration 0 | Verified (HA source) | No timer and no yield. The run continues to its next action inline, so a zero `delay` adds no trace step and no queue entry. What runs next follows A-ORD-2 (an assumption). | HA source: `_async_step_delay` returns at once for an empty delay (`if not delay: ... return`), script.py lines [1446–1457](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/helpers/script.py#L1446-L1457). | None. | `sim/actions.ts` (`stepAction`), `sim/duration.ts` |
 | R-19 | `queued` / `parallel` | Assumption (approximation) | Simulated as `single`. The parser already sets `modeApproximated`. Findings involving them carry that caveat. | P0 scope. | None. Limitation disclosed. | `sim/modes.ts` (`effectiveMode`) |
 | R-20 | Order of triggers matched by one event across automations | Assumption | IR order, automation then trigger. | HA gives no ordering. This is A-ORD-3. | None yet (same-instant order is not observable at the ±1 s real-HA tolerance) | `sim/ordering.ts` |
-| R-21 | Run actions execute inline up to the first `delay` | Assumption | This is A-ORD-2. | Keeps the simulator deterministic without modelling async task interleaving. | S1, S2 | `sim/simulator.ts` (`advanceRun`) |
+| R-21 | Run actions execute inline up to the first non-zero `delay` | Assumption | This is A-ORD-2. | Keeps the simulator deterministic without modelling async task interleaving. | S1, S2 | `sim/simulator.ts` (`advanceRun`) |
 | R-22 | Order of same-instant timer vs state event | Assumption | By `seq` only. This follows from A-ORD (b): all event kinds share one FIFO queue. | No HA documentation. | None yet (same-instant order is not observable at the ±1 s real-HA tolerance) | `sim/ordering.ts` |
 | R-23 | Opaque trigger | Design decision (not an HA claim) | Fires only through a `FireOpaque` command. Non-deterministic choice stays in the seeded command stream. | Over-approximation per architecture. | None (no HA counterpart). | `sim/simulator.ts` (`fireOpaque`) |
 | R-24 | Opaque condition | Design decision | Resolved by a keyed seeded choice, recorded in `CausalLink.conditions`. | Over-approximation, replayable. | None. | `sim/seededChoice.ts`, `sim/conditions.ts` |
@@ -100,12 +100,13 @@ How it is isolated and made swappable:
 | R-34 | `state` + `for` with only `from` set | Verified (HA source) | The wait holds while the entity has not returned to the state it left (`not_returned`, held value = the old state). Changes to other states do not cancel it. Example: `from: on, for: 5 s`. on → off starts the wait. off → unavailable does not match (old state off is not in `from`) and does not cancel the wait. The trigger fires at start + 5 s unless the entity returns to `on` first. Waits for the same (trigger, entity) can overlap in this case only: with `from: [on, dim]`, on → off starts W1 (holds while not `on`), off → dim keeps W1, dim → off starts W2 (holds while not `dim`) and W1 still holds. Both fire. | HA source: `_check_same_state` holds while `current != old_value` when `from` is set and `to` is not (state.py). The earlier version of this design cancelled the wait on any non-matching change, which disagreed with HA. | S6f (P1 proposal) | `sim/triggers/stateTrigger.ts` (`holdForStateTrigger`), `sim/triggers/waitHold.ts` |
 | R-35 | One event matching two triggers of the same automation | Inferred | `handleFire` is called once per matching trigger, in A-ORD-3 order (trigger index ascending). Under `single`, the second call is ignored only if the first run is still live. If the first run finished inline (A-ORD-2, no `delay`), the automation runs twice at that instant. | Each trigger has its own listener in HA (state.py attaches one per trigger), and each listener calls `async_trigger`. The relative order of the two calls is not verified. | None yet. | `sim/simulator.ts` (`onStateChanged`), `sim/ordering.ts` |
 | R-36 | Step order inside one `StateChanged` | Assumption | (1) Environment port `onStateChanged`. (2) Cancel every pending wait on the entity whose hold predicate fails. (3) Trigger matching, which updates `numeric_state` armed flags and may start new waits. (4) Runs start in A-ORD-3 order. | The simulator needs one fixed order; HA has no single ordered dispatch to copy. For `state` and `numeric_state` triggers the outcome does not depend on cancelling before starting, because a new wait's predicate always holds for the state that started it. | None. | `sim/simulator.ts` (`onStateChanged`) |
-| R-37 | A `for:` expiry and a cancelling change at the same instant | Assumption | The expiry fires first, so the trigger fires. With `for` greater than 0, the wait's timer was enqueued when the wait started, and a cancelling `StateChanged` is enqueued only when its write is committed at the expiry instant, so the timer has the smaller `seq`. If that write was committed earlier in the same instant, the store already holds the new value, so conditions evaluated at expiry see it. With `for: 0`, plain queue order decides. | Real HA uses wall-clock timers, so same-instant ties are not observable. No fixture can test it. | None (not testable against real HA). | `sim/ordering.ts`, `sim/simulator.ts` |
+| R-37 | A `for:` expiry and a cancelling change at the same instant | Assumption | The expiry fires first, so the trigger fires. With `for` greater than 0, the wait's timer was enqueued when the wait started, and a cancelling `StateChanged` is enqueued only when its write is committed at the expiry instant, so the timer has the smaller `seq`. If that write was committed earlier in the same instant, the store already holds the new value, so conditions evaluated at expiry see it. With `for: 0` no wait is started (R-42), so the case does not arise. | Real HA uses wall-clock timers, so same-instant ties are not observable. No fixture can test it. | None (not testable against real HA). | `sim/ordering.ts`, `sim/simulator.ts` |
 | R-38 | `not`, and the order of condition evaluation | Inferred | `not` is true when no child is true. Conditions evaluate left to right with short-circuit: the top-level AND and `and` stop at the first failure, `or` stops at the first pass. | HA condition docs. The HA source was not checked. This rule decides which opaque conditions draw from the seed and what `conditions[]` records. | None yet. | `sim/conditions.ts` |
 | R-39a | `numeric_state` condition on missing or non-numeric values | Verified (HA source) for `unknown`/`unavailable` and for the raise. Assumption: how a raised error propagates through `and`, `or`, `not` and the top-level list. | The condition passes if and only if `classifyNumeric` returns `match` (`inRange`). `unknown` and `unavailable` give false. A non-numeric value (`error`) or a missing entity raises ConditionError in HA; the simulator treats that leaf as failed (false) and evaluation continues as for any other false leaf, so under `not` it counts as a child that is not true. Thresholds follow R-10. | HA source: `async_numeric_state` returns False without an error for `unknown` and `unavailable`, and raises ConditionError for a missing entity or a value `float()` rejects (conditions.py). The ConditionsChecker code that handles the raised error was not checked. | None yet. | `sim/conditions.ts` |
 | R-39b | `state` condition on an absent entity | Assumption | Compares against `""` and fails. | Not documented for this case. | None yet. | `sim/conditions.ts` |
 | R-40 | Numeric parsing of state strings | Verified (HA source) for the classification rules. Assumption: that `parseHaFloat` reproduces CPython `float()` for the forms listed here. | `classifyNumeric(value, above?, below?)` returns `no_match` for `null`, `unknown` and `unavailable`. A string accepted by `parseHaFloat` is compared as in R-10 (`match` or `no_match`). Anything else is `error`. `parseHaFloat` mirrors the Python `float()` grammar: surrounding whitespace, optional sign, decimal digits with single underscores between digits, optional fraction, optional exponent, and case-insensitive `nan`, `inf`, `infinity`. It rejects `""` and `"0x10"`. `"nan"` therefore matches every threshold. JS `Number()` is not used for classification, because it accepts `""` and `"0x10"`, accepts `"Infinity"` only with that exact capitalisation, and rejects `"nan"`, `"inf"` and `"1_000"`. Only ASCII digits and ASCII whitespace are accepted; CPython also accepts other Unicode decimal digits and whitespace, which are `error` here. In P0, numeric states come from sensor reports that write `String(number)`, so exotic forms are unlikely, but they are handled. | HA source: `async_numeric_state` treats `unknown` and `unavailable` as non-numeric and False without error, and raises for any other value that Python `float()` rejects (conditions.py). | None yet. | `sim/numeric.ts` (`parseHaFloat`, `classifyNumeric`) |
 | R-41 | Target of `Advance("to_next_timer")` | Assumption (Hauntproof modelling choice, not an HA fact) | The command moves the clock to the time of the next live queue entry of any kind: a `for:` wait timer, a `delay` timer, or a sensor report scheduled through the `EnvironmentPort`. With no live entry in the queue the clock stays where it is, and the per-instant count is kept (R-30). The command name `to_next_timer` is unchanged. | The explorer's "to next timer" step must also reach sensor reports scheduled by the environment model (M3). If it targeted timers only, a pending sensor report with no pending timer would leave the clock in place, so that step could never deliver the report (for example the lux report in a feedback loop). HA has no such command. | None (not an HA behaviour). | `sim/simulator.ts` (`apply`) |
+| R-42 | `for: 0` on `state` and `numeric_state` triggers | Verified (HA source) | Behaves exactly as the same trigger without `for:`: fires on the matching change, no wait, conditions at that change (R-12), same description. For `numeric_state` the armed check comes first, so a disarmed in-range value still does nothing (R-08). | HA source: state.py lines [231–233](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/components/homeassistant/triggers/state.py#L231-L233) (`if not time_delta: call_action(); return`); numeric_state.py lines [229–255](https://github.com/home-assistant/core/blob/e8ded26fca255866f03899bc0e75f8c372c18ff9/homeassistant/components/homeassistant/triggers/numeric_state.py#L229-L255) (arm, disarm when armed, then `if time_delta:` starts the wait, `else: call_action()`). A zero `timedelta` is falsy in Python. | None yet. | `sim/triggers/stateTrigger.ts`, `sim/triggers/numericTrigger.ts`, `sim/duration.ts` |
 
 ### Part 3: Gaps in the fixture set
 
@@ -848,8 +849,9 @@ export function matchStateTrigger(t: StateTrigger, c: TransitionContext): Trigge
   const fromOk = t.from === undefined || (c.old !== null && t.from.includes(c.old));   // R-33
   const toOk   = t.to === undefined   || t.to.includes(c.new);
   if (!(fromOk && toOk)) return { kind: "none" };          // never cancels: waits cancel themselves (R-04)
-  if (t.for === undefined) return { kind: "fire", description: describeState(t, c) };
-  return { kind: "start_wait", forMs: t.for, hold: holdForStateTrigger(t, c) };
+  const forMs = effectiveWaitMs(t.for);                     // R-42: for: 0 behaves as no for:
+  if (forMs === undefined) return { kind: "fire", description: describeState(t, c) };
+  return { kind: "start_wait", forMs, hold: holdForStateTrigger(t, c) };
 }
 
 export function holdForStateTrigger(t: StateTrigger, c: TransitionContext): WaitHold {
@@ -933,11 +935,12 @@ export function matchNumericTrigger(t: NumericStateTrigger, c: TransitionContext
       return { armed: true, action: { kind: "none" } };
     case "match":
       if (!armed) return { armed: false, action: { kind: "none" } };   // staying in range: nothing (R-08, R-11)
-      if (t.for === undefined) {
+      const forMs = effectiveWaitMs(t.for);                // R-42: for: 0 behaves as no for:, after the armed check
+      if (forMs === undefined) {
         return { armed: false, action: { kind: "fire", description: describeCrossing(t, c) } };
       }
       return { armed: false,
-               action: { kind: "start_wait", forMs: t.for, hold: { holdKind: "in_range", above: t.above, below: t.below } } };
+               action: { kind: "start_wait", forMs, hold: { holdKind: "in_range", above: t.above, below: t.below } } };
   }
 }
 ```
@@ -1066,6 +1069,7 @@ function advanceRun(run: Run): void {
     if (a.kind === "service") {
       applyService(a, runCauseLink(run));                 // commitWrite per entity, in entityIds order
     } else if (a.kind === "delay") {
+      if (a.duration === 0) continue;                      // R-18: no timer, no yield, run goes on inline
       run.delayTimerId = timers.startDelay(run.runId, now + a.duration);
       run.status = "waiting";
       return;                                              // yields
@@ -1079,7 +1083,7 @@ function advanceRun(run: Run): void {
 ```
 
 **Preconditions:** `run.status` is `running` or resuming from `waiting`.
-**Postconditions:** On return the run is `waiting` (with exactly one pending delay timer) or `finished` (removed from the run table).
+**Postconditions:** On return the run is `waiting` with exactly one pending delay timer of a non-zero `delay`, or `finished` (removed from the run table).
 **Loop invariant:** `run.actionIndex` increases by one per iteration, so the loop ends after at most `actions.length` iterations. Actions already executed are never executed again.
 
 ### Runaway involvement
@@ -1118,7 +1122,7 @@ If an automation step has `runOutcome: "restarted"` for run `r1` at time `t`, th
 
 **Validates: Requirements 6.1, 6.2, 6.3, 6.5**
 
-For an automation with a `numeric_state` trigger without `for`, take the sequence of values written to that entity. Between two consecutive `automation` steps caused by that trigger there is at least one value that classifies as `no_match` (out of range, `unknown` or `unavailable`). A value that classifies as `error` does not count, because it does not re-arm the entity (R-08, R-09). Before the first such step, the entity was armed at t = 0 or some earlier value classified as `no_match`. For a trigger with `for`, a fire at time `T` implies that the value written at `T - for` (the write that started the wait) classified as `match` while the entity was armed (R-11), and that every value written in the half-open window `[T - for, T)` after that start write classifies as `match`. A write at exactly `T` is not constrained, because the expiry is processed before a same-instant cancelling change (R-37). With `for: 0`, only the start write is checked. Because the store applies writes immediately (A-ORD (a)), conditions evaluated at expiry (R-13) can see a same-instant cancelling value.
+For an automation with a `numeric_state` trigger without `for`, take the sequence of values written to that entity. Between two consecutive `automation` steps caused by that trigger there is at least one value that classifies as `no_match` (out of range, `unknown` or `unavailable`). A value that classifies as `error` does not count, because it does not re-arm the entity (R-08, R-09). Before the first such step, the entity was armed at t = 0 or some earlier value classified as `no_match`. For a trigger with `for`, a fire at time `T` implies that the value written at `T - for` (the write that started the wait) classified as `match` while the entity was armed (R-11), and that every value written in the half-open window `[T - for, T)` after that start write classifies as `match`. A write at exactly `T` is not constrained, because the expiry is processed before a same-instant cancelling change (R-37). A trigger with `for: 0` behaves as a trigger without `for` (R-42), so the without-`for` rule applies to it.
 
 ### Property 6: cascade bound (PB-8, R-30)
 
