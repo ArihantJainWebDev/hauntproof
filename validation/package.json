@@ -2,5 +2,23 @@
   "name": "@hauntproof/validation",
   "version": "0.0.0",
   "private": true,
-  "license": "MIT"
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "vitest --run",
+    "ha:run": "node scripts/run-ha.mjs",
+    "ha:scan-results": "node scripts/scan-results.mjs",
+    "ha:scan-history": "node scripts/scan-history.mjs",
+    "claims:check": "node scripts/claims-check.mjs"
+  },
+  "dependencies": {
+    "@hauntproof/engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "fast-check": "4.11.0",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  }
 }

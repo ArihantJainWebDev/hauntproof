@@ -1,0 +1,6 @@
+# HA validation harness: local secrets, HA runtime state and logs stay out of git.
+.env
+!.env.example
+ha-runtime/
+node_modules/
+*.log
