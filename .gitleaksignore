@@ -1,0 +1,4 @@
+# gitleaks findings reviewed and confirmed not to be secrets. One fingerprint per line.
+# A doc comment in the M9 harness: the generic-api-key rule matched the words "secret scan:" followed
+# by the path `validation/results/`. No credential is involved.
+cbee1e76f53da3a074df81ddf91f95a2a73bfcd0:validation/src/historyScan.mjs:generic-api-key:10
