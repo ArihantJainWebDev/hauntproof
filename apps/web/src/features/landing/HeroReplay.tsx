@@ -15,6 +15,7 @@ export function simulatedTime(ms: number): string {
 
 interface HeroReplayProps {
   hero: HeroTrace;
+  /** The sample's layout, used when the file does not store the layout it was recorded on. */
   layout: Layout;
   /** Workspace link for the same sample, where the whole trace can be stepped through. */
   investigateHref: string;
@@ -27,7 +28,8 @@ interface HeroReplayProps {
  * (WCAG 2.2.2), and with reduced motion it does not play on its own: it shows
  * the violating step and plays only when asked, in discrete steps.
  */
-export function HeroReplay({ hero, layout, investigateHref }: HeroReplayProps) {
+export function HeroReplay({ hero, layout: sampleLayout, investigateHref }: HeroReplayProps) {
+  const layout = hero.layout ?? sampleLayout;
   const reducedMotion = useReducedMotion();
   const frames = useMemo(() => heroFrames(hero, layout), [hero, layout]);
   const last = frames.length - 1;
@@ -46,7 +48,7 @@ export function HeroReplay({ hero, layout, investigateHref }: HeroReplayProps) {
 
   const index = frames[Math.min(position, last)] ?? 0;
   const violation = hero.violationStepIndex ?? hero.trace.length - 1;
-  const projection = useMemo(() => projectTrace(hero.trace, layout, index, violation), [hero.trace, layout, index, violation]);
+  const projection = useMemo(() => projectTrace(hero.trace, layout, index, violation, hero.initialStates), [hero.trace, layout, index, violation, hero.initialStates]);
   const entity = flippedEntity(hero);
   const totalFlips = entity ? flipsUpTo(hero.trace, entity, hero.trace.length - 1) : 0;
   const flipsNow = entity ? flipsUpTo(hero.trace, entity, index) : 0;
@@ -72,7 +74,8 @@ export function HeroReplay({ hero, layout, investigateHref }: HeroReplayProps) {
             : <><Play aria-hidden="true" size={16} strokeWidth={1.5} /> Play</>}
         </button>
       </div>
-      <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_280px]">
+      {/* The caption grows from one to two lines between frames; a floor keeps the page below from jumping while it plays. */}
+      <div className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_280px] [&_[data-testid=twin-caption]]:min-h-[68px]">
         <Twin
           assumptions={hero.finding?.counterexample.assumptions ?? null}
           finding={hero.finding}

@@ -71,14 +71,29 @@ export function eventLabel(step: TraceStep): string {
 
 export const clampIndex = (index: number, length: number) => (length === 0 ? 0 : Math.min(length - 1, Math.max(0, Math.trunc(Number.isFinite(index) ? index : 0))));
 
-export function projectTrace(trace: readonly TraceStep[], layout: Layout | null, index: number, violationStepIndex: number): TraceProjection {
+/**
+ * `initialStates` (optional) are recorded states before step 1. They fill in
+ * values the prefix has not changed yet, and a lux sensor's numeric starting
+ * state counts as its reading. They never appear in `entities`, which lists
+ * changes only.
+ */
+export function projectTrace(trace: readonly TraceStep[], layout: Layout | null, index: number, violationStepIndex: number, initialStates: Readonly<Record<string, string>> = {}): TraceProjection {
   const selectedIndex = clampIndex(index, trace.length);
   const prefix = trace.slice(0, trace.length === 0 ? 0 : selectedIndex + 1);
-  const states = new Map<string, string>();
+  const states = new Map<string, string>(Object.entries(initialStates));
+  const changed = new Map<string, string>();
   const values = new Map<string, number>();
   const lux: Record<string, number> = {};
+  const luxSensors = new Set((layout?.areas ?? []).flatMap((area) => area.luxSensors));
+  for (const [entityId, state] of states) {
+    const value = state.trim() === "" ? Number.NaN : Number(state);
+    if (luxSensors.has(entityId) && Number.isFinite(value)) values.set(entityId, value);
+  }
   for (const step of prefix) {
-    if (step.effect) states.set(step.effect.entityId, step.effect.new);
+    if (step.effect) {
+      states.set(step.effect.entityId, step.effect.new);
+      changed.set(step.effect.entityId, step.effect.new);
+    }
     if (step.event.kind === "SensorReport") values.set(step.event.entityId, step.event.value);
     if (step.lux) lux[step.lux.area] = step.lux.new;
   }
@@ -102,7 +117,7 @@ export function projectTrace(trace: readonly TraceStep[], layout: Layout | null,
     selected,
     selectedIndex,
     rooms,
-    entities: [...states].map(([entityId, state]) => ({ entityId, state })),
+    entities: [...changed].map(([entityId, state]) => ({ entityId, state })),
     lux,
     violationStepIndex,
     eventLabels: trace.map((step) => ({ index: step.index, time: step.time, channel: step.channel, label: eventLabel(step) })),

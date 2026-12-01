@@ -70,6 +70,42 @@ test.describe("production build", () => {
     expect(errors).toEqual([]);
   });
 
+  test("landing hero plays the golden lux-loop trace, pauses, and loads nothing off-site", async ({ page, baseURL }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    const requests = recordRequests(page);
+    await page.goto("./");
+    const hero = page.getByRole("region", { name: "The Hollow House lux loop, replayed from a recorded counterexample" });
+    await expect(hero).toBeVisible();
+    await expect(hero.getByText("Hauntproof output, not an HA result · seed 42")).toBeVisible();
+    await expect(hero.getByText(/The recorded trace has 46 steps and 11 flips of light\.living_room over 20 s of simulated time\./)).toBeVisible();
+    const twin = hero.getByRole("group", { name: /^Recorded lux loop on the Hollow House floorplan, step \d+ of 46$/ });
+    const first = await twin.getAttribute("aria-label");
+    await expect(twin).not.toHaveAttribute("aria-label", first!, { timeout: 3000 });
+    await hero.getByRole("button", { name: "Pause" }).click();
+    const paused = await twin.getAttribute("aria-label");
+    await page.waitForTimeout(1500);
+    await expect(twin).toHaveAttribute("aria-label", paused!);
+    await expectNoSeriousAxeViolations(page, "landing hero");
+    await requests.markLoaded();
+    const origin = new URL(baseURL!).origin;
+    expect(requests.all.map((r) => new URL(r.url()).origin).filter((o) => o !== origin)).toEqual([]);
+    expect(unexpectedAfterLoad(requests.afterLoad, baseURL!)).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test("landing hero with reduced motion rests on the 11th flip and does not play", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./");
+    const hero = page.getByRole("region", { name: "The Hollow House lux loop, replayed from a recorded counterexample" });
+    await expect(hero.getByRole("group", { name: "Recorded lux loop on the Hollow House floorplan, step 46 of 46" })).toBeVisible();
+    await page.waitForTimeout(1500);
+    await expect(hero.getByRole("group", { name: "Recorded lux loop on the Hollow House floorplan, step 46 of 46" })).toBeVisible();
+    await expect(hero.getByRole("button", { name: "Play" })).toHaveAttribute("aria-pressed", "false");
+  });
+
   test("real séance on the Quiet House: no ghosts, stated as a bound", async ({ page }) => {
     await page.goto("./#/investigate?sample=quiet-house");
     await page.getByRole("button", { name: "Hold a séance" }).click();
