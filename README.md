@@ -6,7 +6,7 @@ Hauntproof takes a home's Home Assistant automations and a short house specifica
 
 It is not a YAML validator, a linter, an AI assistant, or a single-automation tester. No language model is used anywhere in parsing, simulation, checking or fixing.
 
-**Try it:** https://arnavsx3.github.io/hauntproof/ (GitHub Pages, built from `main` by `.github/workflows/deploy.yml`). Everything runs in your browser. Nothing is uploaded.
+**Try it:** https://dhruv-mishra-dm.github.io/hauntproof/ (GitHub Pages, built from `main` by `.github/workflows/deploy.yml`; mirror: https://arnavsx3.github.io/hauntproof/). Everything runs in your browser. Nothing is uploaded.
 
 ## The idea in one paragraph
 
