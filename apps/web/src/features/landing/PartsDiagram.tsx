@@ -50,9 +50,10 @@ function Node({ id, selected, onSelect }: { id: PartId; selected: PartId | null;
       onClick={() => onSelect(id)}
       type="button"
     >
-      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-[12px] ${active ? "border-accent bg-accent text-on-accent" : "border-accent text-accent"}`}>{id}</span>
+      <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-mono text-[12px] ${active ? "border-accent bg-accent text-on-accent" : "border-accent text-accent"}`}>{id}</span>{" "}
       <span className="min-w-0">
-        <span className="block text-[15px] font-semibold leading-5 text-text">{part.short}</span>
+        {/* Spaces between the spans, so the accessible name reads "2 Simulator virtual clock …", not "2Simulatorvirtual…". */}
+        <span className="block text-[15px] font-semibold leading-5 text-text">{part.short}</span>{" "}
         <span className="mt-1 block font-mono text-[12px] leading-[18px] text-text-2">{part.detail}</span>
       </span>
     </button>
