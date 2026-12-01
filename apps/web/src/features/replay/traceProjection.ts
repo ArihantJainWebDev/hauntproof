@@ -1,4 +1,4 @@
-import type { Area, Layout, TimeMs, TraceChannel, TraceStep } from "@hauntproof/engine";
+import type { Area, Layout, StepAnnotation, TimeMs, TraceChannel, TraceStep } from "@hauntproof/engine";
 
 /**
  * Pure projection of a counterexample trace prefix into room state. It folds
@@ -121,5 +121,22 @@ export function projectTrace(trace: readonly TraceStep[], layout: Layout | null,
     lux,
     violationStepIndex,
     eventLabels: trace.map((step) => ({ index: step.index, time: step.time, channel: step.channel, label: eventLabel(step) })),
+  };
+}
+
+/**
+ * Overlays the engine's annotation (M6) on a projection: every room's lux
+ * becomes the modelled lux after the selected step (`roomLux`), which exists
+ * for rooms without a sensor too. Rooms the annotation leaves at null keep the
+ * trace-derived value. Without an annotation the projection is returned as is.
+ */
+export function annotateProjection(projection: TraceProjection, note: StepAnnotation | undefined): TraceProjection {
+  if (!note) return projection;
+  return {
+    ...projection,
+    rooms: projection.rooms.map((room) => {
+      const modelled = note.roomLux[room.area.id];
+      return typeof modelled === "number" ? { ...room, lux: modelled, luxSource: "model" as const } : room;
+    }),
   };
 }

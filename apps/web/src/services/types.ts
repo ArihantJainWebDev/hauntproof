@@ -8,7 +8,11 @@ import type {
   IR,
   InvestigationResult,
   Layout,
+  TraceAnnotation,
 } from "@hauntproof/engine";
+
+/** M6 step explanations per finding id: the annotation, or why there is none. A finding missing here has none either. */
+export type AnnotationMap = Readonly<Record<string, { ok: true; annotation: TraceAnnotation } | { ok: false; reason: string }>>;
 
 /** Wraps `parseAutomations`. The parser never throws, so callers add no catch. */
 export interface ParserService {
@@ -30,7 +34,7 @@ export interface SpecCheckService {
 
 export type InvestigationEvent =
   | { kind: "progress"; sequences: number; elapsedMs: number }
-  | { kind: "done"; result: InvestigationResult }
+  | { kind: "done"; result: InvestigationResult; annotations?: AnnotationMap }
   | { kind: "timeout"; bound: ExploredBound; assumptions: Assumptions }
   | { kind: "failed"; message: string };
 

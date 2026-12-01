@@ -4,14 +4,15 @@
  * posts protocol events. No DOM, network or React. `engine.worker.ts` binds it
  * to `self`; tests inject a fake or the real engine.
  */
-import type { Diagnostic, ExploreError, ExploreInput, ExploreResult, HouseSpec, IR, KnownEntities, Layout } from "@hauntproof/engine";
-import { PROTOCOL_VERSION, type WorkerEvent, type WorkerRequest } from "./protocol";
+import type { AnnotateError, AnnotateInput, AnnotateResult, Diagnostic, ExploreError, ExploreInput, ExploreResult, HouseSpec, IR, KnownEntities, Layout } from "@hauntproof/engine";
+import { PROTOCOL_VERSION, type FindingAnnotation, type WorkerEvent, type WorkerRequest } from "./protocol";
 
 /** The engine functions the worker calls, typed from `@hauntproof/engine`'s public entry. */
 export interface EngineApi {
   explore(input: ExploreInput): ExploreResult;
   parseHouseSpec(text: string, known: KnownEntities): HouseSpec;
   collectKnownEntities(ir: IR, layout?: Layout): KnownEntities;
+  annotateCounterexample(input: AnnotateInput): AnnotateResult;
 }
 
 export const SPEC_HAS_ERRORS = "The house spec has errors. Fix the marked lines, then hold the séance again.";
@@ -28,6 +29,20 @@ export function exploreErrorMessage(error: ExploreError): string {
       return "The environment model could not load this layout.";
     case "run_failed":
       return `An exploration run failed inside the engine (seed ${error.seed}).`;
+  }
+}
+
+/** Why a counterexample has no step explanations. Plain language; never repeats YAML or entity text. */
+export function annotateErrorMessage(error: AnnotateError): string {
+  switch (error.code) {
+    case "invalid_trace":
+      return "The stored trace could not be read, so the steps have no explanations.";
+    case "environment_rejected":
+      return "The environment model could not load this layout, so the steps have no explanations.";
+    case "simulator_rejected":
+      return "The simulator could not load these automations, so the steps have no explanations.";
+    case "trace_mismatch":
+      return `Replaying the counterexample diverged at step ${error.firstDifferentIndex + 1}, so the steps have no explanations.`;
   }
 }
 
@@ -68,7 +83,15 @@ export function createEngineHandler(engine: EngineApi, post: (event: WorkerEvent
       post({ version: PROTOCOL_VERSION, kind: "timeout", runId, bound: result.bound, assumptions: result.assumptions });
       return;
     }
-    post({ version: PROTOCOL_VERSION, kind: "done", runId, result });
+    // M6: explain every step of every counterexample, from the same IR and layout the explorer used.
+    const annotations: FindingAnnotation[] = result.findings.map((finding) => {
+      const annotated = engine.annotateCounterexample({ ir, layout, counterexample: finding.counterexample });
+      return annotated.ok
+        ? { findingId: finding.id, ok: true, annotation: annotated.annotation }
+        : { findingId: finding.id, ok: false, reason: annotateErrorMessage(annotated.error) };
+    });
+    if (cancelled.delete(runId)) return;
+    post({ version: PROTOCOL_VERSION, kind: "done", runId, result, annotations });
   };
 
   return (request: WorkerRequest) => {

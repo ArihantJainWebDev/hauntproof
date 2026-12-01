@@ -1,10 +1,10 @@
 import type { Assumptions, Budget, ExploredBound, InvestigationResult } from "@hauntproof/engine";
-import type { InvestigationEvent } from "../services/types";
+import type { AnnotationMap, InvestigationEvent } from "../services/types";
 
 export type RunState =
   | { status: "idle" }
   | { status: "running"; runId: number; sequences: number; elapsedMs: number }
-  | { status: "done"; runId: number; result: InvestigationResult }
+  | { status: "done"; runId: number; result: InvestigationResult; annotations: AnnotationMap }
   | { status: "timeout"; runId: number; bound: ExploredBound; assumptions: Assumptions }
   | { status: "failed"; runId: number; message: string };
 
@@ -34,7 +34,7 @@ export function investigationReducer(state: RunState, action: RunAction): RunSta
         case "progress":
           return { status: "running", runId, sequences: event.sequences, elapsedMs: event.elapsedMs };
         case "done":
-          return { status: "done", runId, result: event.result };
+          return { status: "done", runId, result: event.result, annotations: event.annotations ?? {} };
         case "timeout":
           return { status: "timeout", runId, bound: event.bound, assumptions: event.assumptions };
         case "failed":

@@ -76,7 +76,7 @@ export function createWorkerInvestigationService(options: WorkerClientOptions): 
           current.onEvent({ kind: "progress", sequences: event.sequences, elapsedMs: event.elapsedMs });
           return;
         case "done":
-          finish({ kind: "done", result: event.result });
+          finish({ kind: "done", result: event.result, annotations: Object.fromEntries(event.annotations.map(({ findingId, ...rest }) => [findingId, rest])) });
           return;
         case "timeout":
           finish({ kind: "timeout", bound: event.bound, assumptions: event.assumptions });

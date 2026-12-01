@@ -43,20 +43,20 @@ function setup() {
 
 describe("parseWorkerEvent", () => {
   it("accepts valid envelopes", () => {
-    expect(parseWorkerEvent({ version: 1, kind: "progress", runId: "run-1", sequences: 3, elapsedMs: 9 }).ok).toBe(true);
-    expect(parseWorkerEvent({ version: 1, kind: "done", runId: "run-1", result }).ok).toBe(true);
-    expect(parseWorkerEvent({ version: 1, kind: "failed", id: "run-1", scope: "investigation", message: "x" }).ok).toBe(true);
+    expect(parseWorkerEvent({ version: 2, kind: "progress", runId: "run-1", sequences: 3, elapsedMs: 9 }).ok).toBe(true);
+    expect(parseWorkerEvent({ version: 2, kind: "done", runId: "run-1", result, annotations: [] }).ok).toBe(true);
+    expect(parseWorkerEvent({ version: 2, kind: "failed", id: "run-1", scope: "investigation", message: "x" }).ok).toBe(true);
   });
 
   it.each([
     [null, "malformed"],
     [[], "malformed"],
-    [{ version: 2, kind: "progress", runId: "r", sequences: 1, elapsedMs: 1 }, "version"],
-    [{ version: 1, kind: "progress", runId: "", sequences: 1, elapsedMs: 1 }, "malformed"],
-    [{ version: 1, kind: "progress", runId: "r", sequences: -1, elapsedMs: 1 }, "malformed"],
-    [{ version: 1, kind: "done", runId: "r", result: { findings: "no" } }, "malformed"],
-    [{ version: 1, kind: "launch", runId: "r" }, "malformed"],
-    [{ version: 1, kind: "failed", id: "r", scope: "other", message: "x" }, "malformed"],
+    [{ version: 1, kind: "progress", runId: "r", sequences: 1, elapsedMs: 1 }, "version"],
+    [{ version: 2, kind: "progress", runId: "", sequences: 1, elapsedMs: 1 }, "malformed"],
+    [{ version: 2, kind: "progress", runId: "r", sequences: -1, elapsedMs: 1 }, "malformed"],
+    [{ version: 2, kind: "done", runId: "r", result: { findings: "no" }, annotations: [] }, "malformed"],
+    [{ version: 2, kind: "launch", runId: "r" }, "malformed"],
+    [{ version: 2, kind: "failed", id: "r", scope: "other", message: "x" }, "malformed"],
   ])("rejects %j as %s", (raw, reason) => {
     const parsed = parseWorkerEvent(raw);
     expect(parsed.ok).toBe(false);
@@ -78,21 +78,21 @@ describe("worker investigation client", () => {
     const { workers, events, start } = setup();
     start();
     const request = workers[0].sent[0];
-    expect(request).toMatchObject({ version: 1, kind: "start", runId: "run-1", spec: "WHEN x", budget: BUDGET, layout: mockLayout });
-    workers[0].emit({ version: 1, kind: "progress", runId: "run-1", sequences: 10, elapsedMs: 50 });
-    workers[0].emit({ version: 1, kind: "done", runId: "run-1", result });
-    workers[0].emit({ version: 1, kind: "progress", runId: "run-1", sequences: 11, elapsedMs: 60 });
+    expect(request).toMatchObject({ version: 2, kind: "start", runId: "run-1", spec: "WHEN x", budget: BUDGET, layout: mockLayout });
+    workers[0].emit({ version: 2, kind: "progress", runId: "run-1", sequences: 10, elapsedMs: 50 });
+    workers[0].emit({ version: 2, kind: "done", runId: "run-1", result, annotations: [] });
+    workers[0].emit({ version: 2, kind: "progress", runId: "run-1", sequences: 11, elapsedMs: 60 });
     expect(events.map((e) => e.kind)).toEqual(["progress", "done"]);
   });
 
   it("forwards timeout and failed", () => {
     const a = setup();
     a.start();
-    a.workers[0].emit({ version: 1, kind: "timeout", runId: "run-1", bound: { ...bound, timedOut: true }, assumptions: mockAssumptions });
+    a.workers[0].emit({ version: 2, kind: "timeout", runId: "run-1", bound: { ...bound, timedOut: true }, assumptions: mockAssumptions });
     expect(a.events).toEqual([{ kind: "timeout", bound: { ...bound, timedOut: true }, assumptions: mockAssumptions }]);
     const b = setup();
     b.start();
-    b.workers[0].emit({ version: 1, kind: "failed", id: "run-1", scope: "investigation", message: "explorer error" });
+    b.workers[0].emit({ version: 2, kind: "failed", id: "run-1", scope: "investigation", message: "explorer error" });
     expect(b.events).toEqual([{ kind: "failed", message: "explorer error" }]);
   });
 
@@ -100,11 +100,11 @@ describe("worker investigation client", () => {
     const { workers, events, start } = setup();
     const handle = start();
     handle.cancel();
-    expect(workers[0].sent.at(-1)).toEqual({ version: 1, kind: "cancel", runId: "run-1" });
+    expect(workers[0].sent.at(-1)).toEqual({ version: 2, kind: "cancel", runId: "run-1" });
     // The explorer is synchronous, so cancelling also terminates the worker.
     expect(workers[0].terminated).toBe(true);
-    workers[0].emit({ version: 1, kind: "progress", runId: "run-1", sequences: 1, elapsedMs: 1 });
-    workers[0].emit({ version: 1, kind: "done", runId: "run-1", result });
+    workers[0].emit({ version: 2, kind: "progress", runId: "run-1", sequences: 1, elapsedMs: 1 });
+    workers[0].emit({ version: 2, kind: "done", runId: "run-1", result, annotations: [] });
     expect(events).toEqual([]);
   });
 
@@ -133,9 +133,9 @@ describe("worker investigation client", () => {
     expect(workers[0].sent.map((m) => m.kind)).toEqual(["start", "cancel"]);
     expect(workers[0].terminated).toBe(true);
     expect(workers[1].sent.map((m) => m.kind)).toEqual(["start"]);
-    workers[0].emit({ version: 1, kind: "done", runId: "run-1", result });
-    workers[1].emit({ version: 1, kind: "done", runId: "run-1", result });
-    workers[1].emit({ version: 1, kind: "progress", runId: "run-2", sequences: 2, elapsedMs: 2 });
+    workers[0].emit({ version: 2, kind: "done", runId: "run-1", result, annotations: [] });
+    workers[1].emit({ version: 2, kind: "done", runId: "run-1", result, annotations: [] });
+    workers[1].emit({ version: 2, kind: "progress", runId: "run-2", sequences: 2, elapsedMs: 2 });
     expect(first).toEqual([]);
     expect(second.map((e) => e.kind)).toEqual(["progress"]);
   });
@@ -153,7 +153,7 @@ describe("worker investigation client", () => {
   it("an unknown protocol version or malformed payload fails the run", () => {
     const a = setup();
     a.start();
-    a.workers[0].emit({ version: 9, kind: "done", runId: "run-1", result });
+    a.workers[0].emit({ version: 9, kind: "done", runId: "run-1", result, annotations: [] });
     expect(a.events[0]).toEqual({ kind: "failed", message: "Engine protocol mismatch (protocol version 9)." });
     const b = setup();
     b.start();

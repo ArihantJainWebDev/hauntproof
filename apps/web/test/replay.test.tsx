@@ -210,7 +210,7 @@ describe("replay drawer", () => {
     const slider = screen.getByRole("slider", { name: "Trace step" });
     expect(slider.getAttribute("aria-valuetext")).toBe("Step 4 of 22, 2.000 s, light.living_room: on → off");
     const room = screen.getByRole("group", { name: "Room state at the selected step" });
-    expect(within(room).getByText("5 lx")).toBeTruthy();
+    expect(within(room).getByText("5 lx (modelled)")).toBeTruthy();
     fireEvent.change(slider, { target: { value: "21" } });
     expect(rows[21].getAttribute("aria-current")).toBe("step");
     expect(within(rows[21]).getByText(/First violation:/)).toBeTruthy();

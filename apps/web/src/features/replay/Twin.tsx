@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
-import type { Assumptions, Finding, Layout, TraceStep } from "@hauntproof/engine";
+import type { Assumptions, Finding, Layout, TraceAnnotation, TraceStep } from "@hauntproof/engine";
 import { Cpu, Gauge, Repeat, Waypoints } from "lucide-react";
 import { EntityGlyph } from "./EntityGlyph";
 import { Room } from "./Room";
@@ -21,6 +21,8 @@ interface TwinProps {
   columns?: 1 | 2;
   /** Set false when the caller renders its own text equivalent of every drawn fact. */
   caption?: boolean;
+  /** The engine's step explanations (M6). When present they drive the edge, the flip counter and the caption. */
+  annotation?: TraceAnnotation;
 }
 
 /** Index of the next step after `from` about `entityId`, wrapping to its first; -1 when none. */
@@ -32,6 +34,12 @@ export function nextChangeOf(trace: readonly TraceStep[], entityId: string, from
 export function cycleText(cycle: NonNullable<ReturnType<typeof cycleEvidence>>): string {
   const limit = cycle.limit ? `, the rule allows ${cycle.limit.maxFlips} in ${cycle.limit.windowMs / 1000} s` : "";
   return `${cycle.entityId}: ${cycle.flips} ${cycle.flips === 1 ? "flip" : "flips"} so far${limit}`;
+}
+
+/** The monitor's own flip count at a step (M6): counted inside the rule's window, automation flips only. */
+export function annotatedCycleText(flips: NonNullable<TraceAnnotation["steps"][number]["flips"]>): string {
+  const window = flips.windowMs !== null ? ` in the last ${flips.windowMs / 1000} s` : "";
+  return `${flips.entityId}: ${flips.count} ${flips.count === 1 ? "flip" : "flips"}${window}, ${flips.limit} allowed`;
 }
 
 /**
@@ -95,15 +103,18 @@ function useNarrow(ref: RefObject<HTMLElement | null>): boolean {
  * SVG floorplan of the selected step. Application-owned geometry and text nodes
  * only. The caption under it repeats every drawn fact as text.
  */
-export function Twin({ layout, projection, trace, finding, assumptions, label, onSelectStep, columns, caption = true }: TwinProps) {
+export function Twin({ layout, projection, trace, finding, assumptions, label, onSelectStep, columns, caption = true, annotation }: TwinProps) {
   const clipBase = `twin-clip-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const figure = useRef<HTMLElement>(null);
   const narrow = useNarrow(figure);
   const geometry = useMemo(() => twinGeometry(layout, columns ?? (narrow ? 1 : 2)), [layout, narrow, columns]);
   const index = projection.selectedIndex;
   const selected = projection.selected;
-  const edge = activeEdge(trace, index);
-  const cycle = cycleEvidence(finding, trace, index);
+  const note = annotation?.steps[index];
+  const edge = note ? (note.edge ?? null) : activeEdge(trace, index);
+  const cycle = note?.flips
+    ? { entityId: note.flips.entityId, flips: note.flips.count, limit: note.flips.windowMs !== null ? { maxFlips: note.flips.limit, windowMs: note.flips.windowMs } : null }
+    : note ? null : cycleEvidence(finding, trace, index);
   const glyphAt = new Map(geometry.rooms.flatMap((room) => room.glyphs.map((glyph) => [glyph.entityId, glyph] as const)));
   const from = edge?.fromEntityId ? glyphAt.get(edge.fromEntityId) : undefined;
   const to = edge ? glyphAt.get(edge.toEntityId) : undefined;
@@ -123,7 +134,8 @@ export function Twin({ layout, projection, trace, finding, assumptions, label, o
       <svg aria-label={label} className="twin block h-auto w-full" role="group" viewBox={`0 0 ${geometry.width} ${geometry.height}`}>
         {geometry.rooms.map((box, position) => {
           const room = projection.rooms[position];
-          const change = selected?.lux && selected.lux.area === box.areaId ? { old: selected.lux.old, new: selected.lux.new } : null;
+          const noted = note?.lux.find((item) => item.areaId === box.areaId && item.before !== null && item.after !== null && item.before !== item.after);
+          const change = noted ? { old: noted.before as number, new: noted.after as number } : selected?.lux && selected.lux.area === box.areaId ? { old: selected.lux.old, new: selected.lux.new } : null;
           const holdsCounter = cycle !== null && box.glyphs.some((glyph) => glyph.entityId === cycle.entityId);
           const idle = trace.length > 0 && !box.glyphs.some((glyph) => touched.has(glyph.entityId)) && box.areaId !== hauntedArea;
           return (
@@ -181,15 +193,18 @@ export function Twin({ layout, projection, trace, finding, assumptions, label, o
         {selected && (
           <span className="flex items-start gap-2.5 border-b border-border px-3 py-2 text-text">
             <Waypoints aria-hidden="true" className="mt-px shrink-0 text-accent" size={16} strokeWidth={1.5} />
-            <span>Step {index + 1} of {trace.length}: {projection.eventLabels[index]?.label}</span>
+            <span>Step {index + 1} of {trace.length}: {note?.line ?? projection.eventLabels[index]?.label}</span>
           </span>
         )}
-        {selected?.lux && (
-          <span className="flex items-start gap-2.5 px-3 py-1.5">
+        {(note
+          ? note.lux.filter((item) => item.before !== item.after).map((item) => ({ area: item.areaId, old: item.before, new: item.after }))
+          : selected?.lux ? [selected.lux] : []
+        ).map((change) => (
+          <span className="flex items-start gap-2.5 px-3 py-1.5" key={change.area}>
             <Gauge aria-hidden="true" className="mt-px shrink-0 text-env-lux" size={16} strokeWidth={1.5} />
-            <span className="text-env-lux">Lux in {selected.lux.area}: {selected.lux.old} → {selected.lux.new} lx</span>
+            <span className="text-env-lux">Lux in {change.area}: {change.old ?? "not set"} → {change.new ?? "not set"} lx</span>
           </span>
-        )}
+        ))}
         {edge && (
           <span className="flex items-start gap-2.5 px-3 py-1.5">
             <Cpu aria-hidden="true" className="mt-px shrink-0 text-auto" size={16} strokeWidth={1.5} />
@@ -199,7 +214,7 @@ export function Twin({ layout, projection, trace, finding, assumptions, label, o
         {cycle && (
           <span className="flex items-start gap-2.5 px-3 py-1.5">
             <Repeat aria-hidden="true" className="mt-px shrink-0 text-ghost" size={16} strokeWidth={1.5} />
-            <span className="text-ghost">{cycleText(cycle)}</span>
+            <span className="text-ghost">{note?.flips ? annotatedCycleText(note.flips) : cycleText(cycle)}</span>
           </span>
         )}
         {!selected && <span className="block px-3 py-2">Rooms, lights and sensors from layout.json. A séance plays its ghosts out here.</span>}

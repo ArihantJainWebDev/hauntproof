@@ -1,10 +1,10 @@
 import { useMemo } from "react";
-import type { Finding, Layout, TraceStep } from "@hauntproof/engine";
+import type { Finding, Layout, TraceAnnotation, TraceStep } from "@hauntproof/engine";
 import { ArrowRight, Play } from "lucide-react";
 import { GHOST_LABEL, GhostGlyph } from "../../components/GhostGlyph";
 import { PaneHeader } from "../../components/PaneHeader";
 import { caseNumber } from "../investigation/FindingCard";
-import { projectTrace } from "../replay/traceProjection";
+import { annotateProjection, projectTrace } from "../replay/traceProjection";
 import { Twin } from "../replay/Twin";
 import { formatSeconds, hauntedAreaOf } from "../replay/twinModel";
 
@@ -18,14 +18,16 @@ interface TwinPaneProps {
   emptyAction: { label: string; onClick: () => void } | null;
   /** Opens the replay drawer for the shown finding. */
   onReplay?: (finding: Finding) => void;
+  /** The engine's step explanations for `finding` (M6), when it has them. */
+  annotation?: TraceAnnotation;
 }
 
-export function TwinPane({ layout, finding, quiet, emptyAction, onReplay }: TwinPaneProps) {
+export function TwinPane({ layout, finding, quiet, emptyAction, onReplay, annotation }: TwinPaneProps) {
   const hauntedArea = hauntedAreaOf(finding, layout);
   const trace = finding?.counterexample.trace ?? EMPTY_TRACE;
   const violation = finding?.violation.stepIndex ?? 0;
   // The pane shows the first finding at its first violation; the replay drawer steps through it.
-  const projection = useMemo(() => projectTrace(trace, layout, violation, violation), [trace, layout, violation]);
+  const projection = useMemo(() => annotateProjection(projectTrace(trace, layout, violation, violation, annotation?.initialStates), annotation?.steps[violation]), [trace, layout, violation, annotation]);
   const violationTime = trace[violation]?.time;
   return (
     <>
@@ -46,6 +48,7 @@ export function TwinPane({ layout, finding, quiet, emptyAction, onReplay }: Twin
               </div>
             )}
             <Twin
+              annotation={annotation}
               assumptions={finding?.counterexample.assumptions ?? null}
               finding={finding}
               label={finding ? `Haunted twin at the first violation of ${caseNumber(0)}` : `Haunted twin: ${layout.areas.length} ${layout.areas.length === 1 ? "room" : "rooms"} from layout.json`}
