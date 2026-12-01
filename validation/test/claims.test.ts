@@ -171,7 +171,16 @@ describe("claims check: the real repository", () => {
 // fixtures/semantics/README.md
 // ---------------------------------------------------------------------------
 
-const SEMANTICS_README = readFileSync(join(REPO_ROOT, "fixtures", "semantics", "README.md"), "utf8");
+// The update assertions run on a frozen copy of the README as it was before any
+// real-HA update (`git show 51f0710:fixtures/semantics/README.md`, LF endings),
+// so they do not depend on which cells the Agreement_Test has filled in the live
+// file. Each assertion runs on the LF copy and on a CRLF copy of it.
+const SEMANTICS_README_BASE = readFileSync(join(VALIDATION_DIR, "test", "fixtures", "semantics-README.base.md"), "utf8");
+const BASES: ReadonlyArray<readonly [string, string]> = [
+  ["LF", SEMANTICS_README_BASE],
+  ["CRLF", SEMANTICS_README_BASE.replace(/\n/g, "\r\n")],
+];
+const LIVE_SEMANTICS_README_PATH = join(REPO_ROOT, "fixtures", "semantics", "README.md");
 
 function verdict(id: string, v: Verdict): ScenarioVerdict {
   const runs = v === "not_run" ? 0 : 3;
@@ -190,7 +199,9 @@ const cellsOf = (line: string): string[] => line.trim().slice(1, -1).split("|").
 const goldenRowIndex = (lines: string[], file: string): number =>
   lines.findIndex((l) => l.startsWith(`| \`${file}\``));
 
-describe("semantics README update (on an in-memory copy)", () => {
+const labelCount = (t: string): number => t.split(GOLDEN_TRACE_LABEL).length - 1;
+
+describe.each(BASES)("semantics README update (on the frozen pre-update copy, %s)", (_eol, SEMANTICS_README) => {
   const verdicts = [
     verdict("s1", "agree"),
     verdict("s2-single", "agree"),
@@ -200,6 +211,14 @@ describe("semantics README update (on an in-memory copy)", () => {
   const updated = updateSemanticsReadme(SEMANTICS_README, verdicts);
   const before = SEMANTICS_README.split("\n");
   const after = updated.split("\n");
+
+  it("the frozen copy has empty real-HA cells in every golden-trace row", () => {
+    for (const file of GOLDEN_TRACE_FILES) {
+      const i = goldenRowIndex(before, file);
+      expect(i, file).toBeGreaterThanOrEqual(0);
+      expect(cellsOf(before[i]!.replace(/\r$/, "")).slice(3)).toEqual(["", ""]);
+    }
+  });
 
   it("changes only the golden-trace rows, keeping every other line and the line endings", () => {
     expect(after).toHaveLength(before.length);
@@ -226,7 +245,6 @@ describe("semantics README update (on an in-memory copy)", () => {
       expect(a[3]).toBe(REPORT_LINK);
       expect(a[4]).toBe(expected[scenarioIdOfTraceFile(file)]);
     }
-    const labelCount = (t: string) => t.split(GOLDEN_TRACE_LABEL).length - 1;
     expect(labelCount(updated)).toBe(labelCount(SEMANTICS_README));
     expect(labelCount(updated)).toBe(GOLDEN_TRACE_FILES.length);
   });
@@ -249,5 +267,35 @@ describe("semantics README update (on an in-memory copy)", () => {
 
   it("is idempotent", () => {
     expect(updateSemanticsReadme(updated, verdicts)).toBe(updated);
+  });
+});
+
+describe("semantics README: the live fixtures/semantics/README.md", () => {
+  // Valid both before and after the Agreement_Test has filled real-HA cells.
+  it("is a fixed point for the current Verdicts and differs from the base only in real-HA cells", () => {
+    const live = readFileSync(LIVE_SEMANTICS_README_PATH, "utf8");
+    const summaryPath = join(VALIDATION_DIR, "summary.json");
+    const summary = existsSync(summaryPath) ? (JSON.parse(readFileSync(summaryPath, "utf8")) as ClaimsSummary) : null;
+    const current = (summary?.perScenario ?? []).map((e) => verdict(e.id, e.verdict as Verdict));
+
+    const once = updateSemanticsReadme(live, current);
+    expect(updateSemanticsReadme(once, current)).toBe(once);
+
+    // Compare line by line, ignoring line endings (the working copy may be CRLF).
+    const baseLines = SEMANTICS_README_BASE.split("\n");
+    const liveLines = live.split("\n").map((l) => l.replace(/\r$/, ""));
+    expect(liveLines).toHaveLength(baseLines.length);
+    const rows = new Set(GOLDEN_TRACE_FILES.map((f) => goldenRowIndex(baseLines, f)));
+    for (let i = 0; i < baseLines.length; i++) {
+      if (!rows.has(i)) {
+        expect(liveLines[i], `line ${i}`).toBe(baseLines[i]);
+        continue;
+      }
+      const b = cellsOf(baseLines[i]!);
+      const l = cellsOf(liveLines[i]!);
+      expect(l.slice(0, 3), `row ${i}`).toEqual(b.slice(0, 3));
+      expect([["", ""], [REPORT_LINK, "agree"], [REPORT_LINK, "disagree"]]).toContainEqual(l.slice(3));
+    }
+    expect(labelCount(live)).toBe(GOLDEN_TRACE_FILES.length);
   });
 });
