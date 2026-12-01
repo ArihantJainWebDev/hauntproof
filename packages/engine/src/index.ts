@@ -43,6 +43,20 @@ export type {
   ReplayResult,
   ViolationKey,
 } from "./explore";
+export { FIX_INTERNAL_ERROR_PREFIX, proposeFixes, reverifyFix } from "./fix";
+export type {
+  FixError,
+  FixInput,
+  FixProgress,
+  FixProposal,
+  FixReport,
+  FixTarget,
+  NotApplicable,
+  ProposalEntry,
+  ProposeResult,
+  ReverifyResult,
+  TemplateName,
+} from "./fix";
 export { parseAutomations } from "./parse";
 export {
   AOrdFifo,

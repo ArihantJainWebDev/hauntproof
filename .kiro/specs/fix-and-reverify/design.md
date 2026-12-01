@@ -139,7 +139,7 @@ export interface FixProposal {
   templateName: TemplateName;
   template: FixTemplateId;     // frozen id; "for_stabilisation" for motion_clear_off (F-03)
   applicable: true;
-  target: FixTarget;
+  target: FixTarget;           // the first edit in F-10 order; a template may edit several automations
   patchedYaml: string;
   patchedIr: IR;
   diff: string;                // F-13 unified diff
@@ -199,7 +199,7 @@ export interface Template {
 
 `TEMPLATE_ORDER` is `[restartMode, hysteresis, forStabilisation, motionClearOff]`. Dropping the optional group is removing the last array element and the `motionClearOff.ts` file; no other template references it (Requirement 17 separability note).
 
-`TemplateCtx` carries the validated `FixInput`, the `FixTarget` resolved by the shared selection rule (F-10: first matching automation in `involvedAutomationIds` order, then lowest trigger index), the parsed `yaml` Document, and helpers (`effectiveContribution`, the oscillation detector). Each template file owns its applicability predicate and its edit on the Document.
+`TemplateCtx` carries the validated `FixInput`, the candidate automations in `involvedAutomationIds` order, the parsed `yaml` Document, and helpers (`effectiveContribution`, the oscillation detector). Each template file owns its applicability predicate and its edit on the Document. A template edits every candidate automation or trigger its rule matches (F-10); the edits are listed in `involvedAutomationIds` order, then ascending trigger index, and `FixProposal.target` is the first edit.
 
 ### Interaction with the explorer
 
@@ -252,13 +252,13 @@ Generative testing applies here: template application is a pure transformation o
 
 ### Property 6: Proposal entries are complete, ordered, and scoped
 
-*For any* generated document and Original_Finding, the proposal returns exactly one entry per built template in the order `restart_mode`, `hysteresis`, `for_stabilisation`, `motion_clear_off`; every applicable entry's target automation id is in `involvedAutomationIds`; the chosen target is the first matching automation in that order and the lowest matching trigger index; and every automation not targeted is unchanged in `Patched_IR` ignoring ranges.
+*For any* generated document and Original_Finding, the proposal returns exactly one entry per built template in the order `restart_mode`, `hysteresis`, `for_stabilisation`, `motion_clear_off`; every applicable entry's edited automation ids are in `involvedAutomationIds`; the edits are listed in that order, then ascending trigger index, and the target is the first edit; and every automation not edited is unchanged in `Patched_IR` ignoring ranges.
 
 **Validates: Requirements 2.1, 2.3, 2.4**
 
 ### Property 7: Hysteresis threshold and applicability
 
-*For any* generated layout, assumptions, and `numeric_state` trigger with an `above` on an Area lux sensor in an involved automation that turns a light in that Area off, the template is applicable exactly when the current `above` is below `Highest_Ambient_Lux + Area_Light_Sum + HYSTERESIS_MARGIN_LUX` and any `below` exceeds that value; and when applicable the new `above` equals that sum, with `Area_Light_Sum` computed through `effectiveContribution` over every light in the Area.
+*For any* generated layout, assumptions, and `numeric_state` triggers with an `above` on an Area lux sensor in involved automations that turn a light in that Area off, the template raises exactly the triggers whose current `above` is below `Highest_Ambient_Lux + Area_Light_Sum + HYSTERESIS_MARGIN_LUX` and whose `below`, if any, exceeds that value, and is applicable exactly when at least one such trigger exists; each raised trigger's new `above` equals the sum for its own Area, with `Area_Light_Sum` computed through `effectiveContribution` over every light in the Area.
 
 **Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5, 4.6**
 
@@ -270,13 +270,13 @@ Generative testing applies here: template application is a pure transformation o
 
 ### Property 9: Motion-clear applicability
 
-*For any* generated automation, the Motion_Clear_Template is applicable exactly when the automation has a `state` trigger `to: "on"` on an Area motion sensor and an action list ending in a fixed `delay` then a `turn_off` on entities an earlier `turn_on` in the same automation enabled.
+*For any* generated document and involved automations, an involved automation matches the Motion_Clear_Template exactly when it has a `state` trigger `to: "on"` on an Area motion sensor and an action list ending in a fixed `delay` then a `turn_off` on entities an earlier `turn_on` in the same automation enabled, and that `delay` is its only `delay` action; the template is applicable exactly when at least one involved automation matches and the document is not a single mapping, and it then patches exactly the matching involved automations in `involvedAutomationIds` order. Otherwise the Not_Applicable reason is the single-mapping reason when a match exists, else the multiple-delays reason (naming the first involved automation that fails only the only-delay condition, with its delay count) when one exists, else the no-match reason.
 
 **Validates: Requirements 17.1**
 
 ### Property 10: Rationale and assumes content
 
-*For any* generated applicable proposal, `FixResult.rationale` contains the target automation id, its alias, the edited key, and the old and new values rendered verbatim; `FixResult.assumes` contains the template's fixed caveat and every computed value the template used; and all entity ids, automation ids, and HA keys appear verbatim.
+*For any* generated applicable proposal, `FixResult.rationale` contains the id and alias of every edited automation, the edited key, and the old and new values of each change rendered verbatim; `FixResult.assumes` contains the template's fixed caveat and every computed value the template used; and all entity ids, automation ids, and HA keys appear verbatim.
 
 **Validates: Requirements 8.1, 8.2, 8.3, 8.4**
 
