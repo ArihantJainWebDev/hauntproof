@@ -337,6 +337,11 @@
         "executionId": "c7a4cc9c-2633-4948-8c6c-3d0bd70059cf",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796126852068
+      },
+      {
+        "executionId": "c7a4cc9c-2633-4948-8c6c-3d0bd70059cf",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796128033943
       }
     ],
     "4.2 Implement `validation/src/normalise.ts`": [
@@ -928,6 +933,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113672174
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796128541833
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796128820875
       }
     ],
     "10.2 Implement `validation/scripts/lib/docker.mjs`": [
@@ -935,6 +950,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113672330
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796129979131
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796130750957
       }
     ],
     "10.3 Implement `validation/scripts/lib/onboard.mjs`": [
@@ -942,6 +967,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113672539
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796129980179
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796130752017
       }
     ],
     "10.4 Implement `validation/scripts/lib/capture.mjs`": [
@@ -949,6 +984,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113672737
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796128832999
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796129970144
       }
     ],
     "10.5 Implement `validation/scripts/lib/driver.mjs`": [
@@ -956,6 +1001,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113672893
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796129980929
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796130753100
       }
     ],
     "10.6 Implement `validation/scripts/lib/traces.mjs`": [
@@ -963,6 +1018,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113673046
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796128833966
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796129973085
       }
     ],
     "10.7 Write unit tests for env, Docker and onboarding in `validation/test/haLifecycle.test.ts`": [
@@ -970,6 +1035,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113673221
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796130759753
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133381753
       }
     ],
     "10.8 Write unit tests for the Driver, Capture and traces in `validation/test/driverCapture.test.ts`": [
@@ -977,6 +1052,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113673389
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796130761698
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133382369
       }
     ],
     "11.1 Implement `validation/scripts/lib/orchestrate.mjs`": [
@@ -984,6 +1069,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113673631
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796130763280
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133383293
       }
     ],
     "11.2 Implement `validation/scripts/run-ha.mjs`": [
@@ -991,6 +1086,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113673834
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133392034
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133992882
       }
     ],
     "11.3 Write unit tests for the orchestration in `validation/test/orchestrate.test.ts`": [
@@ -998,6 +1103,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113674055
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133394523
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133994071
       }
     ],
     "12. Checkpoint: harness complete": [
@@ -1005,6 +1120,16 @@
         "executionId": "89320350-3b0d-4be8-a7a8-9890b49b8e3f",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796113674236
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133999819
+      },
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796134296246
       }
     ],
     "13. Real Runs: S1 (3 Runs, manual Docker execution)": [
@@ -1110,6 +1235,20 @@
         "executionId": "b8305c02-47d3-44d2-870f-ac396e6fd4d1",
         "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
         "timestamp": 1796122615126
+      }
+    ],
+    "10. Implement the HA_Side libraries": [
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133382728
+      }
+    ],
+    "11. Wire the HA run command": [
+      {
+        "executionId": "e484f1ba-8857-4223-af89-5832c056c7f8",
+        "chatSessionId": "sess_8705bd5d-abec-4a69-b7ee-cc14967e32bd",
+        "timestamp": 1796133994193
       }
     ]
   }

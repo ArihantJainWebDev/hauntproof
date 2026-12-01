@@ -127,7 +127,7 @@ TEAM RULES (apply to every task):
     - **Validates: Requirements 6.11**
 
 - [x] 4. Implement normalisation and the Comparator with its properties
-  - [-] 4.1 Implement `validation/src/comparator.ts`
+  - [x] 4.1 Implement `validation/src/comparator.ts`
     - Types `SeqEntry`, `EntitySequences`, `DiffKind`, `DiffEntry`, `FlipReport`, `Comparison` as in the design
     - `compare(ha, hp, { toleranceMs: 1000, comparedWindowMs, entities, isS1, flips? })`: per entity, match when lengths are equal, values equal at each position and `|ha.offsetMs − hp.offsetMs| ≤ 1000` at each position; Diff entries per position with `missing`, `extra`, `value_mismatch` or `timing`, sorted by entity then position
     - Margin_Rule (design "Margin_Rule"): each side keeps entries with `0 ≤ offsetMs ≤ comparedWindowMs + 1000`; pair by position; drop a pair with both entries past `comparedWindowMs` and an unpaired entry past it; a pair with one entry inside and one in the margin is compared normally
@@ -311,63 +311,63 @@ TEAM RULES (apply to every task):
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
   - Confirm `git status --porcelain -- packages/engine apps/web` is empty, `pnpm test` ran the validation suite with no Docker, network or `validation/.env`, and every Scenario reports `not_run`.
 
-- [ ] 10. Implement the HA_Side libraries
-  - [~] 10.1 Implement `validation/scripts/lib/env.mjs`
+- [x] 10. Implement the HA_Side libraries
+  - [x] 10.1 Implement `validation/scripts/lib/env.mjs`
     - Read `validation/.env` only (resolved from the module location); parse `HP_HA_TOKEN`, `HP_HA_DIGEST`, `HP_HA_BASE_URL`; `requireToken()` returns `{ ok: false, missing: "HP_HA_TOKEN" }` when absent; `writeEnvVar(name, value)` updates one variable without printing it; no function returns the token inside a message string
     - _Requirements: 3.8, 17.1, 17.2, 17.3_
 
-  - [~] 10.2 Implement `validation/scripts/lib/docker.mjs`
+  - [x] 10.2 Implement `validation/scripts/lib/docker.mjs`
     - Injectable deps `{ execFile, fetch, now, sleep }`; Docker through `execFile` with argument arrays only
     - `resolveDigest(env, deps)`: reuse a real `HP_HA_DIGEST`; otherwise `docker pull ghcr.io/home-assistant/home-assistant:stable`, `docker inspect --format "{{index .RepoDigests 0}}"`, extract `sha256:...`, store with `writeEnvVar`
     - `startContainer(runtimeDir, digest, deps)`: fail if `runtimeDir` exists; create it; `docker run -d --rm -p 127.0.0.1:8123:8123 -v <abs runtimeDir>:/config ghcr.io/home-assistant/home-assistant@<digest>`; `stopContainer(id)`: `docker rm -f`, safe twice
     - `waitForReady(timeoutMs, deps)`: poll `GET /api/onboarding` until a JSON step list; after onboarding check `GET /api/` and read `version` from `GET /api/config`; timeout → `{ ok: false, reason }`
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.6, 8.5, 12.7, 17.9_
 
-  - [~] 10.3 Implement `validation/scripts/lib/onboard.mjs`
+  - [x] 10.3 Implement `validation/scripts/lib/onboard.mjs`
     - `POST /api/onboarding/users` → `auth_code`; `POST /auth/token` (form-encoded, `authorization_code`, `client_id` `http://127.0.0.1:8123/`) → access token in memory; WebSocket `auth`, `auth_ok`, `auth/long_lived_access_token` (`client_name` `hauntproof-validation`) → HA_Token written with `writeEnvVar("HP_HA_TOKEN", ...)`
     - A differing response shape returns `{ ok: false, step }`; no token value in any message
     - _Requirements: 3.8, 17.1, 17.3_
 
-  - [~] 10.4 Implement `validation/scripts/lib/capture.mjs`
+  - [x] 10.4 Implement `validation/scripts/lib/capture.mjs`
     - Built-in `WebSocket` (injectable): authenticate (auth messages never stored), `subscribe_events` for `state_changed`, resolve "subscribed" on the `result` success; append each event with `time_fired` and local receipt time to the `RawCapture`
     - T0 = `time_fired` of the first event whose `context.id` matches the first Driver call's context; count light Flips (role `light`, non-null `context.parent_id`) since T0 and signal at 20; a close before the window end records `failed` with the close time
     - _Requirements: 8.2, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-  - [~] 10.5 Implement `validation/scripts/lib/driver.mjs`
+  - [x] 10.5 Implement `validation/scripts/lib/driver.mjs`
     - `runSchedule(def, ctx, deps)`: wait for the Capture subscription; issue each `schedule.stimuli` entry as `POST /api/services/<domain>/<service>` with `{ entity_id }` at its `atMs` after the local send time of the first; log `scheduledAtMs`, `sentAtMs`, local send ISO, path, entity, HTTP status and context id; > 250 ms late adds a warning; non-2xx or connection failure applies the Safety_Stop and returns `failed` with the call and status; wait until `schedule.endMs` after T0
     - `safetyStop(ctx, reason, deps)`: exactly once, at `schedule.endMs` (`schedule_end`), T0 + 30 s (`timeout_30s`), the Capture's 20-Flip signal (`flips_20`) or an error (`error`), whichever is first; `POST /api/services/automation/turn_off` with `{ entity_id: "all" }`; record reason, offset from T0 and the `automation.*` entities from `GET /api/states`
     - `enableAutomations(ctx, deps)`: `POST /api/services/automation/turn_on` with `{ entity_id: "all" }`, then `GET /api/states`; `ok` only when the call is 2xx, at least one `automation.*` entity exists and every one is `on`; otherwise `{ ok: false, reason: "automations_not_on" }` naming the entities concerned; returns the `automationsOn` record (status, `allOn`, entity IDs) for `ha.json`
     - _Requirements: 6.15, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.1, 8.2, 8.3, 8.4, 8.6, 8.7, 8.8_
 
-  - [~] 10.6 Implement `validation/scripts/lib/traces.mjs`
+  - [x] 10.6 Implement `validation/scripts/lib/traces.mjs`
     - `fetchTraces(ws, automationIds)`: `trace/list` then `trace/get` per run for every automation item id HA reported (Scenario automations and `sensor_reporter`); warn naming the automation and both counts when the trace count is below the `automation_triggered` count in the Raw_Capture window
     - _Requirements: 10.1, 10.2_
 
-  - [~] 10.7 Write unit tests for env, Docker and onboarding in `validation/test/haLifecycle.test.ts`
+  - [x] 10.7 Write unit tests for env, Docker and onboarding in `validation/test/haLifecycle.test.ts`
     - Injected fakes only, no Docker or network: `requireToken` with no `.env` returns the variable name only; the `docker run` argument array binds `127.0.0.1:8123` and references `@sha256:`; RepoDigests parsing; a recorded digest is reused; onboarding request bodies and a mismatched response shape return the failing step; the startup timeout path returns `failed`; no message contains the token
     - _Requirements: 2.2, 2.4, 2.5, 2.6, 3.8, 17.2, 17.3_
 
-  - [~] 10.8 Write unit tests for the Driver, Capture and traces in `validation/test/driverCapture.test.ts`
+  - [x] 10.8 Write unit tests for the Driver, Capture and traces in `validation/test/driverCapture.test.ts`
     - Fake `fetch`, fake WebSocket and fake clock: no stimulus before the subscription result; calls are issued exactly at the `schedule` `atMs` values and the window ends at `schedule.endMs`; lateness over 250 ms warns; a 500 response applies the Safety_Stop and fails the Run; the Safety_Stop fires once with the first condition's reason; `automation.turn_off` uses `entity_id: all`; T0 context matching; auth messages absent from the Raw_Capture; an early close fails; the trace-count warning names both counts
     - `enableAutomations` with a fake HA that models automation `on`/`off` state: automations that start `off` (as a Safety_Stop leaves them) are `on` before the first stimulus; a sequence of two Runs on two fakes where Run 1 ends with the Safety_Stop (`turn_off` all) still has Run 2 call `turn_on` all before its first stimulus; a fake that leaves one automation `off`, has no `automation.*` entity, or returns 500 gives `automations_not_on` and no stimulus call
     - _Requirements: 6.15, 7.4, 7.6, 7.7, 7.8, 7.9, 8.1, 8.2, 8.3, 8.4, 8.6, 8.7, 8.8, 9.1, 9.4, 9.5, 9.6, 10.2_
 
-- [ ] 11. Wire the HA run command
-  - [~] 11.1 Implement `validation/scripts/lib/orchestrate.mjs`
+- [x] 11. Wire the HA run command
+  - [x] 11.1 Implement `validation/scripts/lib/orchestrate.mjs`
     - `runScenarioOnHa(id, deps)`: `loadScenario`; `toEnvCommands` (unmapped stimulus → no container, report the error); `nextRunDir`; `resolveDigest`; `renderHaConfig` (an error value → no container, report the error) into a fresh `ha-runtime/<scenario>/run-<n>/config`; `startContainer`; `waitForReady`; onboarding; `requireToken`; HA_Version; list automations; `enableAutomations` (on `automations_not_on` the Run is `failed`, no Capture subscription and no stimulus); Capture subscribe; `runSchedule`; `fetchTraces`; teardown in `finally` (Safety_Stop then `stopContainer`)
     - Write through `writeRunFile`: `ha.json` (schema `hauntproof.ha-run/1` with `scenarioSha256`, status, reason, digest, version, `git rev-parse HEAD`, `process.version`, T0, `finishedAtIso`, `windowEndMs`, Driver calls, `automationsOn` record, Safety_Stop record, `flipsSeen`, warnings, file paths), `raw-capture.json`, `ha-traces/`, `generated/`, `scenario/`; a `secret_in:<name>` result sets the Run `failed` with the file name; a failed Run still writes `ha.json`
     - Every console line passes through `redact`
     - _Requirements: 1.5, 1.8, 2.6, 3.6, 6.10, 8.5, 8.6, 8.8, 9.5, 12.1, 12.2, 12.3, 12.9, 12.10, 13.1, 14.1, 17.2, 17.3, 17.5_
 
-  - [~] 11.2 Implement `validation/scripts/run-ha.mjs`
+  - [x] 11.2 Implement `validation/scripts/run-ha.mjs`
     - Argument `s1 | s2-single | s2-restart | s3 | all` (from `listP0()`); calls `runScenarioOnHa` with real `execFile`, `fetch`, `WebSocket` and clock; prints a redacted one-line result per Run (path, status, reason); exit 1 when any Run failed
     - _Requirements: 1.7, 1.8, 13.1_
 
-  - [~] 11.3 Write unit tests for the orchestration in `validation/test/orchestrate.test.ts`
+  - [x] 11.3 Write unit tests for the orchestration in `validation/test/orchestrate.test.ts`
     - Injected fakes for Docker, HA and the clock: run numbering skips existing directories; a failed startup or capture writes `ha.json` with `failed` and a reason; teardown runs after an exception; an unmapped stimulus starts no container; the written `ha.json` passes the `verdict.ts` schema check and carries the Scenario_Hash, git commit and `windowEndMs` = `schedule.endMs`
     - _Requirements: 2.6, 6.10, 8.5, 9.5, 12.2, 12.3, 12.9, 14.1_
 
-- [~] 12. Checkpoint: harness complete
+- [x] 12. Checkpoint: harness complete
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
   - Confirm `git status --porcelain -- packages/engine apps/web` is empty and that `.github/workflows/ci.yml` and the root `test` script invoke no `ha:*` script.
 
