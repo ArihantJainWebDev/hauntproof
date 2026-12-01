@@ -1,0 +1,507 @@
+{
+  "entries": [
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S5YG602P2FRTPWWEG1YYQB",
+            "parent_id": null,
+            "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+          },
+          "data": {
+            "entity_id": "input_boolean.living_motion",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S5YG602P2FRTPWWEG1YYQB",
+                "parent_id": null,
+                "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T16:10:33.024558+00:00",
+              "last_reported": "2026-12-01T16:10:33.024558+00:00",
+              "last_updated": "2026-12-01T16:10:33.024558+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S5YEGXMHXH0VZJR59KXYFJ",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T16:10:31.325523+00:00",
+              "last_reported": "2026-12-01T16:10:31.325523+00:00",
+              "last_updated": "2026-12-01T16:10:31.325523+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:10:33.024558+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:10:33.024558+00:00",
+      "localReceiptIso": "2026-12-01T16:10:33.031Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S5YG60A17BHEAGN4PV5N4A",
+            "parent_id": "01M8S5YG602P2FRTPWWEG1YYQB",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s2_motion_light_restart",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S2 motion light (restart)",
+                "id": "s2_motion_light",
+                "last_triggered": "2026-12-01T16:10:33.024883+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S5YG60A17BHEAGN4PV5N4A",
+                "parent_id": "01M8S5YG602P2FRTPWWEG1YYQB",
+                "user_id": null
+              },
+              "entity_id": "automation.s2_motion_light_restart",
+              "last_changed": "2026-12-01T16:10:31.475101+00:00",
+              "last_reported": "2026-12-01T16:10:33.026261+00:00",
+              "last_updated": "2026-12-01T16:10:33.024925+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S2 motion light (restart)",
+                "id": "s2_motion_light",
+                "last_triggered": null,
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S5YENK2HHZT2W03A5H8Y0A",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "automation.s2_motion_light_restart",
+              "last_changed": "2026-12-01T16:10:31.475101+00:00",
+              "last_reported": "2026-12-01T16:10:31.475101+00:00",
+              "last_updated": "2026-12-01T16:10:31.475101+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:10:33.024925+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:10:33.024925+00:00",
+      "localReceiptIso": "2026-12-01T16:10:33.032Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S5YG60A17BHEAGN4PV5N4A",
+            "parent_id": "01M8S5YG602P2FRTPWWEG1YYQB",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S5YG60A17BHEAGN4PV5N4A",
+                "parent_id": "01M8S5YG602P2FRTPWWEG1YYQB",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T16:10:33.025605+00:00",
+              "last_reported": "2026-12-01T16:10:33.025605+00:00",
+              "last_updated": "2026-12-01T16:10:33.025605+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S5YEGXGGBBV69QHDYKMRF2",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T16:10:31.325021+00:00",
+              "last_reported": "2026-12-01T16:10:31.325021+00:00",
+              "last_updated": "2026-12-01T16:10:31.325021+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:10:33.025605+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:10:33.025605+00:00",
+      "localReceiptIso": "2026-12-01T16:10:33.034Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S5YK3WQYEVJYCN24NW9RV5",
+            "parent_id": null,
+            "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+          },
+          "data": {
+            "entity_id": "input_boolean.living_motion",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S5YK3WQYEVJYCN24NW9RV5",
+                "parent_id": null,
+                "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T16:10:36.030061+00:00",
+              "last_reported": "2026-12-01T16:10:36.030061+00:00",
+              "last_updated": "2026-12-01T16:10:36.030061+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S5YG602P2FRTPWWEG1YYQB",
+                "parent_id": null,
+                "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T16:10:33.024558+00:00",
+              "last_reported": "2026-12-01T16:10:33.024558+00:00",
+              "last_updated": "2026-12-01T16:10:33.024558+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:10:36.030061+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:10:36.030061+00:00",
+      "localReceiptIso": "2026-12-01T16:10:36.033Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S5YQ0T53YWJE9WQ0V40AJA",
+            "parent_id": null,
+            "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+          },
+          "data": {
+            "entity_id": "input_boolean.living_motion",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S5YQ0T53YWJE9WQ0V40AJA",
+                "parent_id": null,
+                "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T16:10:40.026783+00:00",
+              "last_reported": "2026-12-01T16:10:40.026783+00:00",
+              "last_updated": "2026-12-01T16:10:40.026783+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_motion"
+              },
+              "context": {
+                "id": "01M8S5YK3WQYEVJYCN24NW9RV5",
+                "parent_id": null,
+                "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+              },
+              "entity_id": "input_boolean.living_motion",
+              "last_changed": "2026-12-01T16:10:36.030061+00:00",
+              "last_reported": "2026-12-01T16:10:36.030061+00:00",
+              "last_updated": "2026-12-01T16:10:36.030061+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:10:40.026783+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:10:40.026783+00:00",
+      "localReceiptIso": "2026-12-01T16:10:40.031Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S5YQ0TDBK7FMQAYHEFKYKJ",
+            "parent_id": "01M8S5YQ0T53YWJE9WQ0V40AJA",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s2_motion_light_restart",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S2 motion light (restart)",
+                "id": "s2_motion_light",
+                "last_triggered": "2026-12-01T16:10:40.030518+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S5YQ0TDBK7FMQAYHEFKYKJ",
+                "parent_id": "01M8S5YQ0T53YWJE9WQ0V40AJA",
+                "user_id": null
+              },
+              "entity_id": "automation.s2_motion_light_restart",
+              "last_changed": "2026-12-01T16:10:31.475101+00:00",
+              "last_reported": "2026-12-01T16:10:40.030582+00:00",
+              "last_updated": "2026-12-01T16:10:40.030582+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S2 motion light (restart)",
+                "id": "s2_motion_light",
+                "last_triggered": "2026-12-01T16:10:33.024883+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S5YG60A17BHEAGN4PV5N4A",
+                "parent_id": "01M8S5YG602P2FRTPWWEG1YYQB",
+                "user_id": null
+              },
+              "entity_id": "automation.s2_motion_light_restart",
+              "last_changed": "2026-12-01T16:10:31.475101+00:00",
+              "last_reported": "2026-12-01T16:10:33.026261+00:00",
+              "last_updated": "2026-12-01T16:10:33.024925+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:10:40.030582+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:10:40.030582+00:00",
+      "localReceiptIso": "2026-12-01T16:10:40.033Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S5YQ0TDBK7FMQAYHEFKYKJ",
+            "parent_id": "01M8S5YQ0T53YWJE9WQ0V40AJA",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.living_light",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S5YQ0TDBK7FMQAYHEFKYKJ",
+                "parent_id": "01M8S5YQ0T53YWJE9WQ0V40AJA",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T16:10:50.034628+00:00",
+              "last_reported": "2026-12-01T16:10:50.034628+00:00",
+              "last_updated": "2026-12-01T16:10:50.034628+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "living_light"
+              },
+              "context": {
+                "id": "01M8S5YG60A17BHEAGN4PV5N4A",
+                "parent_id": "01M8S5YG602P2FRTPWWEG1YYQB",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.living_light",
+              "last_changed": "2026-12-01T16:10:33.025605+00:00",
+              "last_reported": "2026-12-01T16:10:33.025605+00:00",
+              "last_updated": "2026-12-01T16:10:33.025605+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:10:50.034628+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:10:50.034628+00:00",
+      "localReceiptIso": "2026-12-01T16:10:50.037Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S5Z0SKK3PEGMEVPASKV4M4",
+            "parent_id": null,
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s2_motion_light_restart",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S2 motion light (restart)",
+                "id": "s2_motion_light",
+                "last_triggered": "2026-12-01T16:10:40.030518+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S5Z0SKK3PEGMEVPASKV4M4",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "automation.s2_motion_light_restart",
+              "last_changed": "2026-12-01T16:10:31.475101+00:00",
+              "last_reported": "2026-12-01T16:10:50.035100+00:00",
+              "last_updated": "2026-12-01T16:10:50.035100+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S2 motion light (restart)",
+                "id": "s2_motion_light",
+                "last_triggered": "2026-12-01T16:10:40.030518+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S5YQ0TDBK7FMQAYHEFKYKJ",
+                "parent_id": "01M8S5YQ0T53YWJE9WQ0V40AJA",
+                "user_id": null
+              },
+              "entity_id": "automation.s2_motion_light_restart",
+              "last_changed": "2026-12-01T16:10:31.475101+00:00",
+              "last_reported": "2026-12-01T16:10:40.030582+00:00",
+              "last_updated": "2026-12-01T16:10:40.030582+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:10:50.035100+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:10:50.035100+00:00",
+      "localReceiptIso": "2026-12-01T16:10:50.038Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S5Z3QFV4RVF6JS4ZCG5V38",
+            "parent_id": null,
+            "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+          },
+          "data": {
+            "entity_id": "automation.s2_motion_light_restart",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S2 motion light (restart)",
+                "id": "s2_motion_light",
+                "last_triggered": "2026-12-01T16:10:40.030518+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S5Z3QFV4RVF6JS4ZCG5V38",
+                "parent_id": null,
+                "user_id": "f8fae23ecd3f43b3b136dcce41ab82d2"
+              },
+              "entity_id": "automation.s2_motion_light_restart",
+              "last_changed": "2026-12-01T16:10:53.040103+00:00",
+              "last_reported": "2026-12-01T16:10:53.040103+00:00",
+              "last_updated": "2026-12-01T16:10:53.040103+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S2 motion light (restart)",
+                "id": "s2_motion_light",
+                "last_triggered": "2026-12-01T16:10:40.030518+00:00",
+                "mode": "restart"
+              },
+              "context": {
+                "id": "01M8S5Z0SKK3PEGMEVPASKV4M4",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "automation.s2_motion_light_restart",
+              "last_changed": "2026-12-01T16:10:31.475101+00:00",
+              "last_reported": "2026-12-01T16:10:50.035100+00:00",
+              "last_updated": "2026-12-01T16:10:50.035100+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:10:53.040103+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:10:53.040103+00:00",
+      "localReceiptIso": "2026-12-01T16:10:53.044Z"
+    }
+  ],
+  "subscribedAtIso": "2026-12-01T16:10:33.009Z",
+  "t0HaIso": "2026-12-01T16:10:33.024558+00:00"
+}

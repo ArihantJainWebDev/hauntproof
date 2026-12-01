@@ -1,0 +1,227 @@
+{
+  "finalState": {
+    "input_boolean.living_light": "off",
+    "input_boolean.living_motion": "on"
+  },
+  "trace": [
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "area": "living",
+          "kind": "Motion",
+          "on": true
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 0,
+      "time": 0
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_motion",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_motion",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 1,
+      "time": 0
+    },
+    {
+      "cause": {
+        "automationId": "s2_motion_light",
+        "causedByStep": 1,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "state input_boolean.living_motion off -> on",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_boolean.living_motion",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 2,
+      "time": 0
+    },
+    {
+      "cause": {
+        "automationId": "s2_motion_light",
+        "causedByStep": 2,
+        "conditions": [],
+        "runOutcome": "started",
+        "triggerDescription": "state input_boolean.living_motion off -> on",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 3,
+      "time": 0
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "deltaMs": 3000,
+          "kind": "Advance"
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 4,
+      "time": 0
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "area": "living",
+          "kind": "Motion",
+          "on": false
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 5,
+      "time": 3000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_motion",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_motion",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 6,
+      "time": 3000
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "deltaMs": 4000,
+          "kind": "Advance"
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 7,
+      "time": 3000
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "area": "living",
+          "kind": "Motion",
+          "on": true
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 8,
+      "time": 7000
+    },
+    {
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_motion",
+        "new": "on",
+        "old": "off"
+      },
+      "event": {
+        "entityId": "input_boolean.living_motion",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 9,
+      "time": 7000
+    },
+    {
+      "cause": {
+        "automationId": "s2_motion_light",
+        "causedByStep": 9,
+        "conditions": [],
+        "runOutcome": "restarted",
+        "triggerDescription": "state input_boolean.living_motion off -> on",
+        "triggerIndex": 0
+      },
+      "channel": "automation",
+      "event": {
+        "entityId": "input_boolean.living_motion",
+        "kind": "StateChanged",
+        "new": "on",
+        "old": "off"
+      },
+      "index": 10,
+      "time": 7000
+    },
+    {
+      "channel": "env",
+      "event": {
+        "command": {
+          "deltaMs": 13000,
+          "kind": "Advance"
+        },
+        "kind": "EnvCommand"
+      },
+      "index": 11,
+      "time": 7000
+    },
+    {
+      "channel": "timer",
+      "event": {
+        "id": "t2",
+        "kind": "TimerFired"
+      },
+      "index": 12,
+      "time": 17000
+    },
+    {
+      "cause": {
+        "automationId": "s2_motion_light",
+        "causedByStep": 10,
+        "conditions": [],
+        "runOutcome": "restarted",
+        "triggerDescription": "state input_boolean.living_motion off -> on",
+        "triggerIndex": 0
+      },
+      "channel": "state",
+      "effect": {
+        "entityId": "input_boolean.living_light",
+        "new": "off",
+        "old": "on"
+      },
+      "event": {
+        "entityId": "input_boolean.living_light",
+        "kind": "StateChanged",
+        "new": "off",
+        "old": "on"
+      },
+      "index": 13,
+      "time": 17000
+    }
+  ],
+  "warnings": []
+}

@@ -1,6 +1,5 @@
 {
   "disagreeOrNotRun": [
-    "s2-restart",
     "s3"
   ],
   "perScenario": [
@@ -16,8 +15,8 @@
     },
     {
       "id": "s2-restart",
-      "runs": 0,
-      "verdict": "not_run"
+      "runs": 3,
+      "verdict": "agree"
     },
     {
       "id": "s3",
@@ -25,6 +24,6 @@
       "verdict": "not_run"
     }
   ],
-  "scenariosAgree": 2,
-  "scenariosRun": 2
+  "scenariosAgree": 3,
+  "scenariosRun": 3
 }

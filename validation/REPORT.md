@@ -14,12 +14,12 @@ No agreement statement: this Report is not final (see the reasons above).
 |---|---|---|---|---|
 | s1 | agree | 3 | yes |  |
 | s2-single | agree | 3 | yes |  |
-| s2-restart | not_run | 0 | no |  |
+| s2-restart | agree | 3 | yes |  |
 | s3 | not_run | 0 | no |  |
 
-- Scenarios run (N, P0 Scenarios with a Complete_Run_Set): 2
-- Scenarios that agree (M): 2
-- Verdict disagree or not run: s2-restart, s3
+- Scenarios run (N, P0 Scenarios with a Complete_Run_Set): 3
+- Scenarios that agree (M): 3
+- Verdict disagree or not run: s3
 
 ## Scope
 
@@ -236,7 +236,7 @@ This harness Scenario uses Helper entity IDs, while the golden traces in `fixtur
 
 ### s2-restart
 
-Verdict: **not_run** (0 completed and compared Runs)
+Verdict: **agree** (3 completed and compared Runs)
 
 #### Definition
 
@@ -287,14 +287,16 @@ Quotation from `07` §3.2, not a result:
 
 #### Environment
 
-- Image_Digest: not run
-- HA_Version: not run
+- Image_Digest: `sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847`
+- HA_Version: `2026.11.3`
 
 #### Results
 
 | Run | Status | HA result | Hauntproof result | Comparison |
 |---|---|---|---|---|
-| not run | not run | not run | not run | not run |
+| run-1 | completed | `input_boolean.living_light`: "on" @ 1 ms, "off" @ 17010 ms; `input_boolean.living_motion`: "on" @ 0 ms, "off" @ 3006 ms, "on" @ 7002 ms | `input_boolean.living_light`: "on" @ 0 ms, "off" @ 17000 ms; `input_boolean.living_motion`: "on" @ 0 ms, "off" @ 3000 ms, "on" @ 7000 ms | agree |
+| run-2 | completed | `input_boolean.living_light`: "on" @ 2 ms, "off" @ 17012 ms; `input_boolean.living_motion`: "on" @ 0 ms, "off" @ 3083 ms, "on" @ 7001 ms | `input_boolean.living_light`: "on" @ 0 ms, "off" @ 17000 ms; `input_boolean.living_motion`: "on" @ 0 ms, "off" @ 3000 ms, "on" @ 7000 ms | agree |
+| run-3 | completed | `input_boolean.living_light`: "on" @ 1 ms, "off" @ 16781 ms; `input_boolean.living_motion`: "on" @ 0 ms, "off" @ 2783 ms, "on" @ 6777 ms | `input_boolean.living_light`: "on" @ 0 ms, "off" @ 17000 ms; `input_boolean.living_motion`: "on" @ 0 ms, "off" @ 3000 ms, "on" @ 7000 ms | agree |
 
 #### Semantics_Register rows this Scenario tests
 
@@ -319,7 +321,9 @@ This harness Scenario uses Helper entity IDs, while the golden traces in `fixtur
 
 #### Run_Record artifacts
 
-- not run
+- [run-1](results/s2-restart/run-1): [comparison.json](results/s2-restart/run-1/comparison.json), [generated/automations.yaml](results/s2-restart/run-1/generated/automations.yaml), [generated/configuration.yaml](results/s2-restart/run-1/generated/configuration.yaml), [ha-check-config.txt](results/s2-restart/run-1/ha-check-config.txt), [ha-container-log.txt](results/s2-restart/run-1/ha-container-log.txt), [ha-traces/s2_motion_light/e32c13ac89099e1a6b808324f0cb191c.json](results/s2-restart/run-1/ha-traces/s2_motion_light/e32c13ac89099e1a6b808324f0cb191c.json), [ha-traces/s2_motion_light/eb68b1398e9b062d6d1b30e7205c7e34.json](results/s2-restart/run-1/ha-traces/s2_motion_light/eb68b1398e9b062d6d1b30e7205c7e34.json), [ha.json](results/s2-restart/run-1/ha.json), [hauntproof-parameters.json](results/s2-restart/run-1/hauntproof-parameters.json), [hauntproof-trace.json](results/s2-restart/run-1/hauntproof-trace.json), [raw-capture.json](results/s2-restart/run-1/raw-capture.json), [scenario/s2-restart.json](results/s2-restart/run-1/scenario/s2-restart.json), [scenario/s2-restart.yaml](results/s2-restart/run-1/scenario/s2-restart.yaml)
+- [run-2](results/s2-restart/run-2): [comparison.json](results/s2-restart/run-2/comparison.json), [generated/automations.yaml](results/s2-restart/run-2/generated/automations.yaml), [generated/configuration.yaml](results/s2-restart/run-2/generated/configuration.yaml), [ha-check-config.txt](results/s2-restart/run-2/ha-check-config.txt), [ha-container-log.txt](results/s2-restart/run-2/ha-container-log.txt), [ha-traces/s2_motion_light/4908594dbd4a4e8142764b7aa277ef00.json](results/s2-restart/run-2/ha-traces/s2_motion_light/4908594dbd4a4e8142764b7aa277ef00.json), [ha-traces/s2_motion_light/af85822762a6dada5e56f502f91246ef.json](results/s2-restart/run-2/ha-traces/s2_motion_light/af85822762a6dada5e56f502f91246ef.json), [ha.json](results/s2-restart/run-2/ha.json), [hauntproof-parameters.json](results/s2-restart/run-2/hauntproof-parameters.json), [hauntproof-trace.json](results/s2-restart/run-2/hauntproof-trace.json), [raw-capture.json](results/s2-restart/run-2/raw-capture.json), [scenario/s2-restart.json](results/s2-restart/run-2/scenario/s2-restart.json), [scenario/s2-restart.yaml](results/s2-restart/run-2/scenario/s2-restart.yaml)
+- [run-3](results/s2-restart/run-3): [comparison.json](results/s2-restart/run-3/comparison.json), [generated/automations.yaml](results/s2-restart/run-3/generated/automations.yaml), [generated/configuration.yaml](results/s2-restart/run-3/generated/configuration.yaml), [ha-check-config.txt](results/s2-restart/run-3/ha-check-config.txt), [ha-container-log.txt](results/s2-restart/run-3/ha-container-log.txt), [ha-traces/s2_motion_light/a7d686db626b4ffcb1061df685a6245b.json](results/s2-restart/run-3/ha-traces/s2_motion_light/a7d686db626b4ffcb1061df685a6245b.json), [ha-traces/s2_motion_light/b2b8ff84999d8b891fef4cc685efeea5.json](results/s2-restart/run-3/ha-traces/s2_motion_light/b2b8ff84999d8b891fef4cc685efeea5.json), [ha.json](results/s2-restart/run-3/ha.json), [hauntproof-parameters.json](results/s2-restart/run-3/hauntproof-parameters.json), [hauntproof-trace.json](results/s2-restart/run-3/hauntproof-trace.json), [raw-capture.json](results/s2-restart/run-3/raw-capture.json), [scenario/s2-restart.json](results/s2-restart/run-3/scenario/s2-restart.json), [scenario/s2-restart.yaml](results/s2-restart/run-3/scenario/s2-restart.yaml)
 
 ### s3
 

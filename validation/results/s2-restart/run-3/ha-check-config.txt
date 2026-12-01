@@ -1,0 +1,3 @@
+--- stdout ---
+[1mTesting configuration at /config[0m
+--- stderr ---

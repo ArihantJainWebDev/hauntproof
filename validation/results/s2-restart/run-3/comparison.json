@@ -1,0 +1,70 @@
+{
+  "agree": true,
+  "comparedWindowMs": 19000,
+  "diff": [],
+  "engineVersion": "0.0.0",
+  "entities": [
+    "input_boolean.living_light",
+    "input_boolean.living_motion"
+  ],
+  "knownLimitations": [],
+  "run": 3,
+  "scenarioId": "s2-restart",
+  "scenarioSha256": "a38c68701eac616d649f3984340950fb592fb617079fcf5caddcdd56a2f886b6",
+  "sequences": {
+    "ha": {
+      "input_boolean.living_light": [
+        {
+          "offsetMs": 1,
+          "value": "on"
+        },
+        {
+          "offsetMs": 16781,
+          "value": "off"
+        }
+      ],
+      "input_boolean.living_motion": [
+        {
+          "offsetMs": 0,
+          "value": "on"
+        },
+        {
+          "offsetMs": 2783,
+          "value": "off"
+        },
+        {
+          "offsetMs": 6777,
+          "value": "on"
+        }
+      ]
+    },
+    "hp": {
+      "input_boolean.living_light": [
+        {
+          "offsetMs": 0,
+          "value": "on"
+        },
+        {
+          "offsetMs": 17000,
+          "value": "off"
+        }
+      ],
+      "input_boolean.living_motion": [
+        {
+          "offsetMs": 0,
+          "value": "on"
+        },
+        {
+          "offsetMs": 3000,
+          "value": "off"
+        },
+        {
+          "offsetMs": 7000,
+          "value": "on"
+        }
+      ]
+    }
+  },
+  "toleranceMs": 1000,
+  "windowEndMs": 20000
+}
