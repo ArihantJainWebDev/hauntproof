@@ -44,6 +44,7 @@ export function FindingsList({ result, isMock, fixUnavailable, onReplay, onFix, 
         {result && findings.length === 0 && (
           <p className="text-[13px] leading-5 text-text-2">
             No ghosts found in {result.bound.sequences} sequences of ≤{result.bound.maxCommands} events. That's a bound, not a blessing.{" "}
+            {!result.assumptions.environmentEnabled && <>Room physics was off for this séance, so ghosts that travel through the room could not appear.{" "}</>}
             <button className="text-accent underline underline-offset-2" onClick={onSeeAssumptions} type="button">See assumptions</button>.
           </p>
         )}

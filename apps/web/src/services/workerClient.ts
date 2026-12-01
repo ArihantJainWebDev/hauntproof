@@ -100,7 +100,7 @@ export function createWorkerInvestigationService(options: WorkerClientOptions): 
     available: true,
     isMock: false,
     engineVersion: options.engineVersion,
-    start(ir, spec, layout, budget, onEvent) {
+    start(ir, spec, layout, budget, onEvent, runOptions = {}) {
       if (!layout) {
         // Reported as a failed run, so RunControls shows it with Retry; nothing reaches the worker.
         queueMicrotask(() => onEvent({ kind: "failed", message: LAYOUT_REQUIRED }));
@@ -114,7 +114,7 @@ export function createWorkerInvestigationService(options: WorkerClientOptions): 
       }
       const runId = `run-${++nextId}`;
       current = { runId, onEvent };
-      connect().postMessage({ version: PROTOCOL_VERSION, kind: "start", runId, ir, spec, layout, budget });
+      connect().postMessage({ version: PROTOCOL_VERSION, kind: "start", runId, ir, spec, layout, budget, ...(runOptions.environment === false ? { environment: false } : {}) });
       return {
         cancel() {
           if (current?.runId !== runId) return;

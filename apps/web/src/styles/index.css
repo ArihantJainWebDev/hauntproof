@@ -332,6 +332,14 @@
     transition: left 160ms cubic-bezier(0.2, 0, 0, 1), width 160ms cubic-bezier(0.2, 0, 0, 1);
   }
 
+  /* Base UI Switch: the thumb slides 16 px when checked. */
+  .switch-thumb {
+    transition: transform 120ms ease-out, background-color 120ms ease-out;
+  }
+  .switch-thumb[data-checked] {
+    transform: translateX(16px);
+  }
+
   .kbd {
     align-items: center;
     background: var(--bg);
@@ -361,6 +369,15 @@
   .blueprint {
     color: var(--border);
     opacity: 0.55;
+  }
+  /* Landing parts diagram: unselected parts and wires fade back while one is selected. */
+  .parts-node,
+  .parts-wire {
+    transition: opacity 120ms ease-out;
+  }
+  .parts-node[data-lit="false"],
+  .parts-wire[data-lit="false"] {
+    opacity: 0.3;
   }
   /* Hero case file: frame ticks fill in as the recorded steps play. */
   .case-tick {

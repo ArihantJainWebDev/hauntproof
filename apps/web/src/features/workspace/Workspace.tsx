@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { Budget, Diagnostic, Finding, FixResult, FixTemplateId, IR } from "@hauntproof/engine";
-import { CircleHelp, Download, FileCode2, House, LogOut, Moon, Play, ScanSearch, Square, Sun, Wrench } from "lucide-react";
+import { CircleHelp, Download, FileCode2, House, Lightbulb, LogOut, Moon, Play, ScanSearch, Square, Sun, Wrench } from "lucide-react";
 import { AssumptionsPanel } from "../../components/AssumptionsPanel";
 import type { PaletteGroup } from "../../components/CommandPalette";
 import { toast } from "../../components/Toaster";
@@ -109,6 +109,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
   const [applied, setApplied] = useState<{ template: FixTemplateId; previous: string } | null>(null);
   const [shareError] = useState(() => (shareDecoded && !shareDecoded.ok ? (shareDecoded.reason === "too_large" ? SHARE_TOO_LARGE : SHARE_INVALID) : null));
   const [budget, setBudget] = useState<Budget>(DEFAULT_BUDGET);
+  const [environment, setEnvironment] = useState(true);
   const [pendingJump, setPendingJump] = useState<{ target: "yaml" | "spec"; line: number; col: number } | null>(null);
   const editedSinceSave = useRef(false);
   const yamlEditorRef = useRef<CodeEditorHandle>(null);
@@ -262,7 +263,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
           : null;
 
   const idleHint = result
-    ? `Search complete within ${result.bound.sequences} sequences of ≤${result.bound.maxCommands} events.`
+    ? `Search complete within ${result.bound.sequences} sequences of ≤${result.bound.maxCommands} events${result.assumptions.environmentEnabled ? "" : ", with room physics off"}.`
     : investigationService.isMock ? "Development build: results use labelled mock data." : "";
 
   // Exorcise: the patched text replaces the editor content. The previous text is kept for Undo.
@@ -287,7 +288,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
     if (disabledReason !== null) return;
     setDetail(null);
     setApplied(null);
-    run.start(yamlIr, spec, layout, nextBudget);
+    run.start(yamlIr, spec, layout, nextBudget, { environment });
   };
 
   const sourcesPane = (
@@ -341,6 +342,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         }}
         onRetry={run.retry}
         onStart={() => startRun()}
+        environment={{ on: environment, onChange: setEnvironment }}
         state={run.state}
       />
       <FindingsList
@@ -394,6 +396,7 @@ export function Workspace({ theme, setTheme, route, store = browserStore, sample
         running
           ? { id: "cancel", label: "Cancel the séance", Icon: Square, run: run.cancel }
           : { id: "start", label: "Hold a séance", hint: disabledReason ?? `${budget.numRuns} seq · seed ${budget.seed}`, Icon: Play, disabled: disabledReason !== null, run: () => startRun() },
+        { id: "physics", label: environment ? "Turn room physics off" : "Turn room physics on", keywords: ["environment", "lux", "counterfactual"], Icon: Lightbulb, disabled: running, run: () => setEnvironment(!environment) },
       ],
     },
     {

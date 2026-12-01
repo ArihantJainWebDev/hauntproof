@@ -17,7 +17,7 @@ describe("Hauntproof landing", () => {
 
   it("switches to daylight without changing the route", () => {
     render(<App />);
-    act(() => screen.getByRole("button", { name: /daylight/i }).click());
+    act(() => screen.getByRole("button", { name: "Daylight theme" }).click());
     expect(document.documentElement.dataset.theme).toBe("daylight");
     expect(window.location.hash).toBe("");
   });
