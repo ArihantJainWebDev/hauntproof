@@ -42,11 +42,6 @@ export interface DockerDeps {
   pollMs?: number;
 }
 
-export interface StartDeps extends DockerDeps {
-  /** Relative path -> contents, written into the new runtime directory before `docker run`. */
-  configFiles?: Record<string, string>;
-}
-
 export type Failure = { ok: false; reason: string };
 
 export declare function resolveDigest(
@@ -56,11 +51,45 @@ export declare function resolveDigest(
 
 export declare function runArgs(absRuntimeDir: string, digest: string): string[];
 
+/** Create a fresh runtime directory (fails when it exists) and write the config files into it. */
+export declare function prepareRuntimeDir(
+  runtimeDir: string,
+  configFiles: Record<string, string>,
+): { ok: true; runtimeDir: string } | Failure;
+
+/** `docker run -d` on a directory prepared by `prepareRuntimeDir` (refuses an unprepared one). */
 export declare function startContainer(
   runtimeDir: string,
   digest: string,
-  deps?: StartDeps,
+  deps?: DockerDeps,
 ): Promise<{ ok: true; containerId: string; runtimeDir: string } | Failure>;
+
+/** Python binary inside the HA image used for `check_config`. */
+export declare const CHECK_CONFIG_PYTHON: string;
+
+export declare function checkConfigArgs(absRuntimeDir: string, digest: string): string[];
+
+export interface CheckConfigResult {
+  /** False when the script did not run (bad input or a Docker-level failure). */
+  ran: boolean;
+  valid: boolean;
+  exitCode: number | null;
+  /** Raw stdout and stderr (not redacted). */
+  output: string;
+  /** Lines that matched the error rule. */
+  errorLines: string[];
+  /** `ha_config_invalid: ...`, `check_config:...`, or null when valid. */
+  reason: string | null;
+}
+
+/** HA's `check_config` script in the pinned image on the prepared directory. Never throws. */
+export declare function checkConfig(runtimeDir: string, digest: string, deps?: DockerDeps): Promise<CheckConfigResult>;
+
+/** `docker logs <id>` (stdout and stderr, not redacted). Never throws. */
+export declare function containerLogs(
+  containerId: string | null | undefined,
+  deps?: DockerDeps,
+): Promise<{ ok: true; output: string } | Failure>;
 
 /** Never throws; safe to call twice. */
 export declare function stopContainer(containerId: string | null | undefined, deps?: DockerDeps): Promise<void>;
@@ -76,8 +105,12 @@ export declare function checkApi(
   deps?: DockerDeps,
 ): Promise<{ ok: true; haVersion: string } | Failure>;
 
-/** Authenticated readiness after onboarding: `checkApi(deps.token, timeoutMs, deps)`. */
+/**
+ * Authenticated readiness after onboarding, one time limit for all phases: `checkApi`, then
+ * `/api/config` `state` RUNNING with `automation` in `components`, then every expected
+ * automation id in `/api/states`. Reasons: `ha_not_running (...)`, `automations_not_loaded: ...`.
+ */
 export declare function waitForReady(
   timeoutMs: number,
-  deps: DockerDeps & { token: string },
+  deps: DockerDeps & { token: string; expectedAutomationIds?: readonly string[] },
 ): Promise<{ ok: true; haVersion: string } | Failure>;

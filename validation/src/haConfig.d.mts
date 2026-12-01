@@ -19,3 +19,6 @@ export type RenderHaConfigResult = { ok: true; config: GeneratedHaConfig } | { o
 
 /** Returns `missing_helper` / `missing_param` when a lux Scenario lacks the light/ambient/lux Helper or a required parameter. */
 export declare function renderHaConfig(def: ScenarioDefinition): RenderHaConfigResult;
+
+/** Top-level automation item ids of `automationsYaml` and `sensorReporterYaml` (sorted, unique). */
+export declare function expectedAutomationIds(config: GeneratedHaConfig): string[];

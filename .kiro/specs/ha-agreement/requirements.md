@@ -124,7 +124,9 @@ Known facts about the environment and the engine:
 3. WHEN the HA_Instance reports ready, THE Harness SHALL read the HA_Version from the HA_Instance and record the HA_Version in the Run_Record.
 4. WHERE an Image_Digest is already recorded for the current set of Runs, THE Harness SHALL run every later Run of that set from the same Image_Digest.
 5. THE Harness SHALL publish the HA_Instance HTTP port on the loopback interface (`127.0.0.1`) only.
-6. IF the HA_Instance does not report ready within a configured startup timeout, THEN THE Harness SHALL stop the Run, record the Run status `failed` with the reason, and produce no comparison result for that Run.
+6. IF the HA_Instance does not report ready within a configured startup timeout, THEN THE Harness SHALL stop the Run, record the Run status `failed` with the reason, and produce no comparison result for that Run. After onboarding, the HA_Instance is ready only when its API answers, `GET /api/config` reports `state` `RUNNING` with `automation` in `components`, and `GET /api/states` lists an `automation.*` entity for every automation id of the Generated_HA_Config (matched by `attributes.id`), all within one startup timeout; the reason is `ha_not_running` when the state never became `RUNNING` and `automations_not_loaded` naming the missing ids otherwise. THE Harness SHALL turn automations on only after the HA_Instance is ready.
+7. WHEN the Generated_HA_Config has been written to the Run's fresh config directory, THE Harness SHALL run HA's `check_config` script from the same Image_Digest on that directory before starting the HA_Instance, and save its output, with every secret redacted, in the Run_Record; IF the script exits non-zero or reports an error, THEN THE Harness SHALL record the Run status `failed` with the reason `ha_config_invalid` and SHALL NOT start the HA_Instance.
+8. WHEN a Run that started an HA container ends (completed or failed), THE Harness SHALL save the container's log (stdout and stderr), with every secret redacted, in the Run_Record before removing the container.
 
 ### Requirement 3: HA configuration and Helpers
 

@@ -4,7 +4,7 @@ import { DEFAULT_ASSUMPTIONS } from "@hauntproof/engine";
 import { describe, expect, it } from "vitest";
 import { parse, type ScalarTag } from "yaml";
 import { toEnvCommands, toServiceCalls, type EnvCommandShape } from "../src/commandMapping.mjs";
-import { renderHaConfig, type GeneratedHaConfig } from "../src/haConfig.mjs";
+import { expectedAutomationIds, renderHaConfig, type GeneratedHaConfig } from "../src/haConfig.mjs";
 import { loadScenario } from "../src/scenario.mjs";
 import type { HelperDef, PhysicalParameters, Role, ScenarioDefinition, ScenarioJson } from "../src/scenario.mjs";
 import { buildSimParams, type HauntproofParameters } from "../src/simParams";
@@ -115,6 +115,27 @@ describe("renderHaConfig: configuration.yaml", () => {
   it.each(P0_IDS)("%s automationsYaml is def.automationsYaml unchanged", (id) => {
     const def = defs[id];
     expect(haConfig(def).automationsYaml).toBe(def.automationsYaml);
+  });
+
+  it.each(P0_IDS)("%s logger keeps default warning and logs setup, config and automation at info", (id) => {
+    const cfg = parseHa(haConfig(defs[id]).configurationYaml) as ParsedConfig;
+    expect(cfg.logger).toEqual({
+      default: "warning",
+      logs: {
+        "homeassistant.setup": "info",
+        "homeassistant.config": "info",
+        "homeassistant.components.automation": "info",
+      },
+    });
+  });
+});
+
+describe("expectedAutomationIds", () => {
+  it.each(P0_IDS)("%s: the Scenario's automation ids, plus sensor_reporter only for lux Scenarios", (id) => {
+    const def = defs[id];
+    const fromYaml = (parseHa(def.automationsYaml) as { id: string }[]).map((a) => a.id);
+    const expected = [...fromYaml, ...(def.json.usesLux ? ["sensor_reporter"] : [])].sort();
+    expect(expectedAutomationIds(haConfig(def))).toEqual(expected);
   });
 });
 

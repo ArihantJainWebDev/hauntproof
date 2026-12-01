@@ -62,7 +62,7 @@ export const GZIP_THRESHOLD_BYTES = 1024 * 1024;
  *   safetyStop?: SafetyStopRecord,
  *   flipsSeen?: number,
  *   warnings?: string[],
- *   files?: { rawCapture: string, haTraces: string, generated: string, scenario: string }
+ *   files?: { rawCapture: string, haTraces: string, generated: string, scenario: string, haCheckConfig?: string, haContainerLog?: string }
  * }} HaRunFile
  */
 

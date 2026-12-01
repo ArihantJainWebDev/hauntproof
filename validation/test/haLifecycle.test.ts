@@ -9,12 +9,18 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   HA_IMAGE,
   HA_STABLE_TAG,
+  CHECK_CONFIG_PYTHON,
   checkApi,
+  checkConfig,
+  checkConfigArgs,
+  containerLogs,
+  prepareRuntimeDir,
   resolveDigest,
   runArgs,
   startContainer,
   stopContainer,
   waitForOnboarding,
+  waitForReady,
   type ExecFileFn,
   type FetchFn,
 } from "../scripts/lib/docker.mjs";
@@ -181,24 +187,37 @@ describe("docker.mjs: container", () => {
     expect(args.join(" ")).not.toContain(":stable");
   });
 
-  it("startContainer writes config files into a fresh dir and runs docker with the array", async () => {
+  it("prepareRuntimeDir writes config files into a fresh dir; startContainer runs docker on it", async () => {
     const runtimeDir = join(tempDir(), "s1", "run-1");
-    const { execFile, calls } = fakeExec(() => ({ stdout: `${CONTAINER_ID}\n` }));
-    const r = await startContainer(runtimeDir, DIGEST, {
-      execFile,
-      configFiles: { "configuration.yaml": "homeassistant:\n", "automations.yaml": "[]\n" },
-    });
-    expect(r).toEqual({ ok: true, containerId: CONTAINER_ID, runtimeDir });
+    const prepared = prepareRuntimeDir(runtimeDir, { "configuration.yaml": "homeassistant:\n", "automations.yaml": "[]\n" });
+    expect(prepared).toEqual({ ok: true, runtimeDir });
     expect(readFileSync(join(runtimeDir, "configuration.yaml"), "utf8")).toBe("homeassistant:\n");
+    const { execFile, calls } = fakeExec(() => ({ stdout: `${CONTAINER_ID}\n` }));
+    const r = await startContainer(runtimeDir, DIGEST, { execFile });
+    expect(r).toEqual({ ok: true, containerId: CONTAINER_ID, runtimeDir });
     expect(calls).toEqual([{ file: "docker", args: runArgs(runtimeDir, DIGEST) }]);
   });
 
-  it("startContainer refuses an existing runtime dir and a bad digest before calling docker", async () => {
+  it("prepareRuntimeDir refuses an existing dir (never reused); startContainer refuses an unprepared dir and a bad digest", async () => {
     const existing = tempDir();
+    expect(prepareRuntimeDir(existing, { "configuration.yaml": "x\n" })).toEqual({
+      ok: false,
+      reason: "start:runtime_dir_exists",
+    });
+    expect(prepareRuntimeDir(join(existing, "new"), { "automations.yaml": "[]\n" })).toEqual({
+      ok: false,
+      reason: "start:no_configuration_yaml",
+    });
+    expect(prepareRuntimeDir(join(existing, "evil"), { "configuration.yaml": "x\n", "../out.yaml": "x\n" })).toEqual({
+      ok: false,
+      reason: "start:invalid_config_path",
+    });
+    expect(existsSync(join(existing, "new"))).toBe(false);
+    expect(existsSync(join(existing, "evil"))).toBe(false);
     const { execFile, calls } = fakeExec(() => ({ stdout: CONTAINER_ID }));
     expect(await startContainer(existing, DIGEST, { execFile })).toEqual({
       ok: false,
-      reason: "start:runtime_dir_exists",
+      reason: "start:runtime_dir_not_prepared",
     });
     expect(await startContainer(join(existing, "new"), `${HA_IMAGE}:stable`, { execFile })).toEqual({
       ok: false,
@@ -221,6 +240,184 @@ describe("docker.mjs: container", () => {
       { file: "docker", args: ["rm", "-f", CONTAINER_ID] },
       { file: "docker", args: ["rm", "-f", CONTAINER_ID] },
     ]);
+  });
+});
+
+describe("docker.mjs: check_config and container logs", () => {
+  function prepared(): string {
+    const runtimeDir = join(tempDir(), "s1", "run-1", "config");
+    const r = prepareRuntimeDir(runtimeDir, { "configuration.yaml": "http:\n" });
+    if (!r.ok) throw new Error(r.reason);
+    return r.runtimeDir;
+  }
+
+  it("runs HA's check_config in the same pinned image on the prepared directory", async () => {
+    const dir = prepared();
+    const { execFile, calls } = fakeExec(() => ({ stdout: "Testing configuration at /config\n" }));
+    const r = await checkConfig(dir, DIGEST, { execFile });
+    expect(r).toMatchObject({ ran: true, valid: true, exitCode: 0, errorLines: [], reason: null });
+    expect(r.output).toContain("Testing configuration at /config");
+    expect(calls).toEqual([{ file: "docker", args: checkConfigArgs(dir, DIGEST) }]);
+    expect(checkConfigArgs(dir, DIGEST)).toEqual([
+      "run",
+      "--rm",
+      "-v",
+      `${dir}:/config`,
+      "--entrypoint",
+      CHECK_CONFIG_PYTHON,
+      `${HA_IMAGE}@${DIGEST}`,
+      "-m",
+      "homeassistant",
+      "--script",
+      "check_config",
+      "-c",
+      "/config",
+    ]);
+    expect(checkConfigArgs(dir, DIGEST)).not.toContain("-d");
+  });
+
+  it("a non-zero exit or a Failed config / ERROR line is ha_config_invalid; a docker-level exit is not", async () => {
+    const dir = prepared();
+    const failing = fakeExec(() =>
+      Object.assign(new Error("Command failed"), {
+        code: 1,
+        stdout: "Testing configuration at /config\nFailed config\n  automation: bad trigger\n",
+        stderr: "",
+      }),
+    );
+    const bad = await checkConfig(dir, DIGEST, { execFile: failing.execFile });
+    expect(bad).toMatchObject({ ran: true, valid: false, exitCode: 1, reason: "ha_config_invalid: Failed config" });
+    expect(bad.output).toContain("automation: bad trigger");
+
+    const zeroWithError = fakeExec(() => ({ stdout: "Testing configuration at /config\nInvalid config for 'input_number'\n" }));
+    expect(await checkConfig(dir, DIGEST, { execFile: zeroWithError.execFile })).toMatchObject({
+      valid: false,
+      reason: "ha_config_invalid: Invalid config for 'input_number'",
+    });
+
+    const logError: ExecFileFn = async () => ({ stdout: "", stderr: "2026-01-01 ERROR (MainThread) [homeassistant.config] boom\n" });
+    expect(await checkConfig(dir, DIGEST, { execFile: logError })).toMatchObject({
+      valid: false,
+      exitCode: 0,
+      reason: "ha_config_invalid: 2026-01-01 ERROR (MainThread) [homeassistant.config] boom",
+    });
+
+    const noBinary = fakeExec(() =>
+      Object.assign(new Error("Command failed"), { code: 127, stdout: "", stderr: "exec: \"python\": executable file not found\n" }),
+    );
+    const r127 = await checkConfig(dir, DIGEST, { execFile: noBinary.execFile });
+    expect(r127.valid).toBe(false);
+    expect(r127.ran).toBe(false);
+    expect(r127.reason).toMatch(/^check_config:docker_failed \(exit 127\)/);
+
+    const unprepared = fakeExec(() => new Error("docker must not be called"));
+    expect(await checkConfig(join(tempDir(), "missing"), DIGEST, { execFile: unprepared.execFile })).toMatchObject({
+      ran: false,
+      reason: "check_config:runtime_dir_not_prepared",
+    });
+    expect(unprepared.calls).toEqual([]);
+  });
+
+  it("containerLogs returns stdout and stderr of docker logs <id>", async () => {
+    const { execFile, calls } = fakeExec(() => ({ stdout: "out line\n" }));
+    const withErr: ExecFileFn = async (file, args, opts) => {
+      await execFile(file, args, opts);
+      return { stdout: "out line\n", stderr: "err line\n" };
+    };
+    const r = await containerLogs(CONTAINER_ID, { execFile: withErr });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.output).toContain("out line");
+    expect(r.output).toContain("err line");
+    expect(calls).toEqual([{ file: "docker", args: ["logs", CONTAINER_ID] }]);
+    expect(await containerLogs(null, { execFile })).toEqual({ ok: false, reason: "logs:invalid_container_id" });
+  });
+});
+
+describe("docker.mjs: waitForReady waits for RUNNING, the automation component and the expected automations", () => {
+  interface ReadyScript {
+    /** `/api/config` `state` per call (the last one repeats). */
+    states?: string[];
+    /** `/api/config` calls before `automation` is in `components`. */
+    componentAfter?: number;
+    /** `/api/states` calls before each id appears (Infinity: never). */
+    entityAfter?: Record<string, number>;
+  }
+  function readyFetch(ids: string[], script: ReadyScript) {
+    const log: string[] = [];
+    let configCalls = 0;
+    let statesCalls = 0;
+    const fetch: FetchFn = async (url) => {
+      const path = url.slice("http://127.0.0.1:8123".length);
+      log.push(path);
+      if (path === "/api/") return { status: 200, json: async () => ({ message: "API running." }) };
+      if (path === "/api/config") {
+        const n = configCalls++;
+        const states = script.states ?? ["RUNNING"];
+        const state = states[Math.min(n, states.length - 1)];
+        const components = n >= (script.componentAfter ?? 0) ? ["api", "automation", "http"] : ["api", "http"];
+        return { status: 200, json: async () => ({ version: "2026.11.3", state, components }) };
+      }
+      if (path === "/api/states") {
+        const n = statesCalls++;
+        const body = ids
+          .filter((id) => n >= (script.entityAfter?.[id] ?? 0))
+          .map((id) => ({ entity_id: `automation.${id}_entity`, state: "on", attributes: { id } }));
+        return { status: 200, json: async () => body };
+      }
+      return { status: 404, json: async () => null };
+    };
+    return { fetch, log };
+  }
+  const IDS = ["a_first", "b_second", "reporter"];
+
+  it("STARTING then RUNNING: returns only after /api/config reports RUNNING", async () => {
+    const f = readyFetch(IDS, { states: ["NOT_RUNNING", "STARTING", "STARTING", "RUNNING"] });
+    const r = await waitForReady(60_000, { fetch: f.fetch, ...fakeClock(), pollMs: 1000, token: TOKEN, expectedAutomationIds: IDS });
+    expect(r).toEqual({ ok: true, haVersion: "2026.11.3" });
+    // checkApi's /api/config read (NOT_RUNNING), then three polls until RUNNING, then one states read.
+    expect(f.log.filter((p) => p === "/api/config")).toHaveLength(4);
+    expect(f.log.at(-1)).toBe("/api/states");
+  });
+
+  it("a late automation component and a late automation entity are waited for", async () => {
+    const f = readyFetch(IDS, { componentAfter: 4, entityAfter: { reporter: 3 } });
+    const r = await waitForReady(60_000, { fetch: f.fetch, ...fakeClock(), pollMs: 1000, token: TOKEN, expectedAutomationIds: IDS });
+    expect(r.ok).toBe(true);
+    expect(f.log.filter((p) => p === "/api/config")).toHaveLength(5);
+    expect(f.log.filter((p) => p === "/api/states")).toHaveLength(4);
+  });
+
+  it("an expected automation that never appears gives automations_not_loaded naming it", async () => {
+    const clock = fakeClock();
+    const start = clock.now();
+    const f = readyFetch(IDS, { entityAfter: { b_second: Infinity } });
+    const r = await waitForReady(20_000, { fetch: f.fetch, ...clock, pollMs: 1000, token: TOKEN, expectedAutomationIds: IDS });
+    expect(r).toEqual({ ok: false, reason: "automations_not_loaded: missing b_second" });
+    expect(clock.now() - start).toBeGreaterThanOrEqual(20_000);
+  });
+
+  it("a state that never becomes RUNNING gives ha_not_running; a component that never loads gives automations_not_loaded", async () => {
+    const f = readyFetch(IDS, { states: ["STARTING"] });
+    const r = await waitForReady(20_000, { fetch: f.fetch, ...fakeClock(), pollMs: 1000, token: TOKEN, expectedAutomationIds: IDS });
+    expect(r).toEqual({ ok: false, reason: "ha_not_running (last state STARTING)" });
+    expect(f.log).not.toContain("/api/states");
+    expect(JSON.stringify(r)).not.toContain(TOKEN);
+
+    const g = readyFetch(IDS, { componentAfter: Infinity });
+    const r2 = await waitForReady(20_000, { fetch: g.fetch, ...fakeClock(), pollMs: 1000, token: TOKEN, expectedAutomationIds: IDS });
+    expect(r2).toEqual({ ok: false, reason: "automations_not_loaded: component automation not in /api/config components" });
+  });
+
+  it("one time limit covers the whole wait (API, RUNNING and entities)", async () => {
+    const clock = fakeClock();
+    const start = clock.now();
+    const f = readyFetch(IDS, { states: ["STARTING", "STARTING", "STARTING", "RUNNING"], entityAfter: { a_first: Infinity } });
+    const r = await waitForReady(10_000, { fetch: f.fetch, ...clock, pollMs: 1000, token: TOKEN, expectedAutomationIds: IDS });
+    expect(r).toEqual({ ok: false, reason: "automations_not_loaded: missing a_first" });
+    const elapsed = clock.now() - start;
+    expect(elapsed).toBeGreaterThanOrEqual(10_000);
+    expect(elapsed).toBeLessThan(10_000 + 1000 + 1);
   });
 });
 

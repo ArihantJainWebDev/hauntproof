@@ -17,6 +17,8 @@ export declare const RUN_FILES: Readonly<{
   haTraces: "ha-traces/";
   generated: "generated/";
   scenario: "scenario/";
+  haCheckConfig: "ha-check-config.txt";
+  haContainerLog: "ha-container-log.txt";
 }>;
 
 /** Every dependency is optional; the defaults are the real ones. */
@@ -47,7 +49,7 @@ export interface OrchestrateDeps {
   baseUrl?: string;
   /** Defaults to the base URL with `ws` scheme and `/api/websocket`. */
   wsUrl?: string;
-  /** Each readiness phase; defaults to DEFAULT_STARTUP_TIMEOUT_MS. */
+  /** The onboarding wait, and the whole readiness wait after onboarding; defaults to DEFAULT_STARTUP_TIMEOUT_MS. */
   startupTimeoutMs?: number;
   /** Readiness poll interval passed to docker.mjs. */
   pollMs?: number;
@@ -55,7 +57,32 @@ export interface OrchestrateDeps {
   wsTimeoutMs?: number;
   /** Recorded as `ha.json` `nodeVersion`; defaults to process.version. */
   nodeVersion?: string;
+  /** Host identity scrubbed from saved logs and lines; defaults to `node:os` homedir(), userInfo().username, hostname(). */
+  host?: PrivacyHost;
+  /** Onboarding owner password source; defaults to 24 random bytes as base64url. Memory only. */
+  password?: () => string;
 }
+
+export interface PrivacyHost {
+  homedir?: string;
+  username?: string;
+  hostname?: string;
+}
+
+export interface PrivacyIds extends PrivacyHost {
+  haUsername?: string;
+  haDisplayName?: string;
+}
+
+export declare const PRIVACY_PLACEHOLDERS: Readonly<{
+  userPath: "<USER_PATH>";
+  hostname: "<HOSTNAME>";
+  haUser: "<HA_USER>";
+  osUser: "<REDACTED>";
+}>;
+
+/** Replaces the home path, OS user name, hostname and onboarding owner name in `text`. Pure. */
+export declare function makePrivacyScrubber(ids: PrivacyIds): (text: string) => string;
 
 export interface RunScenarioResult {
   /** True only when the Run completed and `ha.json` was written. */

@@ -103,7 +103,7 @@ TEAM RULES (apply to every task):
 
   - [x] 3.2 Implement `validation/src/haConfig.mjs`
     - `renderHaConfig(def)` → `{ ok: true, config: { configurationYaml, automationsYaml, sensorReporterYaml? } }`, rendered as text with no YAML package; a lux Scenario missing its light, ambient or lux Helper returns `{ ok: false, error: { code: "missing_helper", role } }` and one missing `lightContributionLux` or `reportIntervalMs` returns `{ ok: false, error: { code: "missing_param", param } }` (never thrown)
-    - `configurationYaml`: `http:`, `api:`, `websocket_api:`, `logger` (default `warning`), `recorder` (`commit_interval: 1`), `automation: !include automations.yaml`; for `usesLux` also `automation sensor_reporter: !include sensor_reporter.yaml`; `input_boolean`/`input_number` blocks for exactly the definition's Helpers with `initial` (`on`/`off` → `true`/`false`, numbers as numbers) and `min`/`max`/`step`; no `default_config:`
+    - `configurationYaml`: `http:`, `api:`, `websocket_api:`, `logger` (default `warning`; `logs:` `homeassistant.setup`, `homeassistant.config`, `homeassistant.components.automation` at `info`), `recorder` (`commit_interval: 1`), `automation: !include automations.yaml`; for `usesLux` also `automation sensor_reporter: !include sensor_reporter.yaml`; `input_boolean`/`input_number` blocks for exactly the definition's Helpers with `initial` (`on`/`off` → `true`/`false`, numbers as numbers) and `min`/`max`/`step`; no `default_config:`
     - `automationsYaml` = `def.automationsYaml` unchanged; `sensorReporterYaml` only when `usesLux`: `id: sensor_reporter`, `mode: restart`, `trace.stored_traces` from the definition, state triggers on the `light` and `ambient` Helpers, `delay` = `reportIntervalMs`, `input_number.set_value` on the `lux` Helper with value = ambient + (`lightContributionLux` if light is `on` else 0); all numbers and IDs read from the definition
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.7, 4.1, 4.2, 4.3, 4.4_
 
@@ -319,9 +319,11 @@ TEAM RULES (apply to every task):
   - [x] 10.2 Implement `validation/scripts/lib/docker.mjs`
     - Injectable deps `{ execFile, fetch, now, sleep }`; Docker through `execFile` with argument arrays only
     - `resolveDigest(env, deps)`: reuse a real `HP_HA_DIGEST`; otherwise `docker pull ghcr.io/home-assistant/home-assistant:stable`, `docker inspect --format "{{index .RepoDigests 0}}"`, extract `sha256:...`, store with `writeEnvVar`
-    - `startContainer(runtimeDir, digest, deps)`: fail if `runtimeDir` exists; create it; `docker run -d --rm -p 127.0.0.1:8123:8123 -v <abs runtimeDir>:/config ghcr.io/home-assistant/home-assistant@<digest>`; `stopContainer(id)`: `docker rm -f`, safe twice
-    - `waitForReady(timeoutMs, deps)`: poll `GET /api/onboarding` until a JSON step list; after onboarding check `GET /api/` and read `version` from `GET /api/config`; timeout → `{ ok: false, reason }`
-    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.6, 8.5, 12.7, 17.9_
+    - `prepareRuntimeDir(runtimeDir, configFiles)`: fail if `runtimeDir` exists (never reused); create it and write the Generated_HA_Config; `startContainer(runtimeDir, digest, deps)`: require a prepared directory; `docker run -d --rm -p 127.0.0.1:8123:8123 -v <abs runtimeDir>:/config ghcr.io/home-assistant/home-assistant@<digest>`; `stopContainer(id)`: `docker rm -f`, safe twice
+    - `checkConfig(runtimeDir, digest, deps)`: `docker run --rm -v <abs runtimeDir>:/config --entrypoint python <image>@<digest> -m homeassistant --script check_config -c /config`; invalid on a non-zero exit, a `Failed config` / `Invalid config` line or an `ERROR` / `CRITICAL` line → `ha_config_invalid: <first error line>`; Docker's own exit codes 125–127 → `check_config:docker_failed`; returns the raw output for the caller to redact and save
+    - `containerLogs(id, deps)`: `docker logs <id>` stdout and stderr, never throws
+    - `waitForReady(timeoutMs, deps)`: poll `GET /api/onboarding` until a JSON step list; after onboarding, under one time limit: `GET /api/` and `version` from `GET /api/config`; then `GET /api/config` until `state` `RUNNING` with `automation` in `components`; then `GET /api/states` until every `deps.expectedAutomationIds` entry is the `attributes.id` of an `automation.*` entity; timeout → `ha_not_running (...)` or `automations_not_loaded: missing <ids>`
+    - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 3.6, 8.5, 12.7, 17.9_
 
   - [x] 10.3 Implement `validation/scripts/lib/onboard.mjs`
     - `POST /api/onboarding/users` → `auth_code`; `POST /auth/token` (form-encoded, `authorization_code`, `client_id` `http://127.0.0.1:8123/`) → access token in memory; WebSocket `auth`, `auth_ok`, `auth/long_lived_access_token` (`client_name` `hauntproof-validation`) → HA_Token written with `writeEnvVar("HP_HA_TOKEN", ...)`
@@ -345,7 +347,9 @@ TEAM RULES (apply to every task):
 
   - [x] 10.7 Write unit tests for env, Docker and onboarding in `validation/test/haLifecycle.test.ts`
     - Injected fakes only, no Docker or network: `requireToken` with no `.env` returns the variable name only; the `docker run` argument array binds `127.0.0.1:8123` and references `@sha256:`; RepoDigests parsing; a recorded digest is reused; onboarding request bodies and a mismatched response shape return the failing step; the startup timeout path returns `failed`; no message contains the token
-    - _Requirements: 2.2, 2.4, 2.5, 2.6, 3.8, 17.2, 17.3_
+    - `prepareRuntimeDir` refuses an existing directory and `startContainer` an unprepared one; the `check_config` argument array; a non-zero exit, a `Failed config` / `Invalid config` line or an `ERROR` line is `ha_config_invalid`, exit 127 is `check_config:docker_failed`; `containerLogs` returns stdout and stderr
+    - `waitForReady`: `STARTING` then `RUNNING`; a late `automation` component and a late expected automation are waited for; an expected automation that never appears gives `automations_not_loaded` naming it; a state never `RUNNING` gives `ha_not_running`; one time limit covers all phases
+    - _Requirements: 2.2, 2.4, 2.5, 2.6, 2.7, 3.8, 17.2, 17.3_
 
   - [x] 10.8 Write unit tests for the Driver, Capture and traces in `validation/test/driverCapture.test.ts`
     - Fake `fetch`, fake WebSocket and fake clock: no stimulus before the subscription result; calls are issued exactly at the `schedule` `atMs` values and the window ends at `schedule.endMs`; lateness over 250 ms warns; a 500 response applies the Safety_Stop and fails the Run; the Safety_Stop fires once with the first condition's reason; `automation.turn_off` uses `entity_id: all`; T0 context matching; auth messages absent from the Raw_Capture; an early close fails; the trace-count warning names both counts
@@ -354,10 +358,12 @@ TEAM RULES (apply to every task):
 
 - [x] 11. Wire the HA run command
   - [x] 11.1 Implement `validation/scripts/lib/orchestrate.mjs`
-    - `runScenarioOnHa(id, deps)`: `loadScenario`; `toEnvCommands` (unmapped stimulus → no container, report the error); `nextRunDir`; `resolveDigest`; `renderHaConfig` (an error value → no container, report the error) into a fresh `ha-runtime/<scenario>/run-<n>/config`; `startContainer`; `waitForReady`; onboarding; `requireToken`; HA_Version; list automations; `enableAutomations` (on `automations_not_on` the Run is `failed`, no Capture subscription and no stimulus); Capture subscribe; `runSchedule`; `fetchTraces`; teardown in `finally` (Safety_Stop then `stopContainer`)
-    - Write through `writeRunFile`: `ha.json` (schema `hauntproof.ha-run/1` with `scenarioSha256`, status, reason, digest, version, `git rev-parse HEAD`, `process.version`, T0, `finishedAtIso`, `windowEndMs`, Driver calls, `automationsOn` record, Safety_Stop record, `flipsSeen`, warnings, file paths), `raw-capture.json`, `ha-traces/`, `generated/`, `scenario/`; a `secret_in:<name>` result sets the Run `failed` with the file name; a failed Run still writes `ha.json`
+    - `runScenarioOnHa(id, deps)`: `loadScenario`; `toEnvCommands` (unmapped stimulus → no container, report the error); `nextRunDir`; `resolveDigest`; `renderHaConfig` (an error value → no container, report the error); `prepareRuntimeDir` (a fresh `ha-runtime/<scenario>/run-<n>/config`); `checkConfig` (output saved redacted as `ha-check-config.txt`; `ha_config_invalid` → no HA container); `startContainer`; `waitForOnboarding`; onboarding; `requireToken`; `waitForReady` with `expectedAutomationIds(config)` (HA_Version, RUNNING, every expected automation; `ha_not_running` / `automations_not_loaded`); list automations; `enableAutomations` (on `automations_not_on` the Run is `failed`, no Capture subscription and no stimulus); Capture subscribe; `runSchedule`; `fetchTraces`; teardown in `finally` (Safety_Stop, then `containerLogs` saved redacted as `ha-container-log.txt`, then `stopContainer`), on completed and failed Runs
+    - Write through `writeRunFile`: `ha.json` (schema `hauntproof.ha-run/1` with `scenarioSha256`, status, reason, digest, version, `git rev-parse HEAD`, `process.version`, T0, `finishedAtIso`, `windowEndMs`, Driver calls, `automationsOn` record, Safety_Stop record, `flipsSeen`, warnings, file paths including `haCheckConfig` and `haContainerLog` when written), `raw-capture.json`, `ha-traces/`, `generated/`, `scenario/`, `ha-check-config.txt`, `ha-container-log.txt`; a `secret_in:<name>` result sets the Run `failed` with the file name; a failed Run still writes `ha.json`
+    - The generated `configuration.yaml` `logger` keeps `default: warning` and adds `logs:` with `homeassistant.setup`, `homeassistant.config` and `homeassistant.components.automation` at `info`
     - Every console line passes through `redact`
-    - _Requirements: 1.5, 1.8, 2.6, 3.6, 6.10, 8.5, 8.6, 8.8, 9.5, 12.1, 12.2, 12.3, 12.9, 12.10, 13.1, 14.1, 17.2, 17.3, 17.5_
+    - Privacy scrubber (`makePrivacyScrubber`, design "Privacy scrubber"): the saved `ha-container-log.txt` and `ha-check-config.txt`, the `ha.json` warnings and reason, and console lines have the user home path replaced with `<USER_PATH>`, the OS user name with `<REDACTED>`, the hostname with `<HOSTNAME>` (from `node:os`, injectable as `deps.host`) and the onboarding owner username and display name with `<HA_USER>`; the onboarding password is generated in the orchestration (injectable as `deps.password`) and redacted as a Run secret
+    - _Requirements: 1.5, 1.8, 2.6, 2.7, 2.8, 3.6, 6.10, 8.5, 8.6, 8.8, 9.5, 12.1, 12.2, 12.3, 12.9, 12.10, 13.1, 14.1, 17.2, 17.3, 17.5_
 
   - [x] 11.2 Implement `validation/scripts/run-ha.mjs`
     - Argument `s1 | s2-single | s2-restart | s3 | all` (from `listP0()`); calls `runScenarioOnHa` with real `execFile`, `fetch`, `WebSocket` and clock; prints a redacted one-line result per Run (path, status, reason); exit 1 when any Run failed
@@ -365,13 +371,16 @@ TEAM RULES (apply to every task):
 
   - [x] 11.3 Write unit tests for the orchestration in `validation/test/orchestrate.test.ts`
     - Injected fakes for Docker, HA and the clock: run numbering skips existing directories; a failed startup or capture writes `ha.json` with `failed` and a reason; teardown runs after an exception; an unmapped stimulus starts no container; the written `ha.json` passes the `verdict.ts` schema check and carries the Scenario_Hash, git commit and `windowEndMs` = `schedule.endMs`
-    - _Requirements: 2.6, 6.10, 8.5, 9.5, 12.2, 12.3, 12.9, 14.1_
+    - Readiness: `/api/config` `STARTING` → `RUNNING` with `enableAutomations` only after RUNNING; the `automation` component missing until late (waits, then proceeds); an expected automation entity missing until late (waits) and never appearing (`automations_not_loaded` naming it); a state never `RUNNING` (`ha_not_running`)
+    - `check_config` runs in the pinned image before `docker run -d`; an error report gives `ha_config_invalid`, no `docker run -d` call and the redacted output saved; `docker logs` is saved before `docker rm -f` (order asserted) with the fake token redacted on completed and failed Runs; the generated `configuration.yaml` holds the logger block
+    - Privacy: a fake homedir, user name, hostname, owner name and password planted in the fake `docker logs` and `check_config` output are saved as placeholders; a docker error quoting the runtime path is scrubbed in the `ha.json` reason; `makePrivacyScrubber` separator forms, case, word edges and POSIX homes
+    - _Requirements: 2.6, 2.7, 2.8, 6.10, 8.5, 9.5, 12.2, 12.3, 12.9, 14.1_
 
 - [x] 12. Checkpoint: harness complete
   - Run `pnpm verify` from the repository root. Ensure all tests pass, ask the user if questions arise.
   - Confirm `git status --porcelain -- packages/engine apps/web` is empty and that `.github/workflows/ci.yml` and the root `test` script invoke no `ha:*` script.
 
-- [~] 13. Real Runs: S1 (3 Runs, manual Docker execution)
+- [-] 13. Real Runs: S1 (3 Runs, manual Docker execution)
   - Docker Desktop running, `validation/.env` absent or holding only placeholders before the first Run; run `pnpm -F @hauntproof/validation run ha:run s1` three times (each on a fresh container), then `pnpm test`
   - First Run checks, read from the Run_Record only: the onboarding steps succeed on the pinned digest; HA accepts the `automation sensor_reporter:` include; `HP_HA_DIGEST` is written and reused by Runs 2 and 3; HA shows no ambient-only lux change at 2 s (OQ-12). If any check fails, stop and report the failing step before changing anything
   - Run `pnpm -F @hauntproof/validation run ha:scan-results`; commit only `validation/results/s1/run-*/` (never `validation/.env` or `validation/ha-runtime/`)

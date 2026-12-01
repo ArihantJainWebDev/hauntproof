@@ -6,6 +6,8 @@ export declare const CLIENT_ID: "http://127.0.0.1:8123/";
 export declare const CLIENT_NAME: "hauntproof-validation";
 export declare const TOKEN_LIFESPAN_DAYS: 365;
 export declare const DEFAULT_WS_TIMEOUT_MS: number;
+export declare const OWNER_USERNAME: "hauntproof";
+export declare const OWNER_NAME: "Hauntproof Validation";
 export declare const ONBOARDING_STEPS: readonly [
   "users",
   "auth_token",

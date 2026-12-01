@@ -78,6 +78,10 @@ function renderConfiguration(def) {
     "websocket_api:",
     "logger:",
     "  default: warning",
+    "  logs:",
+    "    homeassistant.setup: info",
+    "    homeassistant.config: info",
+    "    homeassistant.components.automation: info",
     "recorder:",
     "  commit_interval: 1",
     "automation: !include automations.yaml",
@@ -153,4 +157,26 @@ export function renderHaConfig(def) {
     config.sensorReporterYaml = reporter.yaml;
   }
   return { ok: true, config };
+}
+
+/** A top-level automation list item `- id: <id>` (plain, single- or double-quoted). */
+const TOP_LEVEL_ID_RE = /^- id:[ \t]*(?:"([^"\r\n]+)"|'([^'\r\n]+)'|([^\s#"']+))[ \t]*(?:#.*)?$/gm;
+
+/**
+ * The automation item ids HA must load for this Generated_HA_Config: every top-level `id`
+ * of `automationsYaml` and, for lux Scenarios, of `sensorReporterYaml`. Read from the
+ * rendered text, so the readiness wait expects exactly what HA was given. Sorted, unique.
+ * @param {GeneratedHaConfig} config
+ * @returns {string[]}
+ */
+export function expectedAutomationIds(config) {
+  /** @type {Set<string>} */
+  const ids = new Set();
+  for (const text of [config.automationsYaml, config.sensorReporterYaml ?? ""]) {
+    for (const m of text.matchAll(TOP_LEVEL_ID_RE)) {
+      const id = m[1] ?? m[2] ?? m[3];
+      if (id !== undefined) ids.add(id);
+    }
+  }
+  return [...ids].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }

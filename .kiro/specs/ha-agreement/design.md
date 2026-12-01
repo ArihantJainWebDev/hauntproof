@@ -93,7 +93,7 @@ The only link between the two sides is the Run_Record directory. The Sim_Side re
 ### Data flow and the HA_Run_File
 
 1. `scenario.mjs` loads `<id>.json` and `<id>.yaml`, validates the JSON shape, and computes `scenarioSha256 = sha256(jsonBytes ‖ yamlBytes)`.
-2. **HA_Side** (`node scripts/run-ha.mjs s1`): `haConfig.mjs` renders the Generated_HA_Config; the lifecycle starts a fresh container; the Driver turns every automation on and confirms it (`enableAutomations`); the Capture subscribes; the Driver issues `schedule.stimuli` and waits until `schedule.endMs` after T0 (or the Safety_Stop); HA_Traces are fetched; `runRecord.mjs` writes the files below; teardown runs in `finally`.
+2. **HA_Side** (`node scripts/run-ha.mjs s1`): `haConfig.mjs` renders the Generated_HA_Config; the lifecycle writes it into a fresh runtime directory, validates it with HA's `check_config` in the pinned image, starts a fresh container and waits until HA is RUNNING with every expected automation loaded; the Driver turns every automation on and confirms it (`enableAutomations`); the Capture subscribes; the Driver issues `schedule.stimuli` and waits until `schedule.endMs` after T0 (or the Safety_Stop); HA_Traces are fetched; `runRecord.mjs` writes the files below; teardown runs in `finally`.
 3. **Sim_Side** (`pnpm test`): `agreement.test.ts`, per Scenario, builds the Hauntproof_Parameters with `simParams.ts`, runs `runner.ts`, then for every `run-<n>/ha.json`: checks the schema and the `scenarioSha256`, normalises `raw-capture.json` and the Hauntproof_Trace, compares, and writes `hauntproof-trace.json`, `hauntproof-parameters.json` and `comparison.json` into that run directory. It then derives Verdicts, reads `classification.json` and `validation/secret-scan.json`, and writes `REPORT.md` and `summary.json`.
 
 `ha.json` (written by the HA_Side, stable key order, schema `hauntproof.ha-run/1`):
@@ -105,7 +105,7 @@ The only link between the two sides is the Run_Record directory. The Sim_Side re
   "run": 1,
   "scenarioSha256": "…",              // Req 12.9; mismatch → not completed, reason scenario_changed
   "status": "completed",              // or "failed"
-  "statusReason": null,               // e.g. "startup_timeout", "onboarding:auth_token", "automations_not_on", "driver:500", "ws_closed@12345", "secret_in:raw-capture.json"
+  "statusReason": null,               // e.g. "ha_config_invalid: …", "startup_timeout", "onboarding:auth_token", "ha_not_running (…)", "automations_not_loaded: missing …", "automations_not_on", "driver:500", "ws_closed@12345", "secret_in:raw-capture.json"
   "imageDigest": "sha256:…",          // Req 2.2
   "haVersion": "2026.x.y",            // Req 2.3
   "gitCommit": "…",                   // git rev-parse HEAD at Run time, Req 12.3
@@ -125,10 +125,16 @@ The only link between the two sides is the Run_Record directory. The Sim_Side re
     "rawCapture": "raw-capture.json", // or raw-capture.json.gz (Req 12.8)
     "haTraces": "ha-traces/",
     "generated": "generated/",        // configuration.yaml, automations.yaml, sensor_reporter.yaml
-    "scenario": "scenario/"           // copies of <id>.json and <id>.yaml
+    "scenario": "scenario/",          // copies of <id>.json and <id>.yaml
+    "haCheckConfig": "ha-check-config.txt",  // redacted check_config output, when it ran (Req 2.7)
+    "haContainerLog": "ha-container-log.txt" // redacted `docker logs`, when a container ran (Req 2.8)
   }
 }
 ```
+
+The two `.txt` files are plain text (not `.log`, which `validation/.gitignore` ignores), written through `writeRunFile` after every secret is redacted, and listed in `files` only when written.
+
+**Privacy scrubber.** Before it is saved, the text of both `.txt` files, the `ha.json` `warnings` and `statusReason`, and every console line pass through `makePrivacyScrubber` (`scripts/lib/orchestrate.mjs`) after `redact`. It replaces the user home path in any separator form (`C:\Users\<u>`, `C:/Users/<u>`, JSON-escaped `C:\\Users\\<u>`, `/c/Users/<u>`, `/mnt/c/Users/<u>`, `\Users\<u>`; case-insensitive) with `<USER_PATH>`, the OS user name as a whole word with `<REDACTED>`, the hostname as a whole word with `<HOSTNAME>`, and the onboarding owner username and display name (`OWNER_USERNAME`, `OWNER_NAME` from `onboard.mjs`) with `<HA_USER>`; a package name, a path segment or `hauntproof-validation` is not the username and stays. The identity comes from `node:os` `homedir()`, `userInfo().username` and `hostname()`, injectable as `deps.host`. The onboarding owner password is generated in the orchestration (memory only, injectable as `deps.password`), joins the Run's secrets and is redacted as `[REDACTED]`. Raw_Capture, HA_Traces, the Generated_HA_Config and the Scenario copies are not scrubbed: they feed the comparison and hold no host identity.
 
 `safetyStop.reason` is one of `schedule_end`, `timeout_30s`, `flips_20`, `error`. A `failed` Run still writes `ha.json` (with whatever fields are known) whenever the run directory exists, so the failure is visible to the Report (Requirement 13.4). The Agreement_Test treats a file that does not match this schema as a test failure (Requirement 15.10).
 
@@ -472,6 +478,10 @@ api:
 websocket_api:
 logger:
   default: warning
+  logs:          # integration setup and automation loading show in ha-container-log.txt
+    homeassistant.setup: info
+    homeassistant.config: info
+    homeassistant.components.automation: info
 recorder:        # bounded history so HA_Trace retrieval and the capture window are clean
   commit_interval: 1
 automation: !include automations.yaml
@@ -584,8 +594,11 @@ It calls `createEnvironmentModel(hp.layout, hp.assumptions)` (enabled for S1, di
 ```js
 // scripts/lib/docker.mjs — each function takes injectable deps { execFile, fetch, now, sleep } for tests
 /** @returns {Promise<{ ok: true, digest: string } | { ok: false, reason: string }>} */ export async function resolveDigest(env, deps) {}
-/** @returns {Promise<{ ok: true, containerId: string } | { ok: false, reason: string }>} */ export async function startContainer(runtimeDir, digest, deps) {}
-/** @returns {Promise<{ ok: true, haVersion: string } | { ok: false, reason: string }>} */ export async function waitForReady(timeoutMs, deps) {}
+/** @returns {{ ok: true, runtimeDir: string } | { ok: false, reason: string }} fails when the dir exists */ export function prepareRuntimeDir(runtimeDir, configFiles) {}
+/** @returns {Promise<{ ran: boolean, valid: boolean, exitCode: number|null, output: string, errorLines: string[], reason: string|null }>} */ export async function checkConfig(runtimeDir, digest, deps) {}
+/** @returns {Promise<{ ok: true, containerId: string } | { ok: false, reason: string }>} requires a prepared dir */ export async function startContainer(runtimeDir, digest, deps) {}
+/** @returns {Promise<{ ok: true, haVersion: string } | { ok: false, reason: string }>} deps.token, deps.expectedAutomationIds */ export async function waitForReady(timeoutMs, deps) {}
+/** @returns {Promise<{ ok: true, output: string } | { ok: false, reason: string }>} */ export async function containerLogs(containerId, deps) {}
 /** @returns {Promise<void>} safe to call twice */ export async function stopContainer(containerId, deps) {}
 ```
 
@@ -593,9 +606,13 @@ Docker is called through `node:child_process` `execFile` with argument arrays, n
 
 **Digest resolution and recording (Requirement 2).** `docker pull ghcr.io/home-assistant/home-assistant:stable`, then `docker inspect --format '{{index .RepoDigests 0}}' ghcr.io/home-assistant/home-assistant:stable` yields `ghcr.io/home-assistant/home-assistant@sha256:…`. The `sha256:…` is the Image_Digest, recorded in the Run_Record (2.2) and written once to `validation/.env` as `HP_HA_DIGEST`; every later Run of the set runs that exact `…@sha256:…` reference (2.4). The container runs from the digest, not the `stable` tag.
 
-**Run.** `docker run -d --rm -p 127.0.0.1:8123:8123 -v <abs runDir>:/config <digest>`. The port is published on loopback only (Requirement 2.5). `runDir` is `validation/ha-runtime/<scenario>/run-<n>/config`, freshly created and holding the Generated_HA_Config, so each Run is a fresh container with no automation runs, HA_Traces or history from an earlier Run (Requirement 3.6). The runtime directory (including HA's `.storage`, which holds auth data) is under the gitignored `ha-runtime/` (Requirement 17.9).
+**Runtime directory.** `prepareRuntimeDir` creates `validation/ha-runtime/<scenario>/run-<n>/config` and writes the Generated_HA_Config into it. It refuses a directory that already exists, so no Run reuses state from an earlier one (Requirement 3.6); it is the only place a runtime directory is created. The runtime directory (including HA's `.storage`, which holds auth data) is under the gitignored `ha-runtime/` (Requirement 17.9).
 
-**Wait-for-ready.** Poll `GET http://127.0.0.1:8123/api/onboarding` (unauthenticated) until it returns a JSON step list, then after onboarding `GET /api/` with the token until it returns `{"message":"API running."}`, reading `HA_Version` from `GET /api/config`’s `version` field (Requirement 2.3). If not ready within the configured startup timeout, stop the Run, record status `failed` with the reason, and produce no comparison result (Requirement 2.6).
+**check_config (Requirement 2.7).** Before HA starts, the harness runs HA's own config check in the same pinned image on that directory: `docker run --rm -v <abs runDir>:/config --entrypoint python ghcr.io/home-assistant/home-assistant@<digest> -m homeassistant --script check_config -c /config` (argument array). Its stdout and stderr are redacted and saved as `ha-check-config.txt`. Rule: the config is invalid when the script exits non-zero (it exits with the number of failed integrations), or any output line starts with `Failed config` / `Invalid config`, or carries an `ERROR` / `CRITICAL` log level. An invalid config fails the Run with `ha_config_invalid: <first error line>`, the error lines go to `warnings`, and no HA container is started. Docker's own exit codes (125, 126, 127, for example a missing entrypoint binary) fail the Run with `check_config:docker_failed (exit <n>)`, since they say nothing about the config.
+
+**Run.** `startContainer` requires a prepared directory (one holding `configuration.yaml`) and runs `docker run -d --rm -p 127.0.0.1:8123:8123 -v <abs runDir>:/config <digest>`. The port is published on loopback only (Requirement 2.5). Each Run is a fresh container with no automation runs, HA_Traces or history from an earlier Run (Requirement 3.6).
+
+**Wait-for-ready.** Poll `GET http://127.0.0.1:8123/api/onboarding` (unauthenticated) until it returns a JSON step list (its own startup timeout). After onboarding, `waitForReady` runs under one time limit (the same configured startup timeout, `DEFAULT_STARTUP_TIMEOUT_MS`, 180 s) for all of its phases: (1) `GET /api/` with the token until `{"message":"API running."}`, reading `HA_Version` from `GET /api/config`’s `version` field (Requirement 2.3); (2) `GET /api/config` until `state` is `RUNNING` and `components` includes `automation`; (3) `GET /api/states` until every expected automation exists, matched by `attributes.id` of the `automation.*` entities. The expected ids are the top-level `id`s of the rendered `automations.yaml` plus, for lux Scenarios, the rendered `sensor_reporter.yaml` (`expectedAutomationIds` in `haConfig.mjs`), so no id is a literal. Phases 2 and 3 exist because HA answers `/api/` while it is still starting: S1 run-1 called `automation.turn_on` before the automation integration was set up and got HTTP 400 (unknown service) with no `automation.*` entity. On timeout the Run is `failed` with `ha_not_running (last state <state>)` when HA never reported RUNNING, or `automations_not_loaded: missing <ids>` (or `automations_not_loaded: component automation not in /api/config components`), and produces no comparison result (Requirement 2.6). Only then is `enableAutomations` called.
 
 **Onboarding and token (Requirement 3.8).** Verified against HA `core` `dev`; the first real Run must confirm it against the pinned version before any success is claimed:
 
@@ -605,7 +622,7 @@ Docker is called through `node:child_process` `execFile` with argument arrays, n
 
 `client_id` and `redirect_uri` are `http://127.0.0.1:8123/` (IndieAuth verifies them against the request host). The HA_Token is kept in memory for the Run and written to `validation/.env` as `HP_HA_TOKEN` (Requirements 3.8, 17.1); it is never logged (17.3). The short-lived `access_token`/`refresh_token` stay in memory only. **No success is assumed**: if any step's response shape differs from the above on the pinned version, the Run records status `failed` with the failing step, and the design is corrected before claiming onboarding works.
 
-**Teardown.** On any Run end after the container started, apply the Safety_Stop then `docker rm -f <containerId>` (Requirements 8.5, teardown). `--rm` plus an explicit `rm -f` covers crashes.
+**Teardown.** On any Run end after the container started (completed or failed), apply the Safety_Stop, then save `docker logs <containerId>` (stdout and stderr, every secret redacted, host identity and onboarding owner scrubbed, see "Privacy scrubber") as `ha-container-log.txt` (Requirement 2.8), then `docker rm -f <containerId>` (Requirements 8.5, teardown). The log is read before the removal because the container runs with `--rm` and its log is gone afterwards. `--rm` plus an explicit `rm -f` covers crashes.
 
 ### Driver (HA_Side)
 
@@ -852,7 +869,7 @@ Reflection to remove redundancy: 11.12 (reflexivity) and 11.13 (symmetry) are di
 The harness follows the engine's rule that expected failures are returned as values, not thrown; only genuinely unexpected errors propagate.
 
 - **Generator:** no Generator part throws on a malformed definition. An unmapped stimulus returns `{ ok: false, error: { code: "unmapped_stimulus", stimulus } }`; a lux Scenario without `params.ambientLevel` returns `{ ok: false, error: { code: "missing_ambient_level" } }`, and one whose level is not in `AMBIENT_LEVEL_NAMES` returns `{ ok: false, error: { code: "unknown_ambient_level", level } }`. `toEnvCommands`, `toServiceCalls` and `buildSimParams` pass these through unchanged. `renderHaConfig` returns `{ ok: false, error: { code: "missing_helper", role } }` or `{ ok: false, error: { code: "missing_param", param } }` when a lux Scenario lacks its light, ambient or lux Helper, or `lightContributionLux` / `reportIntervalMs`. The Harness starts no Run for that Scenario (Requirement 6.10), and on the Sim_Side the Agreement_Test records the error code (and its detail) in `failures`, so the test fails. Bound violations on `createEnvironmentModel` (an `EnvError`) are surfaced as a failed Run with the error path.
-- **Docker/lifecycle:** a startup timeout, a non-ready instance, or a failed digest resolution records Run status `failed` with the reason and produces no comparison result (Requirements 2.6, 6 default). Teardown always runs (`docker rm -f`), even after a crash.
+- **Docker/lifecycle:** a `check_config` error report (`ha_config_invalid`, no HA container started), a startup timeout, a non-ready instance (`ha_not_running`, `automations_not_loaded`), or a failed digest resolution records Run status `failed` with the reason and produces no comparison result (Requirements 2.6, 2.7, 6 default). Teardown always runs (container log saved, then `docker rm -f`), even after a crash.
 - **Onboarding:** any step whose response shape differs from the verified mechanism records status `failed` naming the step; no token and no success are assumed.
 - **Missing token:** the harness stops before any HA API call and prints the missing variable name only (Requirement 17.2).
 - **Driver:** a non-2xx or connection failure stops the Run, applies the Safety_Stop and records status `failed` with the call and status (7.7); a late stimulus records a timing warning (7.8).
@@ -875,6 +892,7 @@ The harness follows the engine's rule that expected failures are returned as val
 - Report_Writer: Verdict derivation (`agree`/`disagree`/`not_run`) from synthetic Run_Records; the Summary N/M; refusal to finalise while the Results_Scan matches or the history scan is stale.
 - `claims:check`: a README number that disagrees with the Summary is reported; with Complete_Run_Sets for S1 and S2-single only (S2-restart no `ha.json`, S3 two completed Runs) the Summary has N = 2, M = 2, a trust-strip line "2/2" passes and "2/3" is reported.
 - `enableAutomations` with a fake HA: the `automation.turn_on` call with `entity_id: all` precedes the Capture subscription and the first stimulus; a fake HA whose automations start `off` (as after a Safety_Stop) has them `on` before the first stimulus; a fake HA that leaves one automation `off`, or returns 500, fails the Run with `automations_not_on` and no stimulus is sent.
+- Readiness, check_config and container logs with a fake HA and fake `execFile`: `/api/config` `STARTING` then `RUNNING` (`automation.turn_on` only after RUNNING); the `automation` component or an expected automation entity appearing late (waited for); an expected automation never appearing (`automations_not_loaded` naming it); a state never RUNNING (`ha_not_running`); a `check_config` error report (`ha_config_invalid`, no `docker run -d`, output saved); `docker logs` saved before `docker rm -f` with the token redacted on completed and failed Runs; the generated `configuration.yaml` holds the logger block.
 - Scenario loading: the four definitions load; a stimulus on an undeclared Helper, non-increasing `atMs` or `endMs` > 30000 returns an error value.
 - HA_Side helpers (`scripts/lib/*.mjs`) with injected fake `fetch`, `WebSocket`, clock and `execFile`: Driver timing from `schedule`, late warning, Safety_Stop once with the first reason, T0 context match, auth messages excluded, early close fails, onboarding step failure, loopback bind and `@sha256:` reference in the `docker run` arguments.
 - Agreement_Test behaviour: with an empty `results/` every Scenario is `not_run` and the test passes; a malformed `ha.json` fails; a changed `scenarioSha256` gives `scenario_changed`.
@@ -891,7 +909,7 @@ Because `.mjs` files have no type check (Decision D-1), every Shared_Helper is i
 | Requirement | Design element |
 |---|---|
 | 1 Package boundaries, runtime | Decision D-1; Package layout and import rules; Scripts and CI (`test` = `vitest --run`, `ha:run`, pinned devDeps incl. `@types/node`, no emit/`dist`); `validation/tsconfig.json` + root `typecheck` line + `.d.mts` siblings; `.mjs` HA_Side with built-in `fetch`/`WebSocket`; Shared_Helpers; `syntax.test.ts`, `boundaries.test.ts`; Node 22/24 |
-| 2 Pinned image, version | HA lifecycle: `resolveDigest` (pull + inspect RepoDigests), loopback bind, same digest per set, `waitForReady` reads HA_Version, startup timeout → failed |
+| 2 Pinned image, version | HA lifecycle: `resolveDigest` (pull + inspect RepoDigests), loopback bind, same digest per set, `waitForReady` reads HA_Version and waits for RUNNING + expected automations, startup timeout → failed, `check_config` before start, container log saved |
 | 3 HA config, Helpers | Generator `configuration.yaml` (explicit integrations, not `default_config`), `initial` values, bounds, unique ids, `stored_traces`, fresh container, automations bytes, onboarding + token to `.env` |
 | 4 Sensor_Reporter | Generator `sensor_reporter.yaml` (restart, 2 s delay, formula), HA-only include, omitted when no lux, Report substitution note |
 | 5 Scenario definitions | The four JSON + YAML Scenario_Definitions with helpers, params, Stimulus_Schedule (`endMs` 30000/20000/20000/12000), expected-from-HA-docs; `scenario.mjs` validation; probe-confirmed no Opaque nodes |

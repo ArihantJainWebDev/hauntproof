@@ -15,7 +15,7 @@ import { gunzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CaptureSocket } from "../scripts/lib/capture.mjs";
 import type { ExecFileFn, FetchResponseLike } from "../scripts/lib/docker.mjs";
-import { RUN_FILES, runScenarioOnHa } from "../scripts/lib/orchestrate.mjs";
+import { RUN_FILES, makePrivacyScrubber, runScenarioOnHa } from "../scripts/lib/orchestrate.mjs";
 import type { OrchestrateDeps, RunScenarioResult } from "../scripts/lib/orchestrate.mjs";
 import { readRunFile } from "../src/runRecord.mjs";
 import { SCENARIOS_DIR, listP0, loadScenario } from "../src/scenario.mjs";
@@ -39,6 +39,11 @@ const ACCESS_TOKEN = plantedJwt("orchestrate-test-access");
 const DIGEST = `sha256:${"ab".repeat(32)}`;
 const GIT_COMMIT = "a1b2c3d4e5".repeat(4);
 const CONTAINER_ID = "abcdef012345".repeat(2);
+
+/** Fake host identity injected into every Run; planted in the fake docker output below. */
+const FAKE_HOST = { homedir: "C:\\Users\\GhostUser", username: "GhostUser", hostname: "PUMPKIN-PC" };
+/** Fake onboarding owner password injected into every Run (the real one is random per Run). */
+const FAKE_PASSWORD = "fake-owner-pw-Zq81xY";
 
 function loadOk(id: string, dir?: string): ScenarioDefinition {
   const r = loadScenario(id, dir);
@@ -88,10 +93,18 @@ type Listener = (e: { data: unknown }) => void;
 interface FakeHaOptions {
   /** HTTP status of `GET /api/onboarding`; anything but 200 keeps HA "starting". */
   onboardingStatus?: number;
-  /** The first `GET /api/states` returns a response whose `status` throws. */
-  throwOnFirstStatesList?: boolean;
+  /** The n-th `GET /api/states` (1-based) returns a response whose `status` throws. */
+  throwOnStatesListCall?: number;
   /** The server closes the Capture socket right after the first stimulus. */
   closeCaptureAfterFirstStimulus?: boolean;
+  /** `GET /api/config` `state` per call (the last one repeats); default always RUNNING. */
+  configStates?: string[];
+  /** `GET /api/config` calls before `automation` is in `components` (Infinity: never). */
+  automationComponentAfter?: number;
+  /** One automation entity absent from `GET /api/states` until that call index (0-based; Infinity: never). */
+  hiddenAutomation?: { id: string; visibleFromCall: number };
+  /** `check_config` exits 1 with a `Failed config` report. */
+  checkConfigFails?: boolean;
 }
 
 class FakeSocket implements CaptureSocket {
@@ -140,11 +153,16 @@ class FakeHa {
   readonly helpers = new Map<string, string>();
   private stimulusCount = 0;
   private statesLists = 0;
+  private configCalls = 0;
+  /** What the last `GET /api/config` reported. */
+  lastConfig: { state: string; automationComponent: boolean } | null = null;
+  /** `lastConfig` at the moment of each `automation.turn_on` call. */
+  readonly configAtTurnOn: ({ state: string; automationComponent: boolean } | null)[] = [];
 
   constructor(
     private readonly clock: FakeClock,
     def: ScenarioDefinition,
-    private readonly opts: FakeHaOptions = {},
+    readonly opts: FakeHaOptions = {},
   ) {
     const ids = [...def.automationsYaml.matchAll(/^\s*-?\s*id:\s*"?([A-Za-z0-9_]+)"?/gm)].map((m) => m[1] as string);
     if (def.json.usesLux) ids.push("sensor_reporter");
@@ -220,10 +238,19 @@ class FakeHa {
     }
     if (!authorized) return reply(401, { message: "401: Unauthorized" });
     if (method === "GET" && path === "/api/") return reply(200, { message: "API running." });
-    if (method === "GET" && path === "/api/config") return reply(200, { version: HA_VERSION });
+    if (method === "GET" && path === "/api/config") {
+      const n = this.configCalls++;
+      const states = this.opts.configStates ?? ["RUNNING"];
+      const state = states[Math.min(n, states.length - 1)] as string;
+      const automationComponent = n >= (this.opts.automationComponentAfter ?? 0);
+      this.lastConfig = { state, automationComponent };
+      const components = ["api", "http", "input_boolean", "input_number", ...(automationComponent ? ["automation"] : [])];
+      return reply(200, { version: HA_VERSION, state, components });
+    }
     if (method === "GET" && path === "/api/states") {
+      const statesCall = this.statesLists;
       this.statesLists++;
-      if (this.opts.throwOnFirstStatesList === true && this.statesLists === 1) {
+      if (this.opts.throwOnStatesListCall === this.statesLists) {
         return {
           ok: true,
           get status(): number {
@@ -232,14 +259,18 @@ class FakeHa {
           json: async () => [],
         };
       }
-      const autos = [...this.automations].map(([entity_id, state]) => ({
-        entity_id,
-        state,
-        attributes: { id: entity_id.slice("automation.".length) },
-      }));
+      const hidden = this.opts.hiddenAutomation;
+      const autos = [...this.automations]
+        .map(([entity_id, state]) => ({
+          entity_id,
+          state,
+          attributes: { id: entity_id.slice("automation.".length) },
+        }))
+        .filter((a) => hidden === undefined || a.attributes.id !== hidden.id || statesCall >= hidden.visibleFromCall);
       const helpers = [...this.helpers].map(([entity_id, state]) => ({ entity_id, state, attributes: {} }));
       return reply(200, [...autos, ...helpers]);
     }
+    if (path === "/api/services/automation/turn_on") this.configAtTurnOn.push(this.lastConfig);
     if (path === "/api/services/automation/turn_on" || path === "/api/services/automation/turn_off") {
       if (entityIdAll) for (const k of this.automations.keys()) this.automations.set(k, path.endsWith("turn_on") ? "on" : "off");
       return reply(200, []);
@@ -282,11 +313,35 @@ interface ExecCall {
   args: readonly string[];
 }
 
+/** A line HA could print that quotes the token; the saved log must hold it redacted. */
+const LOG_LINE_WITH_TOKEN = `2026-01-01 12:00:00 WARNING (MainThread) [fake] header Authorization: Bearer ${TOKEN}`;
+/** Lines quoting the fake host identity, owner and password in the forms a log could use. */
+const LOG_LINES_WITH_HOST = [
+  "2026-01-01 12:00:01 INFO (MainThread) [fake] mount C:\\Users\\GhostUser\\hp\\ha-runtime\\s1\\run-1\\config:/config",
+  "2026-01-01 12:00:01 INFO (MainThread) [fake] json {\"dir\":\"C:\\\\Users\\\\ghostuser\\\\hp\"} posix /c/Users/GhostUser/hp and c:/users/ghostuser/hp",
+  "2026-01-01 12:00:01 INFO (MainThread) [fake] HOMEPATH \\Users\\GhostUser host pumpkin-pc user ghostuser",
+  `2026-01-01 12:00:01 INFO (MainThread) [fake] owner hauntproof (Hauntproof Validation) password=${FAKE_PASSWORD} client hauntproof-validation`,
+];
+const CHECK_CONFIG_OK = `Testing configuration at /config\nchecked on PUMPKIN-PC from C:/Users/GhostUser/hp\n`;
+const CHECK_CONFIG_FAILED = `Testing configuration at /config\nFailed config\n  automation: invalid trigger near ${TOKEN}\n`;
+
 function fakeExecFile(ha: FakeHa | null, calls: ExecCall[]): ExecFileFn {
   return async (file, args) => {
     calls.push({ file, args });
     ha?.timeline.push(`${file} ${args.join(" ")}`);
     if (file === "git" && args[0] === "rev-parse") return { stdout: `${GIT_COMMIT}\n`, stderr: "" };
+    if (file === "docker" && args[0] === "run" && args.includes("--entrypoint")) {
+      if (ha?.opts.checkConfigFails === true) {
+        throw Object.assign(new Error("Command failed: docker run"), { code: 1, stdout: CHECK_CONFIG_FAILED, stderr: "" });
+      }
+      return { stdout: CHECK_CONFIG_OK, stderr: "" };
+    }
+    if (file === "docker" && args[0] === "logs") {
+      return {
+        stdout: "",
+        stderr: `2026-01-01 12:00:00 INFO (MainThread) [homeassistant.setup] Setup of domain automation took 0.1 seconds\n${LOG_LINE_WITH_TOKEN}\n${LOG_LINES_WITH_HOST.join("\n")}\n`,
+      };
+    }
     if (file === "docker" && args[0] === "run") return { stdout: `${CONTAINER_ID}\n`, stderr: "" };
     if (file === "docker" && args[0] === "rm") return { stdout: `${CONTAINER_ID}\n`, stderr: "" };
     throw new Error(`unexpected command ${file} ${args.join(" ")}`);
@@ -340,6 +395,8 @@ function harness(def: ScenarioDefinition, opts: FakeHaOptions = {}, extra: Orche
     pollMs: 1000,
     wsTimeoutMs: 2000,
     nodeVersion: "v22.0.0",
+    host: FAKE_HOST,
+    password: () => FAKE_PASSWORD,
     ...extra,
   };
   return { root, resultsDir, runtimeRoot, envPath, clock, ha, exec, logs, deps };
@@ -374,6 +431,16 @@ function dockerCalls(h: Harness, sub: string): ExecCall[] {
   return h.exec.filter((c) => c.file === "docker" && c.args[0] === sub);
 }
 
+/** `docker run -d ...`: the HA container itself. */
+function haContainerRuns(h: Harness): ExecCall[] {
+  return dockerCalls(h, "run").filter((c) => c.args.includes("-d"));
+}
+
+/** `docker run --rm ... --entrypoint ... check_config`: the one-off config check. */
+function checkConfigRuns(h: Harness): ExecCall[] {
+  return dockerCalls(h, "run").filter((c) => c.args.includes("--entrypoint") && c.args.includes("check_config"));
+}
+
 // ---------------------------------------------------------------------------------------------
 
 describe("completed Run (Requirements 12.2, 12.3, 12.9, 14.1)", () => {
@@ -402,9 +469,14 @@ describe("completed Run (Requirements 12.2, 12.3, 12.9, 14.1)", () => {
     // git ran in the injected repo root; docker started once and was removed once.
     const git = h.exec.find((c) => c.file === "git");
     expect(git?.args).toEqual(["rev-parse", "HEAD"]);
-    expect(dockerCalls(h, "run")).toHaveLength(1);
+    expect(haContainerRuns(h)).toHaveLength(1);
+    expect(checkConfigRuns(h)).toHaveLength(1);
     expect(dockerCalls(h, "rm")).toEqual([{ file: "docker", args: ["rm", "-f", CONTAINER_ID] }]);
     expect(dockerCalls(h, "pull")).toEqual([]);
+    expect(haJson.files).toMatchObject({
+      haCheckConfig: RUN_FILES.haCheckConfig,
+      haContainerLog: RUN_FILES.haContainerLog,
+    });
 
     // The other Run_Record files exist; the scenario copy is byte-identical to the definition.
     const runDir = r.runDir as string;
@@ -489,7 +561,9 @@ describe("failed Runs still write ha.json (Requirements 2.6, 8.5, 9.5)", () => {
   it("teardown (Safety_Stop, then docker rm -f) runs after an unexpected exception", async () => {
     const id = "s2-single";
     const def = loadOk(id);
-    const h = harness(def, { throwOnFirstStatesList: true });
+    // Call 1 is the readiness wait (which treats an unreadable response as "not yet"); call 2
+    // is the automation list, which must surface as an unexpected exception.
+    const h = harness(def, { throwOnStatesListCall: 2 });
     const r = await runScenarioOnHa(id, h.deps);
 
     expect(r).toMatchObject({ ok: false, run: 1, status: "failed" });
@@ -540,5 +614,234 @@ describe("unmapped stimulus (Requirement 6.10)", () => {
     expect(existsSync(h.resultsDir)).toBe(false);
     expect(existsSync(h.runtimeRoot)).toBe(false);
     expectNoSecrets(h, r);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Readiness after the API answers, check_config and the saved container log (S1 run-1 fix).
+
+/** The Scenario's automation item ids plus the Sensor_Reporter for lux Scenarios, as the fake HA loads them. */
+function automationIds(h: Harness): string[] {
+  return [...h.ha.automations.keys()].map((k) => k.slice("automation.".length));
+}
+
+function turnOnCalls(h: Harness): RestCall[] {
+  return h.ha.rest.filter((c) => c.path === "/api/services/automation/turn_on");
+}
+
+describe("readiness waits for RUNNING and the automations before enableAutomations", () => {
+  it("/api/config STARTING then RUNNING: automation.turn_on is called only after RUNNING", async () => {
+    const id = "s1";
+    const h = harness(loadOk(id), { configStates: ["NOT_RUNNING", "STARTING", "STARTING", "RUNNING"] });
+    const r = await runScenarioOnHa(id, h.deps);
+    expect(r).toMatchObject({ ok: true, status: "completed" });
+    expect(h.ha.configAtTurnOn).toEqual([{ state: "RUNNING", automationComponent: true }]);
+    expect(h.ha.rest.filter((c) => c.path === "/api/config").length).toBeGreaterThanOrEqual(4);
+    expectNoSecrets(h, r);
+  });
+
+  it("the automation component missing until late: waits, then proceeds", async () => {
+    const id = "s2-single";
+    const h = harness(loadOk(id), { automationComponentAfter: 5 });
+    const r = await runScenarioOnHa(id, h.deps);
+    expect(r).toMatchObject({ ok: true, status: "completed" });
+    expect(h.ha.configAtTurnOn).toEqual([{ state: "RUNNING", automationComponent: true }]);
+    expect(h.ha.rest.filter((c) => c.path === "/api/config")).toHaveLength(6);
+  });
+
+  it("an expected automation entity missing until late: waits, then proceeds", async () => {
+    const id = "s1";
+    const h = harness(loadOk(id), { hiddenAutomation: { id: "sensor_reporter", visibleFromCall: 3 } });
+    const r = await runScenarioOnHa(id, h.deps);
+    expect(r).toMatchObject({ ok: true, status: "completed" });
+    const turnOn = h.ha.timeline.indexOf("POST /api/services/automation/turn_on");
+    const statesBefore = h.ha.timeline.slice(0, turnOn).filter((x) => x === "GET /api/states");
+    // Three polls without it, one with it, then the automation list.
+    expect(statesBefore).toHaveLength(5);
+  });
+
+  it("an expected automation entity that never appears fails the Run with automations_not_loaded naming it", async () => {
+    const id = "s1";
+    const def = loadOk(id);
+    const h0 = harness(def);
+    const missing = automationIds(h0).sort()[0] as string;
+    const h = harness(def, { hiddenAutomation: { id: missing, visibleFromCall: Infinity } }, { startupTimeoutMs: 5000 });
+    const r = await runScenarioOnHa(id, h.deps);
+    expect(r).toMatchObject({ ok: false, status: "failed", reason: `automations_not_loaded: missing ${missing}` });
+    const haJson = readHaJson(r);
+    expect(checkHaRunFile(haJson, { scenarioId: id, run: 1 }).ok).toBe(true);
+    expect(turnOnCalls(h)).toEqual([]);
+    expect(h.ha.stimulusCalls()).toEqual([]);
+    expect(dockerCalls(h, "rm")).toHaveLength(1);
+    expectNoSecrets(h, r);
+  });
+
+  it("a state that never becomes RUNNING fails the Run with ha_not_running", async () => {
+    const id = "s3";
+    const h = harness(loadOk(id), { configStates: ["STARTING"] }, { startupTimeoutMs: 5000 });
+    const r = await runScenarioOnHa(id, h.deps);
+    expect(r).toMatchObject({ ok: false, status: "failed", reason: "ha_not_running (last state STARTING)" });
+    expect(checkHaRunFile(readHaJson(r), { scenarioId: id, run: 1 }).ok).toBe(true);
+    expect(turnOnCalls(h)).toEqual([]);
+    expect(h.ha.stimulusCalls()).toEqual([]);
+    expectNoSecrets(h, r);
+  });
+});
+
+describe("check_config before HA starts", () => {
+  it("runs in the pinned image on the prepared config dir and saves its output", async () => {
+    const id = "s1";
+    const h = harness(loadOk(id));
+    const r = await runScenarioOnHa(id, h.deps);
+    expect(r.ok).toBe(true);
+    const [check] = checkConfigRuns(h);
+    const configDir = join(h.runtimeRoot, id, "run-1", "config");
+    expect(check?.args).toContain(`${configDir}:/config`);
+    expect(check?.args).toContain(`ghcr.io/home-assistant/home-assistant@${DIGEST}`);
+    expect(check?.args.slice(-6)).toEqual(["-m", "homeassistant", "--script", "check_config", "-c", "/config"]);
+    // check_config runs before the HA container starts.
+    const order = h.exec.map((c) => c.args.join(" "));
+    expect(order.findIndex((a) => a.includes("check_config"))).toBeLessThan(order.findIndex((a) => a.startsWith("run -d")));
+    const saved = readFileSync(join(r.runDir as string, RUN_FILES.haCheckConfig), "utf8");
+    expect(saved).toContain("Testing configuration at /config");
+  });
+
+  it("an error report fails the Run with ha_config_invalid, starts no HA container and saves the redacted output", async () => {
+    const id = "s1";
+    const def = loadOk(id);
+    const h = harness(def, { checkConfigFails: true });
+    const r = await runScenarioOnHa(id, h.deps);
+    expect(r).toMatchObject({ ok: false, status: "failed", reason: "ha_config_invalid: Failed config" });
+    expect(haContainerRuns(h)).toEqual([]);
+    expect(dockerCalls(h, "rm")).toEqual([]);
+    expect(dockerCalls(h, "logs")).toEqual([]);
+    expect(h.ha.rest).toEqual([]);
+    const haJson = readHaJson(r);
+    expect(checkHaRunFile(haJson, { scenarioId: id, run: 1 }).ok).toBe(true);
+    expect(haJson.files).toMatchObject({ haCheckConfig: RUN_FILES.haCheckConfig });
+    expect((haJson.files as Record<string, unknown>).haContainerLog).toBeUndefined();
+    expect(haJson.warnings).toContain("check_config: Failed config");
+    const saved = readFileSync(join(r.runDir as string, RUN_FILES.haCheckConfig), "utf8");
+    expect(saved).toContain("Failed config");
+    expect(saved).toContain("[REDACTED]");
+    expect(saved.includes(TOKEN)).toBe(false);
+    expectNoSecrets(h, r);
+  });
+});
+
+describe("container log saved before docker rm -f", () => {
+  const cases: [string, FakeHaOptions, OrchestrateDeps][] = [
+    ["completed", {}, {}],
+    ["failed (ha_not_running)", { configStates: ["STARTING"] }, { startupTimeoutMs: 5000 }],
+    ["failed (startup timeout before onboarding)", { onboardingStatus: 502 }, { startupTimeoutMs: 3000 }],
+  ];
+  it.each(cases)("%s Run: docker logs runs before docker rm -f and the saved log is redacted", async (_name, opts, extra) => {
+    const id = "s2-single";
+    const h = harness(loadOk(id), opts, extra);
+    const r = await runScenarioOnHa(id, h.deps);
+    const logs = h.ha.timeline.indexOf(`docker logs ${CONTAINER_ID}`);
+    const rm = h.ha.timeline.indexOf(`docker rm -f ${CONTAINER_ID}`);
+    expect(logs).toBeGreaterThanOrEqual(0);
+    expect(rm).toBeGreaterThan(logs);
+    const haJson = readHaJson(r);
+    expect(checkHaRunFile(haJson, { scenarioId: id, run: 1 }).ok).toBe(true);
+    expect(haJson.files).toMatchObject({ haContainerLog: RUN_FILES.haContainerLog });
+    const saved = readFileSync(join(r.runDir as string, RUN_FILES.haContainerLog), "utf8");
+    expect(saved).toContain("Setup of domain automation");
+    expect(saved).toContain("Authorization: Bearer [REDACTED]");
+    expect(saved.includes(TOKEN)).toBe(false);
+    expectNoSecrets(h, r);
+  });
+});
+
+describe("generated configuration.yaml logger block", () => {
+  it("keeps default warning and raises setup, config and automation to info", async () => {
+    const id = "s1";
+    const h = harness(loadOk(id));
+    const r = await runScenarioOnHa(id, h.deps);
+    const text = readFileSync(join(r.runDir as string, "generated", "configuration.yaml"), "utf8");
+    expect(text).toContain(
+      [
+        "logger:",
+        "  default: warning",
+        "  logs:",
+        "    homeassistant.setup: info",
+        "    homeassistant.config: info",
+        "    homeassistant.components.automation: info",
+      ].join("\n"),
+    );
+    // The same bytes went into the runtime config HA read.
+    expect(readFileSync(join(h.runtimeRoot, id, "run-1", "config", "configuration.yaml"), "utf8")).toBe(text);
+  });
+});
+
+describe("privacy scrubber on saved logs (host identity, onboarding owner)", () => {
+  /** No form of the fake host identity, owner name or password is left in `text`. */
+  function expectScrubbed(text: string, label: string): void {
+    const lower = text.toLowerCase();
+    expect(lower.includes("ghostuser"), label).toBe(false);
+    expect(lower.includes("pumpkin-pc"), label).toBe(false);
+    expect(text.includes("Hauntproof Validation"), label).toBe(false);
+    // The bare owner username; `hauntproof.ha-run/1`, `hauntproof-validation` and path segments are not it.
+    expect(/(?<![\w\-\\/.@])hauntproof(?![\w\-\\/.@])/.test(text), label).toBe(false);
+    expect(text.includes(FAKE_PASSWORD), label).toBe(false);
+  }
+
+  it("the saved container log and check_config output hold placeholders, not the planted values", async () => {
+    const id = "s1";
+    const h = harness(loadOk(id));
+    const r = await runScenarioOnHa(id, h.deps);
+    expect(r.ok).toBe(true);
+    const log = readFileSync(join(r.runDir as string, RUN_FILES.haContainerLog), "utf8");
+    expectScrubbed(log, RUN_FILES.haContainerLog);
+    expect(log).toContain("mount <USER_PATH>\\hp\\ha-runtime\\s1\\run-1\\config:/config");
+    expect(log).toContain('json {"dir":"<USER_PATH>\\\\hp"} posix <USER_PATH>/hp and <USER_PATH>/hp');
+    expect(log).toContain("HOMEPATH <USER_PATH> host <HOSTNAME> user <REDACTED>");
+    expect(log).toContain("owner <HA_USER> (<HA_USER>) password=[REDACTED] client hauntproof-validation");
+    const check = readFileSync(join(r.runDir as string, RUN_FILES.haCheckConfig), "utf8");
+    expectScrubbed(check, RUN_FILES.haCheckConfig);
+    expect(check).toContain("checked on <HOSTNAME> from <USER_PATH>/hp");
+    // Nothing else in the Run directory or the console holds the planted values.
+    for (const f of filesUnder(r.runDir as string)) expectScrubbed(f.text, f.path);
+    for (const line of h.logs) expectScrubbed(line, line);
+    expectNoSecrets(h, r);
+  });
+
+  it("a docker error quoting the runtime path is scrubbed in ha.json reason and warnings", async () => {
+    const id = "s1";
+    const def = loadOk(id);
+    const h = harness(def, {}, {
+      execFile: async (file, args) => {
+        if (file === "git") return { stdout: `${GIT_COMMIT}\n`, stderr: "" };
+        throw Object.assign(new Error("Command failed: docker run"), {
+          code: 125,
+          stdout: "",
+          stderr: "docker: invalid mount C:\\Users\\GhostUser\\hp:/config on PUMPKIN-PC\n",
+        });
+      },
+    });
+    const r = await runScenarioOnHa(id, h.deps);
+    expect(r.status).toBe("failed");
+    expect(r.reason).toContain("<USER_PATH>\\hp:/config on <HOSTNAME>");
+    const haJson = readHaJson(r);
+    expectScrubbed(JSON.stringify(haJson), "ha.json");
+    for (const f of filesUnder(r.runDir as string)) expectScrubbed(f.text, f.path);
+  });
+
+  it("makePrivacyScrubber: separator forms, case, word edges and POSIX homes", () => {
+    const s = makePrivacyScrubber({ ...FAKE_HOST, haUsername: "hauntproof", haDisplayName: "Hauntproof Validation" });
+    expect(s("C:\\Users\\GhostUser\\x C:/users/ghostuser/y c:\\\\Users\\\\GHOSTUSER\\\\z /mnt/c/Users/GhostUser")).toBe(
+      "<USER_PATH>\\x <USER_PATH>/y <USER_PATH>\\\\z <USER_PATH>",
+    );
+    // Word edges: a longer name containing the user name or hostname stays.
+    expect(s("GhostUsers PUMPKIN-PC2 ghostuser")).toBe("GhostUsers PUMPKIN-PC2 <REDACTED>");
+    // The repository and package names are not the owner username.
+    expect(s("@hauntproof/engine hauntproof-validation /repo/hauntproof/validation user hauntproof")).toBe(
+      "@hauntproof/engine hauntproof-validation /repo/hauntproof/validation user <HA_USER>",
+    );
+    const posix = makePrivacyScrubber({ homedir: "/home/ghost", username: "ghost", hostname: "box1" });
+    expect(posix("/home/ghost/hp on box1 by ghost; /home/ghosts stays")).toBe("<USER_PATH>/hp on <HOSTNAME> by <REDACTED>; /home/ghosts stays");
+    // Nothing to scrub: text unchanged byte for byte.
+    expect(makePrivacyScrubber({})("2026-01-01 state on 360.0")).toBe("2026-01-01 state on 360.0");
   });
 });

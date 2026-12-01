@@ -4,11 +4,14 @@
 //
 // Sequence: loadScenario -> toEnvCommands (an error value: no Run directory, no container) ->
 // nextRunDir -> resolveDigest -> renderHaConfig (an error value: no container) -> write
-// `scenario/` and `generated/` -> startContainer on a fresh `ha-runtime/<scenario>/run-<n>/config`
-// -> waitForOnboarding -> onboard -> requireToken -> waitForReady (HA_Version) -> list automations
-// -> enableAutomations (`automations_not_on`: no Capture, no stimulus) -> Capture subscribe ->
-// runSchedule -> stop the Capture -> fetchTraces -> teardown in `finally` (Safety_Stop, then
-// stopContainer) -> `raw-capture.json`, `ha-traces/` and `ha.json`.
+// `scenario/` and `generated/` -> prepareRuntimeDir (a fresh `ha-runtime/<scenario>/run-<n>/config`)
+// -> checkConfig in the pinned image (`ha-check-config.txt`; `ha_config_invalid`: no HA container)
+// -> startContainer -> waitForOnboarding -> onboard -> requireToken -> waitForReady (HA_Version,
+// then `state` RUNNING with `automation` loaded, then every expected automation entity:
+// `ha_not_running` / `automations_not_loaded`) -> list automations -> enableAutomations
+// (`automations_not_on`: no Capture, no stimulus) -> Capture subscribe -> runSchedule -> stop the
+// Capture -> fetchTraces -> teardown in `finally` (Safety_Stop, `docker logs` saved as
+// `ha-container-log.txt`, then stopContainer) -> `raw-capture.json`, `ha-traces/` and `ha.json`.
 //
 // Every Run_Record file goes through `writeRunFile` (stable keys, Secret_Check, gzip > 1 MB). A
 // `secret_in:<name>` result fails the Run with the file name. A failed Run still writes `ha.json`
@@ -17,26 +20,45 @@
 //
 // The HA_Token is read from `validation/.env` (`requireToken`), used only in memory, and never
 // written to a Run file or printed: every console line passes through `redact` with every
-// secret seen in this Run.
+// secret seen in this Run (HA_Token, onboarding password).
+//
+// Privacy: the saved container log, the check_config output, `ha.json` warnings and reason
+// and console lines also pass through `makePrivacyScrubber`, which replaces the user home path
+// (`<USER_PATH>`), the OS user name (`<REDACTED>`), the hostname (`<HOSTNAME>`) and the
+// onboarding owner username and display name (`<HA_USER>`). The host identity comes from
+// `node:os` (`homedir()`, `userInfo().username`, `hostname()`) and is injectable (`deps.host`).
+// Raw_Capture, HA_Traces and the Generated_HA_Config are not scrubbed: they feed the
+// comparison and hold no host identity.
 //
 // All deps are injectable (`execFile`, `fetch`, `WebSocket`, `now`, `sleep`, `log`, dirs) so tests
 // run with fakes; the defaults are the real ones.
 
 import { execFile as nodeExecFile } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { homedir as osHomedir, hostname as osHostname, userInfo as osUserInfo } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { toEnvCommands } from "../../src/commandMapping.mjs";
-import { renderHaConfig } from "../../src/haConfig.mjs";
+import { expectedAutomationIds, renderHaConfig } from "../../src/haConfig.mjs";
 import { HA_RUN_SCHEMA, nextRunDir, stableStringify, writeRunFile } from "../../src/runRecord.mjs";
 import { SCENARIOS_DIR, loadScenario } from "../../src/scenario.mjs";
 import { redact, scanText } from "../../src/secrets.mjs";
 import { openCapture } from "./capture.mjs";
-import { resolveDigest, startContainer, stopContainer, waitForOnboarding, waitForReady } from "./docker.mjs";
+import {
+  checkConfig,
+  containerLogs,
+  prepareRuntimeDir,
+  resolveDigest,
+  startContainer,
+  stopContainer,
+  waitForOnboarding,
+  waitForReady,
+} from "./docker.mjs";
 import { enableAutomations, runSchedule, safetyStop } from "./driver.mjs";
 import { readEnv, requireToken, writeEnvVar } from "./env.mjs";
-import { onboard } from "./onboard.mjs";
+import { OWNER_NAME, OWNER_USERNAME, onboard } from "./onboard.mjs";
 import { HA_TRACES_DIR, countTriggered, fetchTraces } from "./traces.mjs";
 import { openWsClient } from "./wsClient.mjs";
 
@@ -52,7 +74,11 @@ export const DEFAULT_RUNTIME_ROOT = join(VALIDATION_DIR, "ha-runtime");
 export const DEFAULT_REPO_ROOT = resolve(VALIDATION_DIR, "..");
 /** Loopback REST endpoint (Requirement 2.5). */
 export const DEFAULT_BASE_URL = "http://127.0.0.1:8123";
-/** Startup timeout for each readiness phase (Requirement 2.6). */
+/**
+ * Startup timeout (Requirement 2.6), applied twice: once to the unauthenticated onboarding
+ * wait, and once to the whole authenticated readiness wait after onboarding (`/api/`, then
+ * `/api/config` RUNNING with `automation`, then every expected automation entity).
+ */
 export const DEFAULT_STARTUP_TIMEOUT_MS = 180_000;
 
 /** Run_Record names, relative to the run directory (`ha.json` `files`). */
@@ -62,6 +88,9 @@ export const RUN_FILES = Object.freeze({
   haTraces: `${HA_TRACES_DIR}/`,
   generated: "generated/",
   scenario: "scenario/",
+  /** `.txt`, not `.log`: `validation/.gitignore` ignores `*.log`, and these are Run_Record files. */
+  haCheckConfig: "ha-check-config.txt",
+  haContainerLog: "ha-container-log.txt",
 });
 
 /** Read-only state list (GET only; the harness never writes states, Requirement 7.3). */
@@ -108,6 +137,10 @@ function resolveDeps(deps = {}) {
     pollMs: deps.pollMs,
     wsTimeoutMs: deps.wsTimeoutMs,
     nodeVersion: deps.nodeVersion ?? process.version,
+    /** @type {{ homedir?: string, username?: string, hostname?: string }} */
+    host: isRecord(deps.host) ? deps.host : realHost(),
+    /** @type {() => string} */
+    password: typeof deps.password === "function" ? deps.password : () => randomBytes(24).toString("base64url"),
   };
 }
 
@@ -121,6 +154,97 @@ function errorText(e) {
   if (e instanceof Error) return e.message;
   if (typeof e === "string") return e;
   return "unknown error";
+}
+
+/** Placeholders written by the privacy scrubber. */
+export const PRIVACY_PLACEHOLDERS = Object.freeze({
+  userPath: "<USER_PATH>",
+  hostname: "<HOSTNAME>",
+  haUser: "<HA_USER>",
+  osUser: "<REDACTED>",
+});
+
+/** Names shorter than this are not scrubbed on their own (they would hit ordinary words). */
+const MIN_SCRUB_NAME_LENGTH = 3;
+
+/** @param {string} s */
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** One or more `/` or `\` (a JSON-escaped `\\` included). */
+const SEP = "[\\\\/]+";
+
+/**
+ * Real host identity for the privacy scrubber; any part that cannot be read is left out.
+ * @returns {{ homedir?: string, username?: string, hostname?: string }}
+ */
+function realHost() {
+  /** @type {{ homedir?: string, username?: string, hostname?: string }} */
+  const host = {};
+  try {
+    host.homedir = osHomedir();
+  } catch {
+    // No home directory: nothing to scrub for it.
+  }
+  try {
+    host.username = osUserInfo().username;
+  } catch {
+    // No user info.
+  }
+  try {
+    host.hostname = osHostname();
+  } catch {
+    // No hostname.
+  }
+  return host;
+}
+
+/**
+ * Build the privacy scrubber for text saved in Run files (container log, check_config output,
+ * `ha.json` warnings and reason) and console lines. It replaces, case-insensitively:
+ * - the user home path in any separator form (`C:\Users\x`, `C:/Users/x`, `C:\\Users\\x`,
+ *   `/c/Users/x`, `/mnt/c/Users/x`, `\Users\x`) with `<USER_PATH>`;
+ * - the OS user name as a whole word with `<REDACTED>`;
+ * - the hostname as a whole word with `<HOSTNAME>`;
+ * - the onboarding owner username and display name (case-sensitive) with `<HA_USER>`.
+ * The onboarding password is a Run secret and is redacted by `redact` as `[REDACTED]`.
+ * Pure: the identity is passed in.
+ * @param {{ homedir?: string, username?: string, hostname?: string, haUsername?: string, haDisplayName?: string }} ids
+ * @returns {(text: string) => string}
+ */
+export function makePrivacyScrubber(ids) {
+  /** @type {Array<[RegExp, string]>} */
+  const rules = [];
+  const home = typeof ids.homedir === "string" ? ids.homedir.trim() : "";
+  const parts = home.split(/[\\/]+/).filter((p) => p !== "");
+  if (parts.length > 0) {
+    const drive = /^([A-Za-z]):$/.exec(parts[0] ?? "");
+    const rest = drive === null ? parts : parts.slice(1);
+    if (rest.length > 0) {
+      const body = rest.map(escapeRe).join(SEP);
+      const prefix = drive === null ? "" : `(?:${drive[1]}:|/mnt/${drive[1]}|/${drive[1]})?`;
+      rules.push([new RegExp(`${prefix}${SEP}${body}(?![A-Za-z0-9_])`, "gi"), PRIVACY_PLACEHOLDERS.userPath]);
+    }
+  }
+  /**
+   * @param {string | undefined} name @param {string} placeholder @param {string} flags
+   * @param {string} edge characters that may not touch the name on either side
+   */
+  const word = (name, placeholder, flags, edge) => {
+    const n = typeof name === "string" ? name.trim() : "";
+    if (n.length < MIN_SCRUB_NAME_LENGTH || n.toLowerCase() === "localhost") return;
+    rules.push([new RegExp(`(?<![${edge}])${escapeRe(n)}(?![${edge}])`, flags), placeholder]);
+  };
+  // The owner username equals the repository name; a path segment or a package name such as
+  // `hauntproof-validation` or `@hauntproof/engine` is not the username and stays.
+  word(ids.haDisplayName, PRIVACY_PLACEHOLDERS.haUser, "g", "A-Za-z0-9_\\-");
+  word(ids.haUsername, PRIVACY_PLACEHOLDERS.haUser, "g", "A-Za-z0-9_\\-\\\\/.@");
+  word(ids.hostname, PRIVACY_PLACEHOLDERS.hostname, "gi", "A-Za-z0-9_\\-");
+  word(ids.username, PRIVACY_PLACEHOLDERS.osUser, "gi", "A-Za-z0-9_\\-");
+  return (text) => {
+    let t = String(text);
+    for (const [re, placeholder] of rules) t = t.replace(re, placeholder);
+    return t;
+  };
 }
 
 /**
@@ -182,11 +306,18 @@ export async function runScenarioOnHa(id, deps) {
   const env = readEnv(d.envPath === undefined ? {} : { envPath: d.envPath });
   if (env.HP_HA_TOKEN !== undefined) secrets.push(env.HP_HA_TOKEN);
 
+  // Host identity and the onboarding owner never reach a Run file or a console line.
+  const scrub = makePrivacyScrubber({
+    ...d.host,
+    haUsername: OWNER_USERNAME,
+    haDisplayName: OWNER_NAME,
+  });
+
   /** @param {string} text */
   const clean = (text) => {
     let t = redact(String(text));
     for (const s of secrets) t = redact(t, s);
-    return t;
+    return scrub(t);
   };
   /** @param {string} line */
   const say = (line) => d.log(clean(`[ha:${id}] ${line}`));
@@ -367,9 +498,28 @@ export async function runScenarioOnHa(id, deps) {
     for (const [name, text] of Object.entries(configFiles)) put(`${RUN_FILES.generated}${name}`, text);
     if (record.status === "failed") return;
 
-    // 5. Fresh container on a new runtime directory (Requirement 3.6).
+    // 5. Fresh runtime directory (never reused), HA's check_config on it, then the container
+    //    (Requirement 3.6). An invalid config starts no HA container.
     const runtimeDir = join(d.runtimeRoot, id, `run-${run}`, "config");
-    const started = await startContainer(runtimeDir, digest.digest, { ...dockerDeps, configFiles });
+    const prepared = prepareRuntimeDir(runtimeDir, configFiles);
+    if (!prepared.ok) {
+      fail(prepared.reason);
+      return;
+    }
+    const checked = await checkConfig(prepared.runtimeDir, digest.digest, dockerDeps);
+    const savedCheck = put(RUN_FILES.haCheckConfig, clean(checked.output));
+    if (savedCheck.ok && record.files !== undefined) {
+      record.files.haCheckConfig = savedCheck.gzipped ? `${RUN_FILES.haCheckConfig}.gz` : RUN_FILES.haCheckConfig;
+    }
+    if (!checked.valid) {
+      for (const line of checked.errorLines.slice(0, 20)) warn(`check_config: ${line}`);
+      fail(checked.reason ?? "check_config:failed");
+      return;
+    }
+    say("check_config passed");
+    if (record.status === "failed") return;
+
+    const started = await startContainer(prepared.runtimeDir, digest.digest, dockerDeps);
     if (!started.ok) {
       fail(started.reason);
       return;
@@ -383,9 +533,13 @@ export async function runScenarioOnHa(id, deps) {
       fail(onboarding.reason);
       return;
     }
+    // The owner password is made here (memory only) so it joins this Run's secrets and is
+    // redacted from the container log and every other saved text.
+    const ownerPassword = d.password();
+    if (typeof ownerPassword === "string" && ownerPassword.trim() !== "") secrets.unshift(ownerPassword);
     const ob = await onboard(
       { baseUrl, wsUrl, ...(d.envPath === undefined ? {} : { envPath: d.envPath }) },
-      { fetch: d.fetch, WebSocket: d.WebSocket, writeEnvVar },
+      { fetch: d.fetch, WebSocket: d.WebSocket, writeEnvVar, password: () => ownerPassword },
     );
     if (ob.ok) secrets.push(ob.token);
     if (!ob.ok) {
@@ -408,13 +562,16 @@ export async function runScenarioOnHa(id, deps) {
     ctx = { baseUrl, token };
     say("onboarded");
 
-    const ready = await waitForReady(d.startupTimeoutMs, { ...dockerDeps, token });
+    // HA answers `/api/` while still starting; wait for RUNNING, the automation integration
+    // and every automation of the Generated_HA_Config before turning them on.
+    const expectedIds = expectedAutomationIds(config);
+    const ready = await waitForReady(d.startupTimeoutMs, { ...dockerDeps, token, expectedAutomationIds: expectedIds });
     if (!ready.ok) {
       fail(ready.reason);
       return;
     }
     record.haVersion = ready.haVersion;
-    say(`HA ${ready.haVersion} ready`);
+    say(`HA ${ready.haVersion} running, automations loaded: ${expectedIds.join(", ")}`);
 
     // 7. Automations HA loaded (item ids feed the trace retrieval).
     const listed = await listAutomations(d, baseUrl, token);
@@ -517,6 +674,20 @@ export async function runScenarioOnHa(id, deps) {
         }
       } else {
         warn("safety_stop: skipped, no HA_Token for this container");
+      }
+      // The container runs with `--rm`: save its log (redacted) before removing it.
+      try {
+        const logs = await containerLogs(containerId, dockerDeps);
+        if (logs.ok) {
+          const saved = put(RUN_FILES.haContainerLog, clean(logs.output));
+          if (saved.ok && record.files !== undefined) {
+            record.files.haContainerLog = saved.gzipped ? `${RUN_FILES.haContainerLog}.gz` : RUN_FILES.haContainerLog;
+          }
+        } else {
+          warn(`teardown: ${logs.reason}`);
+        }
+      } catch (e) {
+        warn(`teardown: docker logs failed: ${errorText(e)}`);
       }
       try {
         await stopContainer(containerId, dockerDeps);

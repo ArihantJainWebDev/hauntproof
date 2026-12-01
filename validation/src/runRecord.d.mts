@@ -52,7 +52,16 @@ export interface HaRunFile {
   safetyStop?: SafetyStopRecord;
   flipsSeen?: number;
   warnings?: string[];
-  files?: { rawCapture: string; haTraces: string; generated: string; scenario: string };
+  files?: {
+    rawCapture: string;
+    haTraces: string;
+    generated: string;
+    scenario: string;
+    /** Redacted `check_config` output, when it ran. */
+    haCheckConfig?: string;
+    /** Redacted `docker logs` of the HA container, saved before it is removed. */
+    haContainerLog?: string;
+  };
 }
 
 export interface WriteRunFileOptions {
