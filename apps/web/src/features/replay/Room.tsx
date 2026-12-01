@@ -22,9 +22,19 @@ interface RoomProps {
   children: ReactNode;
 }
 
-export function roomName(name: string, lux: number | null, luxChange: RoomProps["luxChange"], luxSource: RoomProps["luxSource"] = "model"): string {
-  const luxText = luxChange ? `lux ${luxChange.old} → ${luxChange.new} at this step` : lux === null ? "lux not reported" : luxSource === "sensor" ? `sensor reports ${lux} lx` : `${lux} lx`;
-  return `${name}, ${luxText}`;
+/**
+ * Lux readout for a room. A room without a lux sensor says so instead of a
+ * dash: until the trace records modelled lux per area (M6), a sensor report
+ * is the only lux value a room can show.
+ */
+export function luxReadout(lux: number | null, luxChange: RoomProps["luxChange"], luxSource: RoomProps["luxSource"], hasLuxSensor: boolean): { short: string; long: string } {
+  if (luxChange) return { short: `lux ${luxChange.old} → ${luxChange.new}`, long: `lux ${luxChange.old} → ${luxChange.new} at this step` };
+  if (lux === null) return hasLuxSensor ? { short: "lux not reported yet", long: "lux not reported yet" } : { short: "no lux sensor", long: "no lux sensor in this room" };
+  return luxSource === "sensor" ? { short: `sensor ${lux} lx`, long: `sensor reports ${lux} lx` } : { short: `lux ${lux}`, long: `${lux} lx` };
+}
+
+export function roomName(name: string, lux: number | null, luxChange: RoomProps["luxChange"], luxSource: RoomProps["luxSource"] = "model", hasLuxSensor = true): string {
+  return `${name}, ${luxReadout(lux, luxChange, luxSource, hasLuxSensor).long}`;
 }
 
 /** Approximate width of 11 px JetBrains Mono text, for the counter tag. */
@@ -40,9 +50,12 @@ export function Room({ box, name, lux, luxSource, luxChange, aura, meter, haunte
   const counterWidth = counter ? monoWidth(counter) + 16 : 0;
   // The halo grows with lux above the dark floor of the aura scale, so a dark room shows none.
   const glow = aura === null ? 0 : Math.max(0, aura - 0.04);
+  const hasLuxSensor = box.glyphs.some((glyph) => glyph.kind === "lux_sensor");
+  const readout = luxReadout(lux, luxChange, luxSource, hasLuxSensor);
+  const label = roomName(name, lux, luxChange, luxSource, hasLuxSensor);
   return (
-    <g aria-label={roomName(name, lux, luxChange, luxSource)} className={idle ? "twin-room twin-idle" : "twin-room"} data-area={box.areaId} role="group">
-      <title>{roomName(name, lux, luxChange, luxSource)}</title>
+    <g aria-label={label} className={idle ? "twin-room twin-idle" : "twin-room"} data-area={box.areaId} role="group">
+      <title>{label}</title>
       <clipPath id={clipId}>
         <rect height={height} width={width} x={x} y={y} />
       </clipPath>
@@ -62,9 +75,7 @@ export function Room({ box, name, lux, luxSource, luxChange, aura, meter, haunte
       <rect className="fill-none stroke-border" height={height} width={width} x={x} y={y} />
       {haunted && <rect className="fill-none stroke-ghost" data-testid="haunted-room" height={height - 4} strokeWidth={1.5} width={width - 4} x={x + 2} y={y + 2} />}
       <text className="fill-text text-[13px] font-semibold" x={x + ROOM_PAD} y={y + 26}>{name}</text>
-      <text className={`${luxChange ? "fill-env-lux" : "fill-text-2"} font-mono text-[11px]`} x={x + ROOM_PAD} y={y + 43}>
-        {luxChange ? `lux ${luxChange.old} → ${luxChange.new}` : lux === null ? "lux –" : luxSource === "sensor" ? `sensor ${lux} lx` : `lux ${lux}`}
-      </text>
+      <text className={`${luxChange ? "fill-env-lux" : "fill-text-2"} font-mono text-[11px]`} x={x + ROOM_PAD} y={y + 43}>{readout.short}</text>
       {counter && (
         <g>
           <rect className="fill-surface stroke-ghost" height={20} rx={10} strokeWidth={1} width={counterWidth} x={x + width - ROOM_PAD - counterWidth} y={y + 12} />

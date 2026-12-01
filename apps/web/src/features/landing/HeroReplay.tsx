@@ -3,6 +3,7 @@ import type { Layout } from "@hauntproof/engine";
 import { ArrowRight, Pause, Play, Repeat } from "lucide-react";
 import { projectTrace } from "../replay/traceProjection";
 import { Twin } from "../replay/Twin";
+import { stepEntity } from "../replay/twinModel";
 import { useReducedMotion } from "../workspace/useLayoutMode";
 import { flippedEntity, flipsUpTo, heroFrameDelay, heroFrames, type HeroTrace } from "./heroTrace";
 
@@ -28,8 +29,21 @@ interface HeroReplayProps {
  * (WCAG 2.2.2), and with reduced motion it does not play on its own: it shows
  * the violating step and plays only when asked, in discrete steps.
  */
+/**
+ * The rooms the recorded trace touches. The hero is about one loop, so rooms
+ * where nothing happens are left out instead of showing empty readouts. Falls
+ * back to the whole layout when the trace touches none of its rooms.
+ */
+export function touchedLayout(hero: HeroTrace, layout: Layout): Layout {
+  const touched = new Set(hero.trace.map(stepEntity).filter((id): id is string => id !== null));
+  const areas = layout.areas.filter((area) =>
+    area.lights.some((light) => touched.has(light.entityId)) || [...area.luxSensors, ...area.motionSensors, ...area.doors].some((id) => touched.has(id)));
+  return areas.length > 0 ? { ...layout, areas } : layout;
+}
+
 export function HeroReplay({ hero, layout: sampleLayout, investigateHref }: HeroReplayProps) {
-  const layout = hero.layout ?? sampleLayout;
+  const recorded = hero.layout ?? sampleLayout;
+  const layout = useMemo(() => touchedLayout(hero, recorded), [hero, recorded]);
   const reducedMotion = useReducedMotion();
   const frames = useMemo(() => heroFrames(hero, layout), [hero, layout]);
   const last = frames.length - 1;

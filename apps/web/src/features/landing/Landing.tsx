@@ -104,7 +104,8 @@ export function Landing({ theme, setTheme, samples = bundledSamples, hero: injec
               <span className="chip"><span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-ghost" />For Home Assistant</span>
               Automation interaction checker
             </p>
-            <h1 className="font-display text-[clamp(3.1rem,6.6vw,6.5rem)] leading-[0.94] tracking-[-0.035em] text-text">
+            {/* Instrument Serif needs air at display sizes: leading near 1 and light negative tracking, balanced lines. */}
+            <h1 className="max-w-[13ch] text-balance font-display text-[clamp(2.9rem,6vw,5.75rem)] leading-[1.02] tracking-[-0.015em] text-text">
               Find the ghosts that live <em className="text-ghost">between</em> your automations.
             </h1>
           </div>
