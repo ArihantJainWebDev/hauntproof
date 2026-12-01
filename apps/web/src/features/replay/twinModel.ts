@@ -36,6 +36,16 @@ export function activeEdge(trace: readonly TraceStep[], index: number): ActiveEd
 }
 
 /**
+ * A flip of `entityId` made by an automation: the step changed it and carries a
+ * cause. The Stability and oscillation monitors count only these (engine
+ * `isAutomationFlip`), so a manual toggle or a starting state never counts.
+ */
+export function isAutomationFlipOf(step: TraceStep, entityId: string): boolean {
+  const effect = step.effect;
+  return step.cause !== undefined && effect !== undefined && effect.entityId === entityId && effect.old !== null && effect.old !== effect.new;
+}
+
+/**
  * Flip count shown on the twin. Only for a Stability rule or the built-in
  * oscillation monitor, which are the monitors that count flips.
  */
@@ -51,9 +61,7 @@ export function cycleEvidence(finding: Finding | null, trace: readonly TraceStep
   }
   if (!entityId) return null;
   let flips = 0;
-  for (const step of trace.slice(0, index + 1)) {
-    if (step.effect?.entityId === entityId && step.effect.old !== null && step.effect.old !== step.effect.new) flips += 1;
-  }
+  for (const step of trace.slice(0, index + 1)) if (isAutomationFlipOf(step, entityId)) flips += 1;
   return { entityId, flips, limit };
 }
 
