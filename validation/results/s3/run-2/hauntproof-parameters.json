@@ -1,0 +1,131 @@
+{
+  "assumptions": {
+    "ambientLux": {
+      "dark": 5,
+      "day": 600,
+      "dusk": 80
+    },
+    "cascadeBound": 1000,
+    "deadbandLux": 5,
+    "defaultLightContributionLux": 350,
+    "environmentEnabled": false,
+    "horizonMs": 86400000,
+    "ordering": "A-ORD-fifo",
+    "reportIntervalMs": 2000
+  },
+  "commands": [
+    {
+      "entityId": "input_boolean.front_door",
+      "kind": "Door",
+      "open": true
+    },
+    {
+      "deltaMs": 3000,
+      "kind": "Advance"
+    },
+    {
+      "entityId": "input_boolean.front_door",
+      "kind": "Door",
+      "open": false
+    },
+    {
+      "deltaMs": 1000,
+      "kind": "Advance"
+    },
+    {
+      "entityId": "input_boolean.front_door",
+      "kind": "Door",
+      "open": true
+    },
+    {
+      "deltaMs": 8000,
+      "kind": "Advance"
+    }
+  ],
+  "initialStates": {
+    "input_boolean.alarm": "off",
+    "input_boolean.front_door": "off"
+  },
+  "ir": {
+    "automations": [
+      {
+        "actions": [
+          {
+            "entityIds": [
+              "input_boolean.alarm"
+            ],
+            "kind": "service",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 16
+              },
+              "start": {
+                "col": 7,
+                "line": 13
+              }
+            },
+            "service": "input_boolean.turn_on"
+          }
+        ],
+        "alias": "S3 door open for 5 s turns the alarm on",
+        "conditions": [],
+        "id": "s3_door_alarm",
+        "mode": "single",
+        "range": {
+          "end": {
+            "col": 1,
+            "line": 16
+          },
+          "start": {
+            "col": 3,
+            "line": 1
+          }
+        },
+        "triggers": [
+          {
+            "entityIds": [
+              "input_boolean.front_door"
+            ],
+            "for": 5000,
+            "kind": "state",
+            "range": {
+              "end": {
+                "col": 1,
+                "line": 12
+              },
+              "start": {
+                "col": 7,
+                "line": 7
+              }
+            },
+            "to": [
+              "on"
+            ]
+          }
+        ]
+      }
+    ],
+    "coverage": {
+      "supported": 3,
+      "total": 3,
+      "unsupported": []
+    },
+    "diagnostics": []
+  },
+  "layout": {
+    "areas": [
+      {
+        "doors": [
+          "input_boolean.front_door"
+        ],
+        "id": "living",
+        "lights": [],
+        "luxSensors": [],
+        "motionSensors": [],
+        "name": "living"
+      }
+    ]
+  },
+  "seed": 42
+}

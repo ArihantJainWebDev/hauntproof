@@ -1,0 +1,62 @@
+{
+  "agree": true,
+  "comparedWindowMs": 11000,
+  "diff": [],
+  "engineVersion": "0.0.0",
+  "entities": [
+    "input_boolean.alarm",
+    "input_boolean.front_door"
+  ],
+  "knownLimitations": [],
+  "run": 3,
+  "scenarioId": "s3",
+  "scenarioSha256": "35a360fbcba6ad2c5cffc16a267e39d976f6aa07cea624416d234e37d12c321c",
+  "sequences": {
+    "ha": {
+      "input_boolean.alarm": [
+        {
+          "offsetMs": 8986,
+          "value": "on"
+        }
+      ],
+      "input_boolean.front_door": [
+        {
+          "offsetMs": 0,
+          "value": "on"
+        },
+        {
+          "offsetMs": 2986,
+          "value": "off"
+        },
+        {
+          "offsetMs": 3982,
+          "value": "on"
+        }
+      ]
+    },
+    "hp": {
+      "input_boolean.alarm": [
+        {
+          "offsetMs": 9000,
+          "value": "on"
+        }
+      ],
+      "input_boolean.front_door": [
+        {
+          "offsetMs": 0,
+          "value": "on"
+        },
+        {
+          "offsetMs": 3000,
+          "value": "off"
+        },
+        {
+          "offsetMs": 4000,
+          "value": "on"
+        }
+      ]
+    }
+  },
+  "toleranceMs": 1000,
+  "windowEndMs": 12000
+}

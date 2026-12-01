@@ -1,0 +1,145 @@
+{
+  "blueprint_inputs": null,
+  "config": {
+    "actions": [
+      {
+        "action": "input_boolean.turn_on",
+        "target": {
+          "entity_id": "input_boolean.alarm"
+        }
+      }
+    ],
+    "alias": "S3 door open for 5 s turns the alarm on",
+    "id": "s3_door_alarm",
+    "mode": "single",
+    "trace": {
+      "stored_traces": 20
+    },
+    "triggers": [
+      {
+        "entity_id": "input_boolean.front_door",
+        "for": {
+          "seconds": 5
+        },
+        "to": "on",
+        "trigger": "state"
+      }
+    ]
+  },
+  "context": {
+    "id": "01M8S6P8H1NHXBP7GV0Z6NQBE7",
+    "parent_id": "01M8S6P3MR2APX66424M01FF9X",
+    "user_id": null
+  },
+  "domain": "automation",
+  "item_id": "s3_door_alarm",
+  "last_step": "action/0",
+  "run_id": "97acba14f00efa37e68679d227fce253",
+  "script_execution": "finished",
+  "state": "stopped",
+  "timestamp": {
+    "finish": "2026-12-01T16:23:31.618806+00:00",
+    "start": "2026-12-01T16:23:31.617465+00:00"
+  },
+  "trace": {
+    "action/0": [
+      {
+        "changed_variables": {
+          "context": {
+            "id": "01M8S6P8H1NHXBP7GV0Z6NQBE7",
+            "parent_id": "01M8S6P3MR2APX66424M01FF9X",
+            "user_id": null
+          }
+        },
+        "path": "action/0",
+        "result": {
+          "params": {
+            "domain": "input_boolean",
+            "service": "turn_on",
+            "service_data": {},
+            "target": {
+              "entity_id": [
+                "input_boolean.alarm"
+              ]
+            }
+          },
+          "running_script": false
+        },
+        "timestamp": "2026-12-01T16:23:31.618171+00:00"
+      }
+    ],
+    "trigger/0": [
+      {
+        "changed_variables": {
+          "this": {
+            "attributes": {
+              "current": 0,
+              "friendly_name": "S3 door open for 5 s turns the alarm on",
+              "id": "s3_door_alarm",
+              "last_triggered": null,
+              "mode": "single"
+            },
+            "context": {
+              "id": "01M8S6NWVSRRA6PKPTY5MAZADT",
+              "parent_id": null,
+              "user_id": null
+            },
+            "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+            "last_changed": "2026-12-01T16:23:19.673350+00:00",
+            "last_reported": "2026-12-01T16:23:19.673350+00:00",
+            "last_updated": "2026-12-01T16:23:19.673350+00:00",
+            "state": "on"
+          },
+          "trigger": {
+            "alias": null,
+            "attribute": null,
+            "description": "state of input_boolean.front_door",
+            "entity_id": "input_boolean.front_door",
+            "for": {
+              "__type": "<class 'datetime.timedelta'>",
+              "total_seconds": 5
+            },
+            "from_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "front_door"
+              },
+              "context": {
+                "id": "01M8S6P2NKAJV23MMGX94642ZW",
+                "parent_id": null,
+                "user_id": "46fb503a8bbd4499a77671b7b2df303a"
+              },
+              "entity_id": "input_boolean.front_door",
+              "last_changed": "2026-12-01T16:23:25.619505+00:00",
+              "last_reported": "2026-12-01T16:23:25.619505+00:00",
+              "last_updated": "2026-12-01T16:23:25.619505+00:00",
+              "state": "off"
+            },
+            "id": "0",
+            "idx": "0",
+            "platform": "state",
+            "to_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "front_door"
+              },
+              "context": {
+                "id": "01M8S6P3MR2APX66424M01FF9X",
+                "parent_id": null,
+                "user_id": "46fb503a8bbd4499a77671b7b2df303a"
+              },
+              "entity_id": "input_boolean.front_door",
+              "last_changed": "2026-12-01T16:23:26.616901+00:00",
+              "last_reported": "2026-12-01T16:23:26.616901+00:00",
+              "last_updated": "2026-12-01T16:23:26.616901+00:00",
+              "state": "on"
+            }
+          }
+        },
+        "path": "trigger/0",
+        "timestamp": "2026-12-01T16:23:31.617546+00:00"
+      }
+    ]
+  },
+  "trigger": "state of input_boolean.front_door"
+}

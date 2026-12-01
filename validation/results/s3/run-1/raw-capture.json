@@ -1,0 +1,395 @@
+{
+  "entries": [
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S6K3E96G35M73DE2E03M3B",
+            "parent_id": null,
+            "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+          },
+          "data": {
+            "entity_id": "input_boolean.front_door",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "front_door"
+              },
+              "context": {
+                "id": "01M8S6K3E96G35M73DE2E03M3B",
+                "parent_id": null,
+                "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+              },
+              "entity_id": "input_boolean.front_door",
+              "last_changed": "2026-12-01T16:21:48.105525+00:00",
+              "last_reported": "2026-12-01T16:21:48.105525+00:00",
+              "last_updated": "2026-12-01T16:21:48.105525+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "front_door"
+              },
+              "context": {
+                "id": "01M8S6K193KEARBTJH58AWVGST",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "input_boolean.front_door",
+              "last_changed": "2026-12-01T16:21:45.891232+00:00",
+              "last_reported": "2026-12-01T16:21:45.891232+00:00",
+              "last_updated": "2026-12-01T16:21:45.891232+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:21:48.105525+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:21:48.105525+00:00",
+      "localReceiptIso": "2026-12-01T16:21:48.188Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S6K6C322T3SR285QZC4FPA",
+            "parent_id": null,
+            "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+          },
+          "data": {
+            "entity_id": "input_boolean.front_door",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "front_door"
+              },
+              "context": {
+                "id": "01M8S6K6C322T3SR285QZC4FPA",
+                "parent_id": null,
+                "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+              },
+              "entity_id": "input_boolean.front_door",
+              "last_changed": "2026-12-01T16:21:51.108159+00:00",
+              "last_reported": "2026-12-01T16:21:51.108159+00:00",
+              "last_updated": "2026-12-01T16:21:51.108159+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "front_door"
+              },
+              "context": {
+                "id": "01M8S6K3E96G35M73DE2E03M3B",
+                "parent_id": null,
+                "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+              },
+              "entity_id": "input_boolean.front_door",
+              "last_changed": "2026-12-01T16:21:48.105525+00:00",
+              "last_reported": "2026-12-01T16:21:48.105525+00:00",
+              "last_updated": "2026-12-01T16:21:48.105525+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:21:51.108159+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:21:51.108159+00:00",
+      "localReceiptIso": "2026-12-01T16:21:51.110Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S6K7BBY658APRJJ1C0JKT2",
+            "parent_id": null,
+            "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+          },
+          "data": {
+            "entity_id": "input_boolean.front_door",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "front_door"
+              },
+              "context": {
+                "id": "01M8S6K7BBY658APRJJ1C0JKT2",
+                "parent_id": null,
+                "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+              },
+              "entity_id": "input_boolean.front_door",
+              "last_changed": "2026-12-01T16:21:52.107693+00:00",
+              "last_reported": "2026-12-01T16:21:52.107693+00:00",
+              "last_updated": "2026-12-01T16:21:52.107693+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "front_door"
+              },
+              "context": {
+                "id": "01M8S6K6C322T3SR285QZC4FPA",
+                "parent_id": null,
+                "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+              },
+              "entity_id": "input_boolean.front_door",
+              "last_changed": "2026-12-01T16:21:51.108159+00:00",
+              "last_reported": "2026-12-01T16:21:51.108159+00:00",
+              "last_updated": "2026-12-01T16:21:51.108159+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:21:52.107693+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:21:52.107693+00:00",
+      "localReceiptIso": "2026-12-01T16:21:52.109Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S6KC7MQA22CVGF5HA0Y8WR",
+            "parent_id": "01M8S6K7BBY658APRJJ1C0JKT2",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+            "new_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S3 door open for 5 s turns the alarm on",
+                "id": "s3_door_alarm",
+                "last_triggered": "2026-12-01T16:21:57.108589+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S6KC7MQA22CVGF5HA0Y8WR",
+                "parent_id": "01M8S6K7BBY658APRJJ1C0JKT2",
+                "user_id": null
+              },
+              "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+              "last_changed": "2026-12-01T16:21:46.022643+00:00",
+              "last_reported": "2026-12-01T16:21:57.108642+00:00",
+              "last_updated": "2026-12-01T16:21:57.108642+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S3 door open for 5 s turns the alarm on",
+                "id": "s3_door_alarm",
+                "last_triggered": null,
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S6K1D6YP883FZ1265HQQYY",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+              "last_changed": "2026-12-01T16:21:46.022643+00:00",
+              "last_reported": "2026-12-01T16:21:46.022643+00:00",
+              "last_updated": "2026-12-01T16:21:46.022643+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:21:57.108642+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:21:57.108642+00:00",
+      "localReceiptIso": "2026-12-01T16:21:57.111Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S6KC7MQA22CVGF5HA0Y8WR",
+            "parent_id": "01M8S6K7BBY658APRJJ1C0JKT2",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "input_boolean.alarm",
+            "new_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "alarm"
+              },
+              "context": {
+                "id": "01M8S6KC7MQA22CVGF5HA0Y8WR",
+                "parent_id": "01M8S6K7BBY658APRJJ1C0JKT2",
+                "user_id": null
+              },
+              "entity_id": "input_boolean.alarm",
+              "last_changed": "2026-12-01T16:21:57.109307+00:00",
+              "last_reported": "2026-12-01T16:21:57.109307+00:00",
+              "last_updated": "2026-12-01T16:21:57.109307+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "editable": false,
+                "friendly_name": "alarm"
+              },
+              "context": {
+                "id": "01M8S6K193S5C1E5850GP31DAK",
+                "parent_id": null,
+                "user_id": null
+              },
+              "entity_id": "input_boolean.alarm",
+              "last_changed": "2026-12-01T16:21:45.891432+00:00",
+              "last_reported": "2026-12-01T16:21:45.891432+00:00",
+              "last_updated": "2026-12-01T16:21:45.891432+00:00",
+              "state": "off"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:21:57.109307+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:21:57.109307+00:00",
+      "localReceiptIso": "2026-12-01T16:21:57.113Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S6KC7MQA22CVGF5HA0Y8WR",
+            "parent_id": "01M8S6K7BBY658APRJJ1C0JKT2",
+            "user_id": null
+          },
+          "data": {
+            "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S3 door open for 5 s turns the alarm on",
+                "id": "s3_door_alarm",
+                "last_triggered": "2026-12-01T16:21:57.108589+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S6KC7MQA22CVGF5HA0Y8WR",
+                "parent_id": "01M8S6K7BBY658APRJJ1C0JKT2",
+                "user_id": null
+              },
+              "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+              "last_changed": "2026-12-01T16:21:46.022643+00:00",
+              "last_reported": "2026-12-01T16:21:57.109476+00:00",
+              "last_updated": "2026-12-01T16:21:57.109476+00:00",
+              "state": "on"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 1,
+                "friendly_name": "S3 door open for 5 s turns the alarm on",
+                "id": "s3_door_alarm",
+                "last_triggered": "2026-12-01T16:21:57.108589+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S6KC7MQA22CVGF5HA0Y8WR",
+                "parent_id": "01M8S6K7BBY658APRJJ1C0JKT2",
+                "user_id": null
+              },
+              "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+              "last_changed": "2026-12-01T16:21:46.022643+00:00",
+              "last_reported": "2026-12-01T16:21:57.108642+00:00",
+              "last_updated": "2026-12-01T16:21:57.108642+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:21:57.109476+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:21:57.109476+00:00",
+      "localReceiptIso": "2026-12-01T16:21:57.113Z"
+    },
+    {
+      "event": {
+        "event": {
+          "context": {
+            "id": "01M8S6KF5BV69K2DV7KXTXE858",
+            "parent_id": null,
+            "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+          },
+          "data": {
+            "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+            "new_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S3 door open for 5 s turns the alarm on",
+                "id": "s3_door_alarm",
+                "last_triggered": "2026-12-01T16:21:57.108589+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S6KF5BV69K2DV7KXTXE858",
+                "parent_id": null,
+                "user_id": "48af4bbfce9749cca57aa3c9e75abb60"
+              },
+              "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+              "last_changed": "2026-12-01T16:22:00.107565+00:00",
+              "last_reported": "2026-12-01T16:22:00.107565+00:00",
+              "last_updated": "2026-12-01T16:22:00.107565+00:00",
+              "state": "off"
+            },
+            "old_state": {
+              "attributes": {
+                "current": 0,
+                "friendly_name": "S3 door open for 5 s turns the alarm on",
+                "id": "s3_door_alarm",
+                "last_triggered": "2026-12-01T16:21:57.108589+00:00",
+                "mode": "single"
+              },
+              "context": {
+                "id": "01M8S6KC7MQA22CVGF5HA0Y8WR",
+                "parent_id": "01M8S6K7BBY658APRJJ1C0JKT2",
+                "user_id": null
+              },
+              "entity_id": "automation.s3_door_open_for_5_s_turns_the_alarm_on",
+              "last_changed": "2026-12-01T16:21:46.022643+00:00",
+              "last_reported": "2026-12-01T16:21:57.109476+00:00",
+              "last_updated": "2026-12-01T16:21:57.109476+00:00",
+              "state": "on"
+            }
+          },
+          "event_type": "state_changed",
+          "origin": "LOCAL",
+          "time_fired": "2026-12-01T16:22:00.107565+00:00"
+        },
+        "id": 1,
+        "type": "event"
+      },
+      "haEventIso": "2026-12-01T16:22:00.107565+00:00",
+      "localReceiptIso": "2026-12-01T16:22:00.110Z"
+    }
+  ],
+  "subscribedAtIso": "2026-12-01T16:21:48.082Z",
+  "t0HaIso": "2026-12-01T16:21:48.105525+00:00"
+}

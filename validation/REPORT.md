@@ -15,11 +15,11 @@ No agreement statement: this Report is not final (see the reasons above).
 | s1 | agree | 3 | yes |  |
 | s2-single | agree | 3 | yes |  |
 | s2-restart | agree | 3 | yes |  |
-| s3 | not_run | 0 | no |  |
+| s3 | agree | 3 | yes |  |
 
-- Scenarios run (N, P0 Scenarios with a Complete_Run_Set): 3
-- Scenarios that agree (M): 3
-- Verdict disagree or not run: s3
+- Scenarios run (N, P0 Scenarios with a Complete_Run_Set): 4
+- Scenarios that agree (M): 4
+- Verdict disagree or not run: none
 
 ## Scope
 
@@ -327,7 +327,7 @@ This harness Scenario uses Helper entity IDs, while the golden traces in `fixtur
 
 ### s3
 
-Verdict: **not_run** (0 completed and compared Runs)
+Verdict: **agree** (3 completed and compared Runs)
 
 #### Definition
 
@@ -375,14 +375,16 @@ Quotation from `07` §3.2, not a result:
 
 #### Environment
 
-- Image_Digest: not run
-- HA_Version: not run
+- Image_Digest: `sha256:24e541ddae5818bf8eb27898b9ba00d0c344a655aa5097e9e9bd4b19356be847`
+- HA_Version: `2026.11.3`
 
 #### Results
 
 | Run | Status | HA result | Hauntproof result | Comparison |
 |---|---|---|---|---|
-| not run | not run | not run | not run | not run |
+| run-1 | completed | `input_boolean.alarm`: "on" @ 9004 ms; `input_boolean.front_door`: "on" @ 0 ms, "off" @ 3003 ms, "on" @ 4002 ms | `input_boolean.alarm`: "on" @ 9000 ms; `input_boolean.front_door`: "on" @ 0 ms, "off" @ 3000 ms, "on" @ 4000 ms | agree |
+| run-2 | completed | `input_boolean.alarm`: "on" @ 8988 ms; `input_boolean.front_door`: "on" @ 0 ms, "off" @ 2989 ms, "on" @ 3986 ms | `input_boolean.alarm`: "on" @ 9000 ms; `input_boolean.front_door`: "on" @ 0 ms, "off" @ 3000 ms, "on" @ 4000 ms | agree |
+| run-3 | completed | `input_boolean.alarm`: "on" @ 8986 ms; `input_boolean.front_door`: "on" @ 0 ms, "off" @ 2986 ms, "on" @ 3982 ms | `input_boolean.alarm`: "on" @ 9000 ms; `input_boolean.front_door`: "on" @ 0 ms, "off" @ 3000 ms, "on" @ 4000 ms | agree |
 
 #### Semantics_Register rows this Scenario tests
 
@@ -403,7 +405,9 @@ This harness Scenario uses Helper entity IDs, while the golden traces in `fixtur
 
 #### Run_Record artifacts
 
-- not run
+- [run-1](results/s3/run-1): [comparison.json](results/s3/run-1/comparison.json), [generated/automations.yaml](results/s3/run-1/generated/automations.yaml), [generated/configuration.yaml](results/s3/run-1/generated/configuration.yaml), [ha-check-config.txt](results/s3/run-1/ha-check-config.txt), [ha-container-log.txt](results/s3/run-1/ha-container-log.txt), [ha-traces/s3_door_alarm/c6d62f2992bef47702163a1e7a30627c.json](results/s3/run-1/ha-traces/s3_door_alarm/c6d62f2992bef47702163a1e7a30627c.json), [ha.json](results/s3/run-1/ha.json), [hauntproof-parameters.json](results/s3/run-1/hauntproof-parameters.json), [hauntproof-trace.json](results/s3/run-1/hauntproof-trace.json), [raw-capture.json](results/s3/run-1/raw-capture.json), [scenario/s3.json](results/s3/run-1/scenario/s3.json), [scenario/s3.yaml](results/s3/run-1/scenario/s3.yaml)
+- [run-2](results/s3/run-2): [comparison.json](results/s3/run-2/comparison.json), [generated/automations.yaml](results/s3/run-2/generated/automations.yaml), [generated/configuration.yaml](results/s3/run-2/generated/configuration.yaml), [ha-check-config.txt](results/s3/run-2/ha-check-config.txt), [ha-container-log.txt](results/s3/run-2/ha-container-log.txt), [ha-traces/s3_door_alarm/97acba14f00efa37e68679d227fce253.json](results/s3/run-2/ha-traces/s3_door_alarm/97acba14f00efa37e68679d227fce253.json), [ha.json](results/s3/run-2/ha.json), [hauntproof-parameters.json](results/s3/run-2/hauntproof-parameters.json), [hauntproof-trace.json](results/s3/run-2/hauntproof-trace.json), [raw-capture.json](results/s3/run-2/raw-capture.json), [scenario/s3.json](results/s3/run-2/scenario/s3.json), [scenario/s3.yaml](results/s3/run-2/scenario/s3.yaml)
+- [run-3](results/s3/run-3): [comparison.json](results/s3/run-3/comparison.json), [generated/automations.yaml](results/s3/run-3/generated/automations.yaml), [generated/configuration.yaml](results/s3/run-3/generated/configuration.yaml), [ha-check-config.txt](results/s3/run-3/ha-check-config.txt), [ha-container-log.txt](results/s3/run-3/ha-container-log.txt), [ha-traces/s3_door_alarm/7d05ee469abcbba08357d79c80fedb57.json](results/s3/run-3/ha-traces/s3_door_alarm/7d05ee469abcbba08357d79c80fedb57.json), [ha.json](results/s3/run-3/ha.json), [hauntproof-parameters.json](results/s3/run-3/hauntproof-parameters.json), [hauntproof-trace.json](results/s3/run-3/hauntproof-trace.json), [raw-capture.json](results/s3/run-3/raw-capture.json), [scenario/s3.json](results/s3/run-3/scenario/s3.json), [scenario/s3.yaml](results/s3/run-3/scenario/s3.yaml)
 
 ## Not validated against real HA by this spec
 
