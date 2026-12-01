@@ -45,7 +45,12 @@ Source: docs/planning/02 §7–8, 03, 07, 01, 09.
 ## Assumptions to disclose
 
 - **A-ORD:** cascade ordering is FIFO at the current instant. HA does not document an ordering. Tested only on the HA scenarios actually run.
+- Runaway findings depend on assumption A-ORD-2 (a run executes inline up to its first non-zero `delay`): automations that trigger each other with no non-zero `delay` all run at one simulated instant until the cascade bound is reached, and the report lists them in the modelled start order; Home Assistant documents no such order, and the cascade bound is a Hauntproof limit, not a Home Assistant behaviour.
+- A `not` condition over a `numeric_state` condition whose entity has a non-numeric state (for example `on`) differs from Home Assistant: Hauntproof counts the inner condition as false, so the `not` passes, while Home Assistant reports an error and the automation's conditions fail.
+- Attributes are not modelled, which differs from Home Assistant: a `state` trigger with neither `from` nor `to` never fires on an attribute-only change, a condition with `attribute:` is treated as an unknown, and an `attribute:` key on a `state` or `numeric_state` trigger is ignored, so the trigger watches the entity's state instead.
+- Hauntproof assumes every entity an automation names exists, starting in a default state for its domain (assumption R-26). In Home Assistant, a condition on an entity that does not exist reports an error.
 - Environment parameters are modelled assumptions, not measurements: light contribution (default 350 lx), report interval (default 2 s), deadband (default 5 lx), ambient levels. They are shown in the Assumptions drawer and exported reports.
+- The modelled lux sensor reports one report interval after the last lux change, and a further change before the report restarts that wait with the latest value; this is an assumption, not a measured sensor behaviour.
 - Built-in oscillation monitor threshold (more than 4 automation flips in 60 s) is a modelled assumption, not a measurement.
 - House-spec FLIP rules count only automation-caused flips, so a FLIP rule on a sensor (or any entity changed only by the environment or by hand) can't be violated.
 - House-spec `WHILE` (Invariant) rules count a forbidden state only when an automation write entered it. A forbidden state from the starting states, a sensor, the environment or a manual change (for example `ManualToggle`) never starts a violation, so a `WHILE` rule can't catch a person switching the light off by hand.
