@@ -1,0 +1,32 @@
+{
+  "disagreeOrNotRun": [
+    "s1",
+    "s2-single",
+    "s2-restart",
+    "s3"
+  ],
+  "perScenario": [
+    {
+      "id": "s1",
+      "runs": 0,
+      "verdict": "not_run"
+    },
+    {
+      "id": "s2-single",
+      "runs": 0,
+      "verdict": "not_run"
+    },
+    {
+      "id": "s2-restart",
+      "runs": 0,
+      "verdict": "not_run"
+    },
+    {
+      "id": "s3",
+      "runs": 0,
+      "verdict": "not_run"
+    }
+  ],
+  "scenariosAgree": 0,
+  "scenariosRun": 0
+}
