@@ -358,7 +358,8 @@ The IR trigger is `ir.automations[automationById(cause.automationId)].triggers[c
 | only `below` | `numeric_state <e> crossed below <B> (now <new>)` | event entity |
 | both | `numeric_state <e> entered the range above <A> and below <B> (now <new>)` | event entity |
 | neither (parser allows it) | `numeric_state <e> changed to <new>` | event entity |
-| `state` or `numeric_state`, `TimerFired` | `<kind> <e> stayed <state> for <for> (for: <for>)`, `<state>` from States_Before(i) | entity from D-5 |
+| `state`, `TimerFired` | `state <e> stayed <state> for <for> (for: <for>)`, `<state>` from States_Before(i); with only `from` set: `state <e> stayed away from <from> for <for> (for: <for>; now <state>)` | entity from D-5 |
+| `numeric_state`, `TimerFired` | `numeric_state <e> stayed <range> for <for> (for: <for>; now <value>)` (in-range changes do not restart the wait, so the range is what held) | entity from D-5 |
 | opaque, `EnvCommand` (`FireOpaque`) | `unmodelled trigger (<reason>) fired by the explorer's FireOpaque command` | `null` |
 
 Thresholds print with `printThreshold`. The D-5 check: the parsed entity is in `trigger.entityIds`, the parsed `n` equals `trigger.for`, and some state step `j < i` with time `t − n` has an effect on that entity. If any part fails, `triggerText` is the stored description, `triggerEntityId` is the parsed entity when it is in `entityIds` (else the first entity of the trigger), and a note names the step.
@@ -645,7 +646,7 @@ Property tests use `fcConfig` from `test/helpers/fc.ts` (100 runs, verbose) and 
 }
 ```
 
-Findings are in `explore` order. The test renders with D-11, compares as text, and on a difference also reports the first differing step index so a reviewer knows where to look. Its size is recorded in the tasks file once generated; no size is claimed here. `fixtures/semantics/README.md`-style regeneration instructions go in the test's header comment.
+Findings are listed lux loop first, then hallway, whatever order `explore` returns them in. The test renders with D-11, compares as text, and on a difference also reports the first differing step index so a reviewer knows where to look. Its size is recorded in the tasks file once generated; no size is claimed here. `fixtures/semantics/README.md`-style regeneration instructions go in the test's header comment.
 
 ## Delivery order
 

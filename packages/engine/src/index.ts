@@ -1,3 +1,24 @@
+export { ANNOTATION_VERSION, annotateCounterexample } from "./annotate";
+export type {
+  AnnotateError,
+  AnnotateInput,
+  AnnotateResult,
+  AutomationAnnotation,
+  ConditionAnnotation,
+  EdgeAnnotation,
+  EffectAnnotation,
+  EffectCause,
+  FlipAnnotation,
+  LuxChangeAnnotation,
+  ReportAnnotation,
+  ResponderAnnotation,
+  StepAnnotation,
+  StepWhat,
+  TimerAnnotation,
+  TraceAnnotation,
+  UnmetResponseExplanation,
+  ViolationExplanation,
+} from "./annotate";
 export { areaLux, createEnvironmentModel, DEFAULT_ASSUMPTIONS, effectiveContribution } from "./env";
 export type { CreateEnvironmentResult, EnvError, EnvironmentModel, LightContribution } from "./env";
 export {
