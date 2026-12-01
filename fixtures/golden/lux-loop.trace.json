@@ -1,0 +1,1028 @@
+{
+  "label": "Hauntproof output, not an HA result",
+  "fixture": "hollow-house",
+  "seed": 42,
+  "commands": [
+    {
+      "kind": "SetAmbient",
+      "area": "living_room",
+      "level": "dark"
+    },
+    {
+      "kind": "Motion",
+      "area": "living_room",
+      "on": true
+    },
+    {
+      "kind": "Advance",
+      "deltaMs": 20000
+    }
+  ],
+  "layout": {
+    "areas": [
+      {
+        "id": "living_room",
+        "name": "Living room",
+        "lights": [
+          {
+            "entityId": "light.living_room",
+            "contributionLux": 350
+          }
+        ],
+        "luxSensors": [
+          "sensor.living_room_lux"
+        ],
+        "motionSensors": [
+          "binary_sensor.living_room_motion"
+        ],
+        "doors": []
+      },
+      {
+        "id": "hallway",
+        "name": "Hallway",
+        "lights": [
+          {
+            "entityId": "light.hallway",
+            "contributionLux": 300
+          }
+        ],
+        "luxSensors": [],
+        "motionSensors": [
+          "binary_sensor.hallway_motion"
+        ],
+        "doors": []
+      },
+      {
+        "id": "bedroom",
+        "name": "Bedroom",
+        "lights": [
+          {
+            "entityId": "light.bedroom",
+            "contributionLux": 200
+          }
+        ],
+        "luxSensors": [],
+        "motionSensors": [
+          "binary_sensor.bedroom_motion"
+        ],
+        "doors": []
+      },
+      {
+        "id": "kitchen",
+        "name": "Kitchen",
+        "lights": [
+          {
+            "entityId": "light.kitchen",
+            "contributionLux": 300
+          }
+        ],
+        "luxSensors": [],
+        "motionSensors": [
+          "binary_sensor.kitchen_motion"
+        ],
+        "doors": []
+      },
+      {
+        "id": "front_porch",
+        "name": "Front porch",
+        "lights": [
+          {
+            "entityId": "light.porch",
+            "contributionLux": 150
+          }
+        ],
+        "luxSensors": [],
+        "motionSensors": [],
+        "doors": [
+          "binary_sensor.front_door"
+        ]
+      }
+    ]
+  },
+  "initialStates": {
+    "light.living_room": "off",
+    "light.hallway": "off",
+    "binary_sensor.living_room_motion": "off",
+    "binary_sensor.hallway_motion": "off",
+    "person.alex": "home",
+    "person.sam": "home",
+    "lock.front_door": "unlocked",
+    "sensor.living_room_lux": "5"
+  },
+  "trace": [
+    {
+      "index": 0,
+      "time": 0,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "SetAmbient",
+          "area": "living_room",
+          "level": "dark"
+        }
+      }
+    },
+    {
+      "index": 1,
+      "time": 0,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Motion",
+          "area": "living_room",
+          "on": true
+        }
+      }
+    },
+    {
+      "index": 2,
+      "time": 0,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.living_room_motion",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "binary_sensor.living_room_motion",
+        "old": "off",
+        "new": "on"
+      }
+    },
+    {
+      "index": 3,
+      "time": 0,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "binary_sensor.living_room_motion",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 0,
+        "triggerDescription": "state binary_sensor.living_room_motion off -> on",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 2
+      }
+    },
+    {
+      "index": 4,
+      "time": 0,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 0,
+        "triggerDescription": "state binary_sensor.living_room_motion off -> on",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 3
+      }
+    },
+    {
+      "index": 5,
+      "time": 0,
+      "channel": "env",
+      "event": {
+        "kind": "EnvCommand",
+        "command": {
+          "kind": "Advance",
+          "deltaMs": 20000
+        }
+      }
+    },
+    {
+      "index": 6,
+      "time": 2000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 355
+      }
+    },
+    {
+      "index": 7,
+      "time": 2000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      }
+    },
+    {
+      "index": 8,
+      "time": 2000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 7
+      }
+    },
+    {
+      "index": 9,
+      "time": 2000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 8
+      }
+    },
+    {
+      "index": 10,
+      "time": 4000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 5
+      }
+    },
+    {
+      "index": 11,
+      "time": 4000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      }
+    },
+    {
+      "index": 12,
+      "time": 4000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 11
+      }
+    },
+    {
+      "index": 13,
+      "time": 4000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 12
+      }
+    },
+    {
+      "index": 14,
+      "time": 6000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 355
+      }
+    },
+    {
+      "index": 15,
+      "time": 6000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      }
+    },
+    {
+      "index": 16,
+      "time": 6000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 15
+      }
+    },
+    {
+      "index": 17,
+      "time": 6000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 16
+      }
+    },
+    {
+      "index": 18,
+      "time": 8000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 5
+      }
+    },
+    {
+      "index": 19,
+      "time": 8000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      }
+    },
+    {
+      "index": 20,
+      "time": 8000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 19
+      }
+    },
+    {
+      "index": 21,
+      "time": 8000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 20
+      }
+    },
+    {
+      "index": 22,
+      "time": 10000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 355
+      }
+    },
+    {
+      "index": 23,
+      "time": 10000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      }
+    },
+    {
+      "index": 24,
+      "time": 10000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 23
+      }
+    },
+    {
+      "index": 25,
+      "time": 10000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 24
+      }
+    },
+    {
+      "index": 26,
+      "time": 12000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 5
+      }
+    },
+    {
+      "index": 27,
+      "time": 12000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      }
+    },
+    {
+      "index": 28,
+      "time": 12000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 27
+      }
+    },
+    {
+      "index": 29,
+      "time": 12000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 28
+      }
+    },
+    {
+      "index": 30,
+      "time": 14000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 355
+      }
+    },
+    {
+      "index": 31,
+      "time": 14000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      }
+    },
+    {
+      "index": 32,
+      "time": 14000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 31
+      }
+    },
+    {
+      "index": 33,
+      "time": 14000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 32
+      }
+    },
+    {
+      "index": 34,
+      "time": 16000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 5
+      }
+    },
+    {
+      "index": 35,
+      "time": 16000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      }
+    },
+    {
+      "index": 36,
+      "time": 16000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 35
+      }
+    },
+    {
+      "index": 37,
+      "time": 16000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 36
+      }
+    },
+    {
+      "index": 38,
+      "time": 18000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 355
+      }
+    },
+    {
+      "index": 39,
+      "time": 18000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      }
+    },
+    {
+      "index": 40,
+      "time": 18000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "5",
+        "new": "355"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 39
+      }
+    },
+    {
+      "index": 41,
+      "time": 18000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "on",
+        "new": "off"
+      },
+      "cause": {
+        "automationId": "bright-light-off",
+        "triggerIndex": 0,
+        "triggerDescription": "numeric_state sensor.living_room_lux above 300 (value 355)",
+        "conditions": [],
+        "runOutcome": "started",
+        "causedByStep": 40
+      }
+    },
+    {
+      "index": 42,
+      "time": 20000,
+      "channel": "sensor",
+      "event": {
+        "kind": "SensorReport",
+        "entityId": "sensor.living_room_lux",
+        "value": 5
+      }
+    },
+    {
+      "index": 43,
+      "time": 20000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "effect": {
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      }
+    },
+    {
+      "index": 44,
+      "time": 20000,
+      "channel": "automation",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "sensor.living_room_lux",
+        "old": "355",
+        "new": "5"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 43
+      }
+    },
+    {
+      "index": 45,
+      "time": 20000,
+      "channel": "state",
+      "event": {
+        "kind": "StateChanged",
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "effect": {
+        "entityId": "light.living_room",
+        "old": "off",
+        "new": "on"
+      },
+      "cause": {
+        "automationId": "dark-motion-light",
+        "triggerIndex": 1,
+        "triggerDescription": "numeric_state sensor.living_room_lux below 50 (value 5)",
+        "conditions": [
+          {
+            "description": "state binary_sensor.living_room_motion is on",
+            "passed": true
+          },
+          {
+            "description": "numeric_state sensor.living_room_lux below 50",
+            "passed": true
+          }
+        ],
+        "runOutcome": "started",
+        "causedByStep": 44
+      }
+    }
+  ],
+  "finalState": {
+    "binary_sensor.bedroom_motion": "off",
+    "binary_sensor.front_door": "off",
+    "binary_sensor.hallway_motion": "off",
+    "binary_sensor.kitchen_motion": "off",
+    "binary_sensor.living_room_motion": "on",
+    "input_boolean.night_mode": "off",
+    "light.bedroom": "off",
+    "light.hallway": "off",
+    "light.kitchen": "off",
+    "light.living_room": "on",
+    "light.porch": "off",
+    "lock.front_door": "unlocked",
+    "person.alex": "home",
+    "person.sam": "home",
+    "sensor.living_room_lux": "5",
+    "switch.bedroom_fan": "off",
+    "switch.entryway_lamp": "off"
+  }
+}
