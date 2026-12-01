@@ -10,7 +10,7 @@ A box is ticked only when every sub-item and its tests pass. The ordered list of
 | 2.1 Tokens, fonts | Done. A Vite plugin copies each `@fontsource/*` OFL licence to `dist/licenses/`, checked by the build scan. |
 | 2.2 Theme toggle | Done, with the contrast test over `TEXT_PAIRS`. |
 | 3.1 Routing, layout | Done: ≥1280 px three panes, 900–1279 px Sources drawer, <900 px tabs. |
-| 4.1 Landing | Done, with `test/landing.test.tsx` on an injected samples list. Only the Hollow House enables its action. Icons are 16 px (Req 13.5). Req 1.9 now describes the shipped interactive lux-loop explanation and its "not a live result" label (UI owner's decision, 30 Nov). |
+| 4.1 Landing | Done, with `test/landing.test.tsx` on an injected samples list. Only the Hollow House enables its action. Icons are 16 px (Req 13.5). Req 1.9 now describes the shipped interactive lux-loop explanation and its "not a live result" label (UI owner's decision, 30 Nov). 1 Dec: `HeroReplay` plays `fixtures/golden/lux-loop.trace.json` when the build has it (lazy chunk via `src/goldenTrace.ts`, parsed by `heroTrace.ts`), tested in `test/heroReplay.test.tsx` on a trace recorded from the real explorer. |
 | 6.1–6.3 Editor, diagnostics, coverage | Done, with properties 1 and 4 and focusable per-line gutter markers. |
 | 7.1 Spec editor service | Done. |
 | 8.1 File import | Done, with property 2 and the `onerror` test. |
