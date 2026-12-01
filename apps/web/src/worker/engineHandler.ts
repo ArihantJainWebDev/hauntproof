@@ -5,6 +5,7 @@
  * to `self`; tests inject a fake or the real engine.
  */
 import type { AnnotateError, AnnotateInput, AnnotateResult, Diagnostic, ExploreError, ExploreInput, ExploreResult, HouseSpec, IR, KnownEntities, Layout } from "@hauntproof/engine";
+import { DEFAULT_ASSUMPTIONS } from "@hauntproof/engine";
 import { PROTOCOL_VERSION, type FindingAnnotation, type WorkerEvent, type WorkerRequest } from "./protocol";
 
 /** The engine functions the worker calls, typed from `@hauntproof/engine`'s public entry. */
@@ -52,7 +53,7 @@ export function createEngineHandler(engine: EngineApi, post: (event: WorkerEvent
   const cancelled = new Set<string>();
 
   const start = (request: Extract<WorkerRequest, { kind: "start" }>) => {
-    const { runId, ir, spec, layout, budget } = request;
+    const { runId, ir, spec, layout, budget, environment = true } = request;
     const fail = (message: string) => post({ version: PROTOCOL_VERSION, kind: "failed", id: runId, scope: "investigation", message });
     const house = engine.parseHouseSpec(spec, engine.collectKnownEntities(ir, layout));
     if (hasErrors(house.diagnostics)) {
@@ -67,6 +68,8 @@ export function createEngineHandler(engine: EngineApi, post: (event: WorkerEvent
       options: {
         budget,
         clock,
+        // Only the switch is the caller's; every other assumption stays at the engine defaults.
+        ...(environment ? {} : { assumptions: { ...DEFAULT_ASSUMPTIONS, environmentEnabled: false } }),
         onProgress: ({ sequences }) => {
           if (!cancelled.has(runId)) post({ version: PROTOCOL_VERSION, kind: "progress", runId, sequences, elapsedMs: Math.max(0, Math.round(clock() - startedAt)) });
         },

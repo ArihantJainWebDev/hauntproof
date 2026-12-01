@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { annotateCounterexample, collectKnownEntities, explore, parseAutomations, parseHouseSpec } from "@hauntproof/engine";
+import { annotateCounterexample, collectKnownEntities, DEFAULT_ASSUMPTIONS, explore, parseAutomations, parseHouseSpec } from "@hauntproof/engine";
 import type { ExploreInput, ExploreResult, ExploreStats, InvestigationResult } from "@hauntproof/engine";
 import { parseLayout, sampleById } from "../src/samples";
 import { mockAssumptions, mockLayout, mockLuxLoopFinding } from "../src/services/mock/fixtures";
@@ -162,6 +162,27 @@ describe("engine worker handler with the real explorer", () => {
     const flips = last.annotations.find((a) => a.findingId === loop.id);
     // The monitor's own count at the violation: 11 flips where 10 are allowed.
     expect(flips?.ok && flips.annotation.steps[loop.violation.stepIndex].flips).toMatchObject({ source: "stability", count: 11, limit: 10 });
+  });
+
+  it("room physics off (MWP-5b in the worker): the lux loop disappears, the single-mode phantom stays", () => {
+    const sample = sampleById("hollow-house")!;
+    const layout = parseLayout(sample.layout)!;
+    const events: WorkerEvent[] = [];
+    const handle = createEngineHandler({ explore, parseHouseSpec, collectKnownEntities, annotateCounterexample }, (event) => events.push(structuredClone(event)), () => performance.now());
+    handle({ version: 2, kind: "start", runId: "off-1", ir: parseAutomations(sample.yaml), spec: sample.spec, layout, budget: BUDGET, environment: false });
+    const last = events.at(-1);
+    if (last?.kind !== "done") throw new Error("no done event");
+    console.info(`room physics off (Hauntproof output, not an HA result): ${last.result.findings.map((f) => f.ghostClass).join(", ") || "no findings"}`);
+    expect(last.result.assumptions.environmentEnabled).toBe(false);
+    expect(last.result.findings.map((f) => f.ghostClass)).toEqual(["phantom"]);
+  });
+
+  it("passes environment: false as environmentEnabled false and leaves every other assumption at its default", () => {
+    const { calls, handle, start } = setup(() => ({ ok: true, result: result(), stats: STATS }));
+    handle(start());
+    expect(calls[0].options?.assumptions).toBeUndefined();
+    handle({ ...start("run-2"), environment: false } as WorkerRequest);
+    expect(calls[1].options?.assumptions).toEqual({ ...DEFAULT_ASSUMPTIONS, environmentEnabled: false });
   });
 
   it("Quiet House, seed 42: no ghosts within the full budget", () => {

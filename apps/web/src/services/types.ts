@@ -38,6 +38,12 @@ export type InvestigationEvent =
   | { kind: "timeout"; bound: ExploredBound; assumptions: Assumptions }
   | { kind: "failed"; message: string };
 
+/** Per-run options beyond the budget. */
+export interface RunOptions {
+  /** False switches the environment model off (room physics: lights no longer change lux). Default true. */
+  environment?: boolean;
+}
+
 export interface InvestigationHandle {
   cancel(): void;
 }
@@ -49,7 +55,7 @@ export interface InvestigationService {
   isMock: boolean;
   engineVersion: string;
   /** `layout` is the parsed layout.json, or null when none is loaded; the engine needs one to model rooms. */
-  start(ir: IR, spec: string, layout: Layout | null, budget: Budget, onEvent: (event: InvestigationEvent) => void): InvestigationHandle;
+  start(ir: IR, spec: string, layout: Layout | null, budget: Budget, onEvent: (event: InvestigationEvent) => void, options?: RunOptions): InvestigationHandle;
 }
 
 /** Produces fix proposals with their bounded re-verification for one finding (M7 / M8b). */

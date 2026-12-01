@@ -162,6 +162,25 @@ test.describe("production build", () => {
     expect(errors).toEqual([]);
   });
 
+  test("room physics switch (MWP-5b): off, the lux loop disappears and the phantom stays; on again, it returns", async ({ page }) => {
+    const classes = async () => {
+      await expect(page.getByText(/^Search complete within 300 sequences/)).toBeVisible({ timeout: 15_000 });
+      return (await page.getByTestId("ghost-class").allTextContents()).sort();
+    };
+    await page.goto("./#/investigate?sample=hollow-house");
+    const physics = page.getByRole("switch", { name: "Room physics" });
+    await physics.click();
+    await expect(physics).toHaveAttribute("aria-checked", "false");
+    await page.getByRole("button", { name: "Hold a séance" }).click();
+    expect(await classes()).toEqual(["Phantom"]);
+    await expect(page.getByText("Search complete within 300 sequences of ≤20 events, with room physics off.")).toBeVisible();
+    await expectNoSeriousAxeViolations(page, "room physics off");
+    await physics.click();
+    await page.getByRole("button", { name: "Hold a séance" }).click();
+    await expect(page.getByText("Search complete within 300 sequences of ≤20 events.")).toBeVisible({ timeout: 15_000 });
+    expect(await classes()).toEqual(["Phantom", "Poltergeist"]);
+  });
+
   test("real séance on the Quiet House: no ghosts, stated as a bound", async ({ page }) => {
     await page.goto("./#/investigate?sample=quiet-house");
     await page.getByRole("button", { name: "Hold a séance" }).click();

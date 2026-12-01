@@ -15,7 +15,8 @@ export type FindingAnnotation =
   | { findingId: string; ok: false; reason: string };
 
 export type WorkerRequest =
-  | { version: V; kind: "start"; runId: string; ir: IR; spec: string; layout: Layout; budget: Budget }
+  /** `environment: false` runs with the environment model off (the counterfactual of MWP-5b). Absent means on. */
+  | { version: V; kind: "start"; runId: string; ir: IR; spec: string; layout: Layout; budget: Budget; environment?: boolean }
   | { version: V; kind: "cancel"; runId: string }
   | { version: V; kind: "fix"; requestId: string; finding: Finding; template: FixTemplateId; ir: IR; spec: string; budget: Budget }
   | { version: V; kind: "reverify"; requestId: string; fix: FixResult; spec: string; budget: Budget };

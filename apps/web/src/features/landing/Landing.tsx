@@ -12,6 +12,7 @@ import { EarsSentence, ghostClassFor } from "./EarsSentence";
 import { HeroReplay } from "./HeroReplay";
 import type { HeroTrace } from "./heroTrace";
 import { LoopDiagram } from "./LoopDiagram";
+import { PartsDiagram } from "./PartsDiagram";
 import { YamlSnippet } from "./YamlSnippet";
 
 const REPO_URL = "https://github.com/Dhruv-Mishra-dm/hauntproof";
@@ -145,6 +146,7 @@ export function Landing({ theme, setTheme, samples = bundledSamples, hero: injec
     {
       heading: "On this page",
       commands: [
+        { id: "parts", label: "The six parts", Icon: FlaskConical, run: () => document.getElementById("parts")?.scrollIntoView() },
         { id: "how", label: "How a séance works", Icon: FlaskConical, run: () => document.getElementById("how")?.scrollIntoView() },
         { id: "ghosts", label: "The four ghosts", Icon: ShieldQuestion, run: () => document.getElementById("ghosts")?.scrollIntoView() },
         { id: "rules", label: "House rules", Icon: BookOpen, run: () => document.getElementById("rules")?.scrollIntoView() },
@@ -263,6 +265,14 @@ export function Landing({ theme, setTheme, samples = bundledSamples, hero: injec
               </div>
             </section>
           )}
+
+          {/* The six parts */}
+          <section aria-labelledby="parts-title" className="scroll-mt-24 pt-32" id="parts">
+            <SectionHeading id="parts-title" kicker="The Frankenstein build" title="Six parts that were never meant to meet.">
+              Each part is ordinary on its own. Stitched together, they find a bug that lives in none of them: in the room, between two rules, a few seconds apart.
+            </SectionHeading>
+            <div className="mt-12"><PartsDiagram /></div>
+          </section>
 
           {/* Pipeline */}
           <section aria-labelledby="how-title" className="scroll-mt-24 pt-32" id="how">
