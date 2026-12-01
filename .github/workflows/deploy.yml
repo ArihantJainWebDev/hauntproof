@@ -63,7 +63,8 @@ jobs:
         with:
           node-version: 22
       - run: pnpm install --frozen-lockfile
-      - run: pnpm -F @hauntproof/web exec playwright install --with-deps chromium
+      # Release checklist (07 §6): Chrome, Firefox and Safari's engine.
+      - run: pnpm -F @hauntproof/web exec playwright install --with-deps chromium firefox webkit
       # Pages caches for a few minutes; wait until index.html references this build's entry script.
       - name: Wait for the new deployment
         env:

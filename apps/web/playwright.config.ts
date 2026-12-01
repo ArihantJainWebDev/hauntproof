@@ -9,6 +9,7 @@ import { defineConfig, devices, type PlaywrightTestConfig } from "@playwright/te
  * Pages does. HP_DEPLOY_URL=https://…/ runs only the production suite against
  * an already deployed site and starts no local server. HP_BENCH=1 runs only the
  * performance benchmark (`e2e/perf.bench.ts`), locally or against HP_DEPLOY_URL.
+ * HP_BROWSERS=chromium,firefox,webkit picks the engines for the production suite.
  */
 const channel = process.env.PLAYWRIGHT_CHANNEL || undefined;
 const TEST_URL = "http://localhost:4173";
@@ -38,13 +39,20 @@ const targetURL = DEPLOY_URL ?? PROD_URL;
 
 function suite(): Pick<PlaywrightTestConfig, "webServer" | "projects"> {
   if (BENCH) return { webServer: DEPLOY_URL ? [] : [productionServer], projects: [{ name: "bench", testMatch: /perf\.bench\.ts/, use: { baseURL: targetURL } }] };
-  if (DEPLOY_URL) return { projects: [{ name: "deployed", testMatch: /production\.spec\.ts/, use: { baseURL: DEPLOY_URL } }] };
+  // Release checklist (07 §6): the deployed URL works in Chrome, Firefox and Safari. HP_BROWSERS picks the
+  // engines for the production suite; deployed runs default to all three, local runs to Chromium.
+  const wanted = (process.env.HP_BROWSERS ?? (DEPLOY_URL ? "chromium,firefox,webkit" : "chromium")).split(",").map((name) => name.trim());
+  const prefix = DEPLOY_URL ? "deployed" : "production";
+  const production = [
+    { name: prefix, engine: "chromium", device: { ...devices["Desktop Chrome"], channel } },
+    { name: `${prefix}-firefox`, engine: "firefox", device: devices["Desktop Firefox"] },
+    { name: `${prefix}-webkit`, engine: "webkit", device: devices["Desktop Safari"] },
+  ].filter((browser) => wanted.includes(browser.engine))
+    .map(({ name, device }) => ({ name, testMatch: /production\.spec\.ts/, use: { ...device, baseURL: DEPLOY_URL ?? PROD_URL } }));
+  if (DEPLOY_URL) return { projects: production };
   return {
     webServer: [testServer, productionServer],
-    projects: [
-      { name: "test-build", testIgnore: /production\.spec\.ts/, use: { baseURL: TEST_URL } },
-      { name: "production", testMatch: /production\.spec\.ts/, use: { baseURL: PROD_URL } },
-    ],
+    projects: [{ name: "test-build", testIgnore: /production\.spec\.ts/, use: { baseURL: TEST_URL } }, ...production],
   };
 }
 
