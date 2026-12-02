@@ -17,9 +17,9 @@
 
 <br>
 
-<a href="docs/demo/hauntproof-demo.mp4"><img alt="Hauntproof demo video, 2:18. Click to play." src="docs/assets/demo-poster.jpg" width="100%"></a>
+https://github.com/user-attachments/assets/1b8bd977-a4d8-4f4d-939c-cad5024a9d56
 
-<sub><b><a href="docs/demo/hauntproof-demo.mp4">▶ Watch the 2:18 demo</a></b> · <a href="docs/demo/">chapters and how it was made</a> · real recording at seed 42, synthetic narration</sub>
+<sub>2:18 demo · <a href="docs/demo/">chapters and how it was made</a> · <a href="docs/demo/hauntproof-demo.mp4">1080p file</a> · real recording at seed 42, synthetic narration</sub>
 
 </div>
 

@@ -2,9 +2,11 @@
 
 **[▶ hauntproof-demo.mp4](hauntproof-demo.mp4)** · 2:18 · 1920×1080 · H.264 + AAC · 39 MB
 
-[![Hauntproof demo video](../assets/demo-poster.jpg)](hauntproof-demo.mp4)
+https://github.com/user-attachments/assets/1b8bd977-a4d8-4f4d-939c-cad5024a9d56
 
-Direct file link: <https://github.com/Dhruv-Mishra-dm/hauntproof/raw/main/docs/demo/hauntproof-demo.mp4>
+The player above is a 720p copy (under GitHub's 10 MB attachment limit). The full 1080p file is [`hauntproof-demo.mp4`](hauntproof-demo.mp4).
+
+Links: [inline player](https://github.com/user-attachments/assets/1b8bd977-a4d8-4f4d-939c-cad5024a9d56) · [1080p file in the repo](https://github.com/Dhruv-Mishra-dm/hauntproof/raw/main/docs/demo/hauntproof-demo.mp4)
 
 ## Chapters
 
