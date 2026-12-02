@@ -4,6 +4,7 @@ import type { ParseCtx } from "./context";
 import { warn } from "./diagnostics";
 import { checkEntityDomain, classifyService } from "./domains";
 import { convertDuration } from "./durations";
+import { classifyEnabled, enabledOpaqueReason } from "./enabled";
 import { resolveEntityIds } from "./entities";
 import type { RawItem } from "./normalise";
 import { toSourceRange } from "./range";
@@ -16,7 +17,10 @@ export interface ActionEnv {
   lineCounter: LineCounter;
 }
 
-/** Keys any Home Assistant action may carry besides its type key. */
+/**
+ * Keys any Home Assistant action may carry besides its type key. The value of `enabled` is
+ * checked by `disabledAction` for service and delay actions.
+ */
 const ACTION_MODIFIER_KEYS: ReadonlySet<string> = new Set(["alias", "enabled", "continue_on_error", "metadata"]);
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -61,6 +65,24 @@ function recordOpaque(opaque: Opaque, ctx: ParseCtx, automationId: string, diagn
 }
 
 /**
+ * An Opaque node for a service or delay action whose `enabled` is not true-like (cv.boolean,
+ * HA core e8ded26), or undefined when `enabled` is absent or true-like. A Stub `enabled`
+ * gives the stubbed reason (Req 4.7). Called only where a modelled action would be returned.
+ */
+function disabledAction(
+  data: Record<string, unknown>,
+  range: SourceRange | undefined,
+  ctx: ParseCtx,
+  automationId: string,
+): Opaque | undefined {
+  if (!("enabled" in data)) return undefined;
+  const e = classifyEnabled(data["enabled"]);
+  if (e.kind === "on") return undefined;
+  if (e.kind === "stub") return recordOpaque(stubbedOpaque(e.stub, range), ctx, automationId);
+  return opaqueAction(enabledOpaqueReason("action", e.kind), range, ctx, automationId);
+}
+
+/**
  * Maps one normalised action item to a ServiceAction, a DelayAction or an Opaque node
  * (Req 8.5, 8.6, 9.x, 13.x, 14.x). Appends Diagnostics and CoverageItems to `ctx`.
  * Never evaluates templates and does not catch exceptions.
@@ -81,6 +103,8 @@ export function mapAction(item: RawItem, env: ActionEnv, ctx: ParseCtx, automati
     if (isStub(value)) return recordOpaque(stubbedOpaque(value, range), ctx, automationId);
     const result = convertDuration(value, range);
     if ("ms" in result) {
+      const disabled = disabledAction(data, range, ctx, automationId);
+      if (disabled) return disabled;
       const delay: DelayAction = { kind: "delay", duration: result.ms };
       if (range !== undefined) delay.range = range;
       return delay;
@@ -123,6 +147,8 @@ export function mapAction(item: RawItem, env: ActionEnv, ctx: ParseCtx, automati
     const d = checkEntityDomain(id, range);
     if (d) ctx.diagnostics.push(d);
   }
+  const disabled = disabledAction(data, range, ctx, automationId);
+  if (disabled) return disabled;
   const action: ServiceAction = {
     kind: "service",
     service: `${classified.domain}.${classified.service}`,

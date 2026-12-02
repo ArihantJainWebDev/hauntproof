@@ -29,6 +29,8 @@ const YAML_TOKENS = [
   "entity_id: all", "entity_id: none", "to: 'on'", "from: 'off'", "for: ", "for: '00:00:05'", "delay: ", "above: 5",
   "below: x", "alias: ", "mode: queued", "mode: restart", "id: ", "use_blueprint:", "{{ x }}", "{% if %}",
   "light.kitchen", "sensor.temp", "area_id: ", "device_id: ", "target:", "data:", "choose:", "if:", "and", "or", "not",
+  // Spec trigger-unmodelled-keys (design Property 5).
+  "enabled: ", "attribute: ", "not_from: ", "options: ", "value_template: ", "match: ",
 ];
 
 const yamlish = fc

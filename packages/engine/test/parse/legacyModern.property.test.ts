@@ -43,6 +43,7 @@ interface ActionSpec {
   entity?: string | string[];
   nestedTarget?: boolean;
   delay?: unknown;
+  enabled?: unknown;
 }
 interface AutoSpec {
   id: string;
@@ -53,8 +54,50 @@ interface AutoSpec {
   actions: ActionSpec[];
 }
 
-const stateTrigger: fc.Arbitrary<TriggerSpec> = fc
-  .record(
+// Spec trigger-unmodelled-keys (design Property 5): optional extra keys, identical in both
+// renderings. `enabled` values cover true-like, false-like and non-boolean forms.
+const enabledValue = fc.constantFrom<unknown>(true, "on", " Yes", 1, Number.NaN, false, "off", 0, "{{ x }}", "maybe", null);
+const matchValue = fc.constantFrom<unknown>("all", "ALL", "any", "ANY", " all", "other", 1, true, null, ["all"], { a: 1 });
+
+/** Merges `extras` before or after `body` (drawn), so the extra keys appear at either end. */
+function withExtraKeys<T extends Record<string, unknown>>(
+  body: fc.Arbitrary<T>,
+  extras: fc.Arbitrary<Record<string, unknown>>,
+): fc.Arbitrary<T> {
+  return fc.tuple(body, extras, fc.boolean()).map(([b, x, first]) => (first ? { ...x, ...b } : { ...b, ...x }) as T);
+}
+
+const neutralTriggerKeys = { id: name, alias: name, note: name, enabled: enabledValue };
+const stateTriggerExtras = fc.record(
+  {
+    ...neutralTriggerKeys,
+    attribute: name,
+    not_from: stateValue,
+    not_to: stateValue,
+    options: fc.constant({ entity_id: "light.a" }),
+    fro: stateValue,
+    match: fc.constant("any"),
+  },
+  { requiredKeys: [] },
+);
+const numericTriggerExtras = fc.record(
+  {
+    ...neutralTriggerKeys,
+    attribute: name,
+    value_template: fc.constant("{{ 1 }}"),
+    options: fc.constant({ entity_id: "light.a" }),
+    from: stateValue,
+  },
+  { requiredKeys: [] },
+);
+const conditionExtras = fc.record({ enabled: enabledValue, foo: fc.constant(1), id: name }, { requiredKeys: [] });
+const stateConditionExtras = fc.record(
+  { enabled: enabledValue, foo: fc.constant(1), id: name, match: matchValue },
+  { requiredKeys: [] },
+);
+
+const stateTrigger: fc.Arbitrary<TriggerSpec> = withExtraKeys(
+  fc.record(
     {
       entity_id: entityRef,
       from: fc.oneof(stateValue, stateList),
@@ -62,35 +105,46 @@ const stateTrigger: fc.Arbitrary<TriggerSpec> = fc
       for: duration,
     },
     { requiredKeys: ["entity_id"] },
-  )
-  .map((body) => ({ type: "state" as const, body }));
+  ),
+  stateTriggerExtras,
+).map((body) => ({ type: "state" as const, body }));
 
-const numericTrigger: fc.Arbitrary<TriggerSpec> = fc
-  .record({ entity_id: entityRef, above: num, below: num, for: duration }, { requiredKeys: ["entity_id"] })
-  .map((body) => ({ type: "numeric_state" as const, body }));
+const numericTrigger: fc.Arbitrary<TriggerSpec> = withExtraKeys(
+  fc.record({ entity_id: entityRef, above: num, below: num, for: duration }, { requiredKeys: ["entity_id"] }),
+  numericTriggerExtras,
+).map((body) => ({ type: "numeric_state" as const, body }));
 
 const trigger = fc.oneof(stateTrigger, numericTrigger);
 
-const stateCond: fc.Arbitrary<CondSpec> = fc
-  .tuple(entityRef, fc.oneof(stateValue, stateList))
-  .map(([entity_id, state]) => ({ condition: "state", entity_id, state }));
+const stateCond: fc.Arbitrary<CondSpec> = withExtraKeys(
+  fc
+    .tuple(entityRef, fc.oneof(stateValue, stateList))
+    .map(([entity_id, state]): CondSpec => ({ condition: "state", entity_id, state })),
+  stateConditionExtras,
+);
 
-const numericCond: fc.Arbitrary<CondSpec> = fc
-  .tuple(entityRef, fc.option(num, { nil: undefined }), fc.option(num, { nil: undefined }))
-  .filter(([, a, b]) => a !== undefined || b !== undefined)
-  .map(([entity_id, above, below]) => {
-    const c: CondSpec = { condition: "numeric_state", entity_id };
-    if (above !== undefined) c.above = above;
-    if (below !== undefined) c.below = below;
-    return c;
-  });
+const numericCond: fc.Arbitrary<CondSpec> = withExtraKeys(
+  fc
+    .tuple(entityRef, fc.option(num, { nil: undefined }), fc.option(num, { nil: undefined }))
+    .filter(([, a, b]) => a !== undefined || b !== undefined)
+    .map(([entity_id, above, below]) => {
+      const c: CondSpec = { condition: "numeric_state", entity_id };
+      if (above !== undefined) c.above = above;
+      if (below !== undefined) c.below = below;
+      return c;
+    }),
+  conditionExtras,
+);
 
 const condition: fc.Arbitrary<CondSpec> = fc.letrec<{ cond: CondSpec }>((tie) => ({
   cond: fc.oneof(
     { depthSize: "small", withCrossShrink: true },
     stateCond,
     numericCond,
-    fc.record({ condition: fc.constantFrom("and", "or", "not"), conditions: fc.array(tie("cond"), { minLength: 1, maxLength: 3 }) }),
+    withExtraKeys(
+      fc.record({ condition: fc.constantFrom("and", "or", "not"), conditions: fc.array(tie("cond"), { minLength: 1, maxLength: 3 }) }),
+      conditionExtras,
+    ),
   ),
 })).cond;
 
@@ -102,19 +156,24 @@ const serviceFor = fc.oneof(
   fc.constantFrom("lock.lock", "lock.unlock").map((service) => ({ service, domain: "lock" })),
 );
 
+const actionEnabled = fc.option(enabledValue, { nil: undefined });
+
 const serviceAction: fc.Arbitrary<ActionSpec> = fc
-  .tuple(serviceFor, uniqueNames(), fc.boolean())
-  .map(([{ service, domain }, names, nestedTarget]) => ({
+  .tuple(serviceFor, uniqueNames(), fc.boolean(), actionEnabled)
+  .map(([{ service, domain }, names, nestedTarget, enabled]) => ({
     service,
     entity: names.length === 1 && nestedTarget ? `${domain}.${names[0]}` : names.map((n) => `${domain}.${n}`),
     nestedTarget,
+    ...(enabled !== undefined ? { enabled } : {}),
   }));
 
 function uniqueNames() {
   return fc.uniqueArray(name, { minLength: 1, maxLength: 3 });
 }
 
-const delayAction: fc.Arbitrary<ActionSpec> = duration.map((delay) => ({ delay }));
+const delayAction: fc.Arbitrary<ActionSpec> = fc
+  .tuple(duration, actionEnabled)
+  .map(([delay, enabled]) => ({ delay, ...(enabled !== undefined ? { enabled } : {}) }));
 const action = fc.oneof(serviceAction, delayAction);
 
 const automation: fc.Arbitrary<AutoSpec> = fc.record(
@@ -132,11 +191,12 @@ const automation: fc.Arbitrary<AutoSpec> = fc.record(
 const automations = fc.array(automation, { minLength: 1, maxLength: 4 });
 
 function renderAction(a: ActionSpec, modern: boolean): Record<string, unknown> {
-  if (a.delay !== undefined) return { delay: a.delay };
+  const enabled = "enabled" in a ? { enabled: a.enabled } : {};
+  if (a.delay !== undefined) return { delay: a.delay, ...enabled };
   const serviceKey = modern ? "action" : "service";
   return a.nestedTarget
-    ? { [serviceKey]: a.service, target: { entity_id: a.entity } }
-    : { [serviceKey]: a.service, entity_id: a.entity };
+    ? { [serviceKey]: a.service, target: { entity_id: a.entity }, ...enabled }
+    : { [serviceKey]: a.service, entity_id: a.entity, ...enabled };
 }
 
 function render(specs: AutoSpec[], modern: boolean): string {

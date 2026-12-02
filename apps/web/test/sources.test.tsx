@@ -98,6 +98,16 @@ describe("gutter markers on real parser output", () => {
     expect(labels(yaml).some(([line, label]) => line === 2 && label === MODE_APPROXIMATED_LABEL)).toBe(true);
   });
 
+  it("marks a state trigger with attribute as unknown and a disabled action as a no-op, with one coverage item each", () => {
+    const triggerIr = parseAutomations("- id: a\n  triggers:\n    - platform: state\n      entity_id: sensor.phone\n      attribute: battery_level\n  actions:\n    - service: light.turn_on\n      target:\n        entity_id: light.a\n");
+    expect(gutterMarkers(triggerIr).some((m) => m.line === 3 && m.label === UNKNOWN_PREFIX + "state trigger with attribute")).toBe(true);
+    expect(triggerIr.coverage.unsupported.filter((item) => item.range?.start.line === 3)).toHaveLength(1);
+
+    const actionIr = parseAutomations("- id: b\n  triggers:\n    - platform: state\n      entity_id: light.a\n  actions:\n    - service: light.turn_on\n      enabled: false\n      target:\n        entity_id: light.b\n");
+    expect(gutterMarkers(actionIr).some((m) => m.line === 6 && m.label === NO_OP_PREFIX + "action disabled (enabled: false)")).toBe(true);
+    expect(actionIr.coverage.unsupported.filter((item) => item.range?.start.line === 6)).toHaveLength(1);
+  });
+
   it("renders one labelled, focusable button per marked line", () => {
     const ir = parseAutomations("- id: a\n  triggers:\n    - platform: template\n      value_template: x\n  actions:\n    - service: notify.phone\n");
     render(<CodeEditor id="ed" label="ed" markers={gutterMarkers(ir)} onChange={() => {}} placeholder="" value={"- id: a\n  triggers:\n    - platform: template\n      value_template: x\n  actions:\n    - service: notify.phone\n"} />);

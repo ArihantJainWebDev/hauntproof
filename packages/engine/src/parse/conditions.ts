@@ -4,6 +4,10 @@ import type { Condition, NumericStateCondition, Opaque, SourceRange, StateCondit
 import type { ParseCtx } from "./context";
 import { err } from "./diagnostics";
 import { checkEntityDomain } from "./domains";
+import { enabledOpaqueReason } from "./enabled";
+import type { EnabledValue } from "./enabled";
+import { firstOffendingKey } from "./keyWalk";
+import type { Offending } from "./keyWalk";
 import type { RawItem } from "./normalise";
 import { toSourceRange } from "./range";
 import { validateEntityId, validateNumber } from "./schema";
@@ -82,6 +86,49 @@ function recordOpaque(opaque: Opaque, ctx: ParseCtx, automationId: string): Opaq
   return opaque;
 }
 
+/**
+ * Keys each mapped condition type may carry (bugfix.md condition inventory). `match` is
+ * allowed with any value and never read. Any other key makes the condition Opaque.
+ */
+const CONDITION_KEYS: Record<"state" | "numeric_state" | "and" | "or" | "not", ReadonlySet<string>> = {
+  state: new Set(["condition", "entity_id", "state", "match", "alias", "note", "enabled"]),
+  numeric_state: new Set(["condition", "entity_id", "above", "below", "alias", "note", "enabled"]),
+  and: new Set(["condition", "conditions", "alias", "note", "enabled"]),
+  or: new Set(["condition", "conditions", "alias", "note", "enabled"]),
+  not: new Set(["condition", "conditions", "alias", "note", "enabled"]),
+};
+
+/** Conditions have no named keys: every key outside `CONDITION_KEYS` is unknown. */
+const NO_NAMED_KEYS: ReadonlySet<string> = new Set();
+
+/** First key of a condition mapping the IR cannot represent, in YAML document order. */
+function conditionOffendingKey(type: keyof typeof CONDITION_KEYS, map: YAMLMap): Offending | undefined {
+  return firstOffendingKey(map, CONDITION_KEYS[type], NO_NAMED_KEYS, toPlain(map.get("enabled", true)));
+}
+
+/** Opaque for a condition with an offending key. One CoverageItem, no diagnostic. */
+function conditionKeyOpaque(
+  type: keyof typeof CONDITION_KEYS,
+  off: Offending,
+  nodeRange: SourceRange | undefined,
+  ctx: ParseCtx,
+  automationId: string,
+): Opaque {
+  if (off.kind === "enabled") return disabledCondition(off.value, nodeRange, ctx, automationId);
+  return makeOpaque(`${type} condition with unknown key: ${off.label}`, nodeRange, ctx, automationId);
+}
+
+/** Opaque for a condition whose `enabled` is not true-like. One CoverageItem, no diagnostic. */
+function disabledCondition(
+  e: Exclude<EnabledValue, { kind: "on" }>,
+  nodeRange: SourceRange | undefined,
+  ctx: ParseCtx,
+  automationId: string,
+): Opaque {
+  if (e.kind === "stub") return recordOpaque(stubbedOpaque(e.stub, nodeRange), ctx, automationId);
+  return makeOpaque(enabledOpaqueReason("condition", e.kind), nodeRange, ctx, automationId);
+}
+
 function firstStub(value: unknown): Stub | undefined {
   if (isStub(value)) return value;
   if (Array.isArray(value)) return value.find(isStub);
@@ -110,9 +157,16 @@ function mapNested(
   if (nodes === undefined || nodes.length === 0) {
     return makeOpaque(`${kind} condition without conditions`, nodeRange, ctx, automationId);
   }
+  const off = conditionOffendingKey(kind, map);
+  // A disabled compound's children are still validated, so their diagnostics are kept
+  // (HA validates them too, CI L598-L617), but they are not part of the IR and add no
+  // CoverageItem: they are mapped into a context whose CoverageItems are discarded.
+  // A compound with an unknown key is handled the same way.
+  const childCtx: ParseCtx = off ? { ...ctx, unsupported: [] } : ctx;
   const conditions = nodes.map((child, i) =>
-    mapCondition(child, ctx, automationId, env, [...path, "conditions", i]),
+    mapCondition(child, childCtx, automationId, env, [...path, "conditions", i]),
   );
+  if (off) return conditionKeyOpaque(kind, off, nodeRange, ctx, automationId);
   return withRange({ kind, conditions }, nodeRange);
 }
 
@@ -184,6 +238,11 @@ function mapLeaf(
     const d = checkEntityDomain(id, idRange);
     if (d) ctx.diagnostics.push(d);
   }
+
+  // A leaf with an unknown key or an `enabled` that is not true-like is one Opaque node,
+  // never expanded into `and`.
+  const off = conditionOffendingKey(type, map);
+  if (off) return conditionKeyOpaque(type, off, nodeRange, ctx, automationId);
 
   // Req 8.14: HA requires every listed entity to match, so a list becomes an `and`.
   const children = entityIds.map((id) => withRange(build(id), nodeRange));

@@ -1,10 +1,12 @@
 import { isMap } from "yaml";
-import type { Document, LineCounter } from "yaml";
+import type { Document, LineCounter, YAMLMap } from "yaml";
 import type { Diagnostic, NumericStateTrigger, Opaque, SourceRange, StateTrigger, Stub, Trigger } from "../types";
 import type { ParseCtx } from "./context";
 import { err } from "./diagnostics";
 import { checkEntityDomain } from "./domains";
 import { convertDuration } from "./durations";
+import { enabledOpaqueReason } from "./enabled";
+import { firstOffendingKey } from "./keyWalk";
 import { MAX_ALIAS_COUNT } from "./yamlDocument";
 import type { RawItem } from "./normalise";
 import { toSourceRange } from "./range";
@@ -36,6 +38,55 @@ function makeOpaque(
 
 function stubOpaque(stub: Stub, range: SourceRange | undefined, ctx: ParseCtx, automationId: string): Opaque {
   return makeOpaque(stubbedOpaque(stub).reason, range, ctx, automationId);
+}
+
+/** Keys every modelled trigger may carry: the type key, values the IR reads, and keys with no effect on firing. */
+const NEUTRAL_TRIGGER_KEYS: ReadonlySet<string> = new Set([
+  "trigger",
+  "platform",
+  "entity_id",
+  "for",
+  "id",
+  "alias",
+  "variables",
+  "note",
+]);
+/** Keys the IR represents, per trigger type. */
+const MODELLED_TRIGGER_KEYS = {
+  state: new Set(["from", "to"]),
+  numeric_state: new Set(["above", "below"]),
+} as const;
+/** Home Assistant keys the IR cannot represent, reported by name. */
+const NAMED_TRIGGER_KEYS = {
+  state: new Set(["attribute", "not_from", "not_to", "options"]),
+  numeric_state: new Set(["attribute", "value_template", "options"]),
+} as const;
+const ALLOWED_TRIGGER_KEYS = {
+  state: new Set([...NEUTRAL_TRIGGER_KEYS, ...MODELLED_TRIGGER_KEYS.state]),
+  numeric_state: new Set([...NEUTRAL_TRIGGER_KEYS, ...MODELLED_TRIGGER_KEYS.numeric_state]),
+} as const;
+
+/**
+ * Returns the Opaque trigger for the first key in YAML document order that the IR cannot
+ * represent (a named key, an unknown key, or `enabled` that is not true-like), or undefined
+ * when every key is neutral or modelled. `opaque` and `stubbed` each add one CoverageItem.
+ */
+function unmodelledKeyOpaque(
+  map: YAMLMap,
+  type: "state" | "numeric_state",
+  fields: Record<string, unknown>,
+  opaque: (reason: string) => Opaque,
+  stubbed: (stub: Stub) => Opaque,
+): Opaque | undefined {
+  const off = firstOffendingKey(map, ALLOWED_TRIGGER_KEYS[type], NAMED_TRIGGER_KEYS[type], fields["enabled"]);
+  if (!off) return undefined;
+  if (off.kind === "enabled") {
+    return off.value.kind === "stub"
+      ? stubbed(off.value.stub)
+      : opaque(enabledOpaqueReason("trigger", off.value.kind));
+  }
+  if (off.kind === "named") return opaque(`${type} trigger with ${off.label}`);
+  return opaque(`${type} trigger with unknown key: ${off.label}`);
 }
 
 type StateListResult =
@@ -72,8 +123,12 @@ function readStateList(value: unknown, path: Path, env: MapEnv): StateListResult
  * Maps one normalised trigger item to a `StateTrigger`, `NumericStateTrigger` or `Opaque`
  * (Req 8.1, 8.2, 8.3, 9.1, 9.2). Values are data only: templates are never evaluated.
  * Every Opaque result adds one CoverageItem to `ctx.unsupported` (Req 9.3). A Stub in any
- * mapped field makes the whole trigger Opaque (Req 4.7). `path` locates the trigger item in
- * the YAML document, for Diagnostic paths and ranges.
+ * mapped field makes the whole trigger Opaque (Req 4.7). A key the IR cannot represent
+ * (`attribute`, `not_from`, `not_to`, `value_template`, `options`, any key not in the Home
+ * Assistant schema for the type) or an `enabled` value that is not true-like makes an
+ * otherwise modelled trigger Opaque. The first such key in YAML document order names the
+ * reason. `path` locates the trigger item in the YAML document, for Diagnostic paths and
+ * ranges.
  */
 export function mapTrigger(
   item: RawItem,
@@ -90,6 +145,8 @@ export function mapTrigger(
   if (!isMap(item.node) || typeof js !== "object" || js === null || Array.isArray(js)) {
     return opaque("trigger is not a mapping");
   }
+  const map = item.node as YAMLMap;
+  const stubbed = (s: Stub): Opaque => stubOpaque(s, range, ctx, automationId);
   const fields = js as Record<string, unknown>;
 
   const type: unknown = item.typeNode ? item.typeNode.toJS(env.doc, { maxAliasCount: MAX_ALIAS_COUNT }) : undefined;
@@ -144,6 +201,8 @@ export function mapTrigger(
       ctx.diagnostics.push(to.diagnostic);
       return opaque("invalid to value");
     }
+    const unmodelled = unmodelledKeyOpaque(map, "state", fields, opaque, stubbed);
+    if (unmodelled) return unmodelled;
     const trigger: StateTrigger = { kind: "state", entityIds: entity.entityIds };
     if (from.values) trigger.from = from.values;
     if (to.values) trigger.to = to.values;
@@ -164,6 +223,8 @@ export function mapTrigger(
     }
     trigger[bound] = n.value;
   }
+  const unmodelled = unmodelledKeyOpaque(map, "numeric_state", fields, opaque, stubbed);
+  if (unmodelled) return unmodelled;
   if (forMs !== undefined) trigger.for = forMs;
   if (range) trigger.range = range;
   return trigger;
