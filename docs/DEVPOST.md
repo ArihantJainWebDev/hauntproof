@@ -17,7 +17,7 @@ Find the ghosts that live between your automations.
 
 A Home Assistant automation can look correct on its own and still fight another automation through the room. “If it is dark, turn the light on” and “if it is bright, turn the light off” never mention each other, but the light changes the lux sensor that both rules read. The result is a house that keeps flipping.
 
-We wanted to investigate those interactions without connecting to somebody's home. Hauntproof plays out possible evenings, finds a short replayable sequence that breaks a house rule, and checks a proposed fix within a stated bound. It searches; it does not claim to prove a home is safe.
+We wanted to investigate those interactions without connecting to somebody's home. Hauntproof plays out possible evenings, finds a short replayable sequence that breaks a house rule, and checks a proposed fix within a stated bound. It searches within a stated bound; a "no ghosts found" result describes that bound, not the house.
 
 ## What it does
 
@@ -40,7 +40,7 @@ Six load-bearing parts are stitched together:
 
 The engine is pure TypeScript and runs in a Web Worker. The deployed app is static, has no backend, and makes no runtime network calls after loading. React, Vite, Tailwind CSS, Base UI, Vitest, and Playwright make up the web toolchain; exact versions are pinned in the repository.
 
-Kiro supplied the working method: requirements/design/tasks specs, steering files for HA semantics and claims, command hooks, property-based tests, and a read-only semantics-auditor agent. The auditor's zero-duration finding became a bugfix spec with failing tests first, a preservation baseline, and new properties.
+Kiro supplied the working method: requirements/design/tasks specs, steering files for HA semantics and claims, command hooks, property-based tests, and a read-only semantics-auditor agent. Two bugfix specs started from auditor findings, each with failing tests first, a preservation baseline and new properties: zero durations, and trigger keys the parser ignored.
 
 ## Challenges
 
@@ -53,9 +53,9 @@ Kiro supplied the working method: requirements/design/tasks specs, steering file
 ## Accomplishments
 
 - The final agreement report records agreement with real Home Assistant on the four scenarios we tested: S1, S2-single, S2-restart, and S3. Each has three completed runs on HA 2026.11.3, with every compared change within ±1 s. S1 run 1 failed before the readiness fix and remains in the repository as a failed record.
-- On the Hollow House at seed 42 and the default budget, the engine finds the planted lux-loop poltergeist and the `single`-mode hallway phantom. Both counterexamples are locally minimal. The Quiet House produces zero findings in the same budget.
+- On the Hollow House at seed 42 and the default budget, the engine finds the planted lux-loop poltergeist and the `single`-mode hallway phantom. Both counterexamples are locally minimal. The Quiet House produces zero findings in the same budget. These are Hauntproof output, not Home Assistant results.
 - The `for:`-only lux fix is reported as “Ghost persists”. Hysteresis and the motion-clear fix report no violation in their stated bounds; this is not a general proof.
-- `pnpm verify` passes with 2,197 engine tests, 316 web tests, 355 validation tests, and 13 guard tests. The golden suite passes 51/51.
+- `pnpm verify` passes with 2,422 engine tests, 317 web tests, 355 validation tests, and 13 guard tests. The golden suite passes 51/51.
 - The production app passes keyboard, axe, reduced-motion, responsive-viewport, CSP, and no-runtime-network checks. The deployed suite passes in Chromium, Firefox, and WebKit in CI.
 - On the recorded 2 Dec 2026 benchmark, five fresh-context runs produced a median 282 ms on the local production build and 432 ms on the deployed site on an i5-11300H with 7 GiB RAM. Raw runs are in `docs/perf/`; these are measurements of that machine, not a general guarantee.
 

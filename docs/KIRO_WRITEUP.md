@@ -4,14 +4,22 @@ Draft. Every statement below comes from `docs/KIRO_JOURNAL.md` (cited by the row
 
 ## 1. Surfaces
 
-The journal's "Surface" column has 44 rows. Grouped by surface:
+The journal's "Surface" column has 50 rows. Grouped by surface:
 
 | Surface (as written in the journal) | Rows |
 |---|---|
-| IDE, Spec mode (`IDE (Spec mode)` 5, `IDE (Spec mode, Claude Opus)` 14) | 19 |
+| IDE, Spec mode (`IDE (Spec mode)` 9, `IDE (Spec mode, Claude Opus)` 14) | 23 |
 | IDE, vibe chat (`IDE (vibe chat)` 5, `IDE (vibe chat, Claude Opus)` 18) | 23 |
-| IDE, Bugfix spec (`IDE (Bugfix spec, Claude Opus)`) | 1 |
+| IDE, Bugfix spec (`IDE (Bugfix spec, Claude Opus)` 1, `IDE (Bugfix spec, Claude Opus 5.5)` 1) | 2 |
 | IDE, Agent Hooks panel (`IDE (Agent Hooks panel)`) | 1 |
+| IDE, Ergo (`IDE (Ergo)`) | 1 |
+
+Counted with PowerShell over the table rows of `docs/KIRO_JOURNAL.md`, skipping the header and separator lines, grouping on the second column:
+
+```powershell
+$rows = Get-Content -Encoding UTF8 docs/KIRO_JOURNAL.md | Where-Object { $_ -match '^\| ' } | Select-Object -Skip 1
+$rows | ForEach-Object { ($_ -split '\|')[2].Trim() } | Group-Object
+```
 
 06 §1 also planned other surfaces. The journal has no row for any of them:
 
@@ -37,10 +45,11 @@ Types are taken from each spec's `.config.kiro` (`workflowType`, `specType`) and
 | `ingest-and-ir` | requirements-first | feature | requirements, design, tasks |
 | `sample-houses` | requirements-first | feature | requirements, design, tasks, `thread-check.md` |
 | `temporal-simulator` | design-first | feature | requirements, design, tasks |
+| `trigger-unmodelled-keys` | requirements-first | bugfix | `bugfix.md`, design, tasks |
 | `ui-shell` | requirements-first | feature | requirements, design, tasks |
 | `zero-durations` | requirements-first | bugfix | `bugfix.md`, design, tasks |
 
-That is 10 requirements-first feature specs, 1 design-first feature spec and 1 Bugfix spec.
+That is 10 requirements-first feature specs, 1 design-first feature spec and 2 Bugfix specs (13 in total).
 
 ### Spec example: `temporal-simulator` (design-first)
 
@@ -128,7 +137,7 @@ The first two hooks were created in the IDE Agent Hooks panel on 30 Nov 15:19 (c
 The journal's "Hook executions" column:
 
 - 11 rows say 0. All of them sit above the 30 Nov 15:19 row in which the first hooks were created.
-- 32 rows say "not counted".
+- 38 rows say "not counted".
 - 1 row (1 Dec 21:21) has a count: "guard-secrets-and-kiro: 1 block; verify-before-stop: 1 failing run that caught the bug".
 
 What that row's "Bugs found" text records:
@@ -174,6 +183,23 @@ Its prompt tells it to cite a file and line and a source for every finding, to l
 6. New disclosed limit: the `for:` stabilisation fix treats `for: 0` as already having `for:` and does not patch it.
 
 Commit: 82691ee. The auditor's own report is not stored in the repository; its finding is recorded in the journal and in `bugfix.md`.
+
+### The trigger-unmodelled-keys story
+
+This story started from the semantics-auditor's `attribute:` finding. Writing the spec found the other trigger keys, `enabled` and the condition keys.
+
+1. The semantics-auditor reported the `attribute:` case, where the parser dropped a key without any message (journal, 2 Dec 18:22). Writing the Bugfix spec found the rest: keys on `state` and `numeric_state` triggers that Hauntproof does not model (`attribute`, `not_from`, `not_to`, `value_template`, `options` and unknown keys) were dropped. So were unknown condition keys, and a false or non-boolean `enabled` on triggers, conditions, service actions and `delay` actions. For example, `attribute:` made the trigger watch the entity's state instead of the attribute, and nothing appeared in the coverage panel (`.kiro/specs/trigger-unmodelled-keys/bugfix.md`, Introduction). This contradicted the README's coverage-panel sentences at the time.
+2. `bugfix.md` checks each key against Home Assistant source at commit e8ded26 in a key inventory. Statements it marks [inferred] were not run against Home Assistant.
+3. Kiro ran the `trigger-unmodelled-keys` Bugfix spec in the order set in `tasks.md`:
+   - Tests first: the exploration tests were written and run on the unfixed code (task 1).
+   - A preservation baseline on the unfixed code (task 2). The combined digest was equal before and after the change: 2a00ca3c297035f1dfed4d13aa8f6fed99278196ac118a0d4ab8a3b09666532a.
+   - The change itself (task 3): a shared `enabled` classifier, a key allow-list for triggers in `triggers.ts`, an `enabled` check in `actions.ts`, and `enabled` and key checks in `conditions.ts`. These keys and `enabled` values now make the construct Opaque, and it is listed in the coverage panel.
+   - New properties and fixed examples (task 5), documentation (task 6) and integration tests (task 7).
+   - One correction during the work: the expected `coverage.supported` value in one new fixed example came from a miscalculation in the design. It was corrected in the test, `design.md` and `tasks.md`.
+4. Gates recorded in the journal: `pnpm golden` 51 of 51, the preservation digest unchanged, and the four M7 verdicts did not change. Hauntproof output, not an HA result.
+5. Not changed in code: `match` on a `state` condition (the user's decision, `bugfix.md` Introduction) and the ignored action and automation keys. They are disclosed in the README under **Ignored keys** and in the ignored-keys item of `.kiro/steering/limitations.md`.
+
+Commit: the journal row records "this commit". The auditor's own report is not stored in the repository; its finding is recorded in the journal.
 
 ## 6. Property-based testing
 
@@ -340,6 +366,20 @@ Found by searching each spec's `design.md` for property headings (causal-annotat
 
 The zero-durations preservation digest (Property 2 at simulator level) ran from a scratch test that the tasks required to be deleted after the comparison (task 7.2).
 
+**trigger-unmodelled-keys**
+
+Names are the `describe` names in `parse/bugfix-trigger-unmodelled-keys.property.test.ts`. The other tests are the `describe` blocks named in the Test column of the same spec's fixed-example file (`parse/bugfix-trigger-unmodelled-keys.test.ts`) and integration file (`parse/bugfix-trigger-unmodelled-keys.integration.test.ts`).
+
+| # | Statement | Test |
+|---|---|---|
+| 1 | Unmodelled trigger keys make the trigger Opaque | `parse/bugfix-trigger-unmodelled-keys.property.test.ts`; `parse/bugfix-trigger-unmodelled-keys.test.ts` ("bugfix: unmodelled trigger and condition keys and non-true-like enabled make the construct Opaque"); `parse/bugfix-trigger-unmodelled-keys.integration.test.ts` ("Hollow House with attribute on one state trigger (in memory)") |
+| 2 | Preservation: neutral keys, true-like `enabled` and `match` leave the parse unchanged | `parse/bugfix-trigger-unmodelled-keys.property.test.ts`; `parse/bugfix-trigger-unmodelled-keys.test.ts` ("fixed examples that hold before and after the fix") |
+| 3 | `enabled` that is not true-like makes the construct Opaque | `parse/bugfix-trigger-unmodelled-keys.property.test.ts`; `parse/bugfix-trigger-unmodelled-keys.test.ts` ("bugfix: …"); `parse/bugfix-trigger-unmodelled-keys.integration.test.ts` ("parse to simulate with disabled constructs, Hauntproof output, not an HA result") |
+| 4 | `enabled` classification matches `cv.boolean` | `parse/bugfix-trigger-unmodelled-keys.property.test.ts`; `parse/bugfix-trigger-unmodelled-keys.test.ts` ("fixed examples for the fixed code") |
+| 7 | An unknown condition key makes the condition Opaque | `parse/bugfix-trigger-unmodelled-keys.property.test.ts`; `parse/bugfix-trigger-unmodelled-keys.test.ts` ("bugfix: …") |
+
+The design's Properties 5 and 6 have no new test file. Property 5 (parser-wide invariants) runs through generators extended for this spec in `parse/coverage.property.test.ts`, `parse/legacyModern.property.test.ts`, `parse/determinism.property.test.ts` and `parse/neverThrows.property.test.ts`; each file marks the extension with a "Spec trigger-unmodelled-keys (design Property 5)" comment. Property 6 (downstream results unchanged) re-runs the existing simulator, explorer, fix, environment, spec and annotation suites (`tasks.md`, task 5.6). Like zero-durations, the preservation digest ran from a scratch test that the tasks required to be deleted after the comparison (task 7.4).
+
 ### Bugs a property or hook caught
 
 From the journal's "Bugs found" column only. "Where" says whether the fault was in product code, the spec or the test.
@@ -381,17 +421,41 @@ Powers: not used.
 
 ## 8. HA agreement
 
-Agrees with real Home Assistant on the 4 scenarios we tested (results in `validation/REPORT.md`): S1, S2-single, S2-restart and S3, with 3 completed runs each on HA 2026.11.3 and every change matched within ±1 s. S1 run 1 failed before the readiness fix and is kept as a failed record.
+From [`validation/REPORT.md`](../validation/REPORT.md) and `validation/summary.json`, in the report's wording:
+
+- "Agrees with real Home Assistant on the 4 scenarios we tested (results in repo)."
+- "4 of 4 P0 scenarios with 3 completed Runs agree": s1, s2-single, s2-restart and s3, each with verdict agree and 3 completed Runs. `summary.json` gives `scenariosRun` 4, `scenariosAgree` 4, `runs` 3 for each scenario, and an empty `disagreeOrNotRun`.
+- "Tolerance: ±1000 ms on each offset from T0."
+- HA_Version: `2026.11.3`, for every scenario.
+- S1 run-1: "failed (automations_not_on)". The report lists it under "Runs not counted" and keeps its Run_Record.
 
 ## 9. Numbers summary
 
 | Item | Value |
 |---|---|
-| Engine tests (latest journal row) | 2,197 |
-| Web tests (latest journal row) | 316 |
-| Validation tests (latest journal row) | 355 |
-| Guard tests (latest journal row) | 13 |
-| Journal rows | 49 |
-| Specs in `.kiro/specs/` | 12 |
+| Engine tests (latest journal row, final `pnpm verify` of trigger-unmodelled-keys) | 2,422 in 223 files |
+| Web tests (same run) | 317 in 26 files |
+| Validation tests (same run) | 355 in 28 files |
+| Guard tests (same run) | 13 |
+| Journal rows | 50 |
+| Specs in `.kiro/specs/` | 13 |
 | Hooks in `.kiro/hooks/` | 4 |
-| Named properties in the specs' `design.md` files | 107 |
+| Named properties in the specs' `design.md` files | 114 |
+
+How the counts were made (PowerShell, from the repository root):
+
+- Journal rows: the command in section 1.
+- Specs: `(Get-ChildItem .kiro/specs -Directory).Count` gives 13.
+- Hooks: `(Get-ChildItem .kiro/hooks -File).Count` gives 4.
+- Properties: the method of section 6. In each spec's `design.md`, collect the numbers of lines that start with `Property N` (optionally after `#` or `**`) and of table rows that start with `| PN |`, then count the distinct numbers per spec and add them up. Per spec: causal-annotation 10, environment-model 10, explorer 12, fix-and-reverify 18, ha-agreement 8, haunted-twin-ui 0, house-spec-and-monitors 12, ingest-and-ir 7, sample-houses 0, temporal-simulator 20, trigger-unmodelled-keys 7, ui-shell 6, zero-durations 4. Without trigger-unmodelled-keys the same command gives the earlier total of 107.
+
+```powershell
+Get-ChildItem .kiro/specs -Directory | ForEach-Object {
+  $f = Join-Path $_.FullName 'design.md'
+  if (Test-Path $f) {
+    $m = Select-String -Path $f -Pattern '^(#+\s*|\*\*)?Property (\d+)\b|^\|\s*P(\d+)\s*\|' -AllMatches
+    $nums = $m | ForEach-Object { $g = $_.Matches[0].Groups; if ($g[2].Success) { $g[2].Value } else { $g[3].Value } } | Sort-Object { [int]$_ } -Unique
+    "{0}: {1}" -f $_.Name, @($nums).Count
+  }
+}
+```
