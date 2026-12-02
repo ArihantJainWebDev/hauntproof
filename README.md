@@ -13,7 +13,13 @@
 [![Runs in your browser](https://img.shields.io/badge/runs%20in-your%20browser-5EEAD4?labelColor=0B0D10)](https://dhruv-mishra-dm.github.io/hauntproof/)
 [![Built with Kiro](https://img.shields.io/badge/built%20with-Kiro-A78BFA?labelColor=0B0D10)](.kiro)
 
-**[Try it live](https://dhruv-mishra-dm.github.io/hauntproof/)** · [How it works](#how-it-works) · [Quick start](#quick-start) · [Limits](#limits-and-assumptions) · [Journal](docs/KIRO_JOURNAL.md)
+**[Try it live](https://dhruv-mishra-dm.github.io/hauntproof/)** · [Watch the demo](docs/demo/) · [How it works](#how-it-works) · [Quick start](#quick-start) · [Limits](#limits-and-assumptions) · [Journal](docs/KIRO_JOURNAL.md)
+
+<br>
+
+<a href="docs/demo/hauntproof-demo.mp4"><img alt="Hauntproof demo video, 2:18. Click to play." src="docs/assets/demo-poster.jpg" width="100%"></a>
+
+<sub><b><a href="docs/demo/hauntproof-demo.mp4">▶ Watch the 2:18 demo</a></b> · <a href="docs/demo/">chapters and how it was made</a> · real recording at seed 42, synthetic narration</sub>
 
 </div>
 

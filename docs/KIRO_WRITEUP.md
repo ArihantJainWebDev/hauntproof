@@ -437,7 +437,7 @@ From [`validation/REPORT.md`](../validation/REPORT.md) and `validation/summary.j
 | Web tests (same run) | 317 in 26 files |
 | Validation tests (same run) | 355 in 28 files |
 | Guard tests (same run) | 13 |
-| Journal rows | 50 |
+| Journal rows | 51 |
 | Specs in `.kiro/specs/` | 13 |
 | Hooks in `.kiro/hooks/` | 4 |
 | Named properties in the specs' `design.md` files | 114 |

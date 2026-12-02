@@ -11,7 +11,7 @@ Find the ghosts that live between your automations.
 - Live: https://dhruv-mishra-dm.github.io/hauntproof/
 - Repository: https://github.com/Dhruv-Mishra-dm/hauntproof
 - Kiro write-up: `docs/KIRO_WRITEUP.md`
-- Video: add the final public URL after the Friday take
+- Video (repo copy, 2:18): https://github.com/Dhruv-Mishra-dm/hauntproof/blob/main/docs/demo/hauntproof-demo.mp4 (Devpost needs a YouTube, Vimeo or Youku link: upload this file there and paste that URL into the form)
 
 ## Inspiration
 
