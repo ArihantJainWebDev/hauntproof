@@ -58,7 +58,7 @@ Source: docs/planning/02 §7–8, 03, 07, 01, 09.
 - **Brightness:** in P0 every light that is on counts at full brightness (brightnessFraction = 1). Dimmed lights are not modelled.
 - HA agreement validates automation semantics and coupling, not real-world lux physics (the harness's template formula encodes the same model).
 - Exploration is bounded (defaults: 300 runs, ≤20 commands, 8 s timeout, 24 simulated hours per run). A result of "no violation" is a bound, not a proof.
-- A single-state `for:` leave-and-return timer restart is inferred, not documented, until validated.
+- A single-state `for:` leave-and-return timer restart was inferred before M9. S3 now agrees with real Home Assistant on that behaviour in the three recorded runs; other `for:` variants remain outside the agreement claim.
 - Hysteresis fix depends on the modelled light contribution. Real sensors and other lights may differ. `for:` often only slows a loop. Restart mode may cut short a sequence that should finish.
 - A trigger with `for: 0` behaves like a trigger without `for:`, but the `for:` stabilisation fix treats it as already having `for:` and does not patch it.
 - Unvalidated product assumptions: users will write EARS specs; misconfigurations are common; installers would use the tool.
