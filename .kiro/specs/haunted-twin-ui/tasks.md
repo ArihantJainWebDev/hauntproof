@@ -19,7 +19,7 @@ The production app holds a real séance: the explorer runs in the engine Web Wor
 | 7.2–7.4 Fix drawer | Done against typed `FixResult`s. Apply patches the editor text from `FixResult.diff` (`features/fixes/applyDiff.ts`, property-tested), closes the drawer and shows a notice with Undo; a diff that no longer matches the text is refused with the line number. A `ghost_persists` or `new_ghost_introduced` outcome can be replayed in the Replay tab with a way back. Assumes M7 emits a unified diff against the source YAML, as the `FixResult.diff` comment says. |
 | 8.1 Export | Done. Markdown and versioned JSON in the export panel; patched YAML from each fix card ("Download patched YAML", fixed name `hauntproof-patched-automations.yaml`), only once a `FixResult` exists. |
 | House-spec service | Production and dev builds now use the real EARS engine (`services/specCheck.ts`, `parseHouseSpec` against the IR and layout entities). The scripted spec-check mock is removed. |
-| 9.1–9.3 Gates | Run on `m8-complete`: root typecheck, engine and web Vitest (web 198 tests), production and test builds, the build-output scans, and Playwright (11 tests, keyboard, axe both themes including the replay drawer, viewport sweep, reduced motion, no network). 9.2 done: Playwright now also covers the keyboard exorcise flow (replay to the last step, Apply, patched-YAML download, Undo) and axe on the evidence replay, applied-fix notice and share-link states. 9.4 (benchmark) and 9.5 (release tag) wait for the connected engine. |
+| 9.1–9.5 Gates | 9.1–9.3 ran on `m8-complete`: root typecheck, engine and web Vitest, production and test builds, output scans, and Playwright (keyboard, axe both themes including the replay drawer, viewport sweep, reduced motion, no network). 9.2 also covers the keyboard exorcise flow and axe on evidence replay, applied-fix notice and share-link states. 9.4 re-ran on 2 Dec 2026 at `629b8bd` after the zero-durations engine change: median 282 ms local production build and 432 ms deployed, raw runs in `docs/perf/2026-12-02-*.json`. 9.5 records the journal and release candidate from those outputs. |
 | M6 annotations | Done (1 Dec). Protocol version 2: `done` carries one `FindingAnnotation` per finding (the engine's `TraceAnnotation`, or a plain reason). The worker calls `annotateCounterexample` with the explorer's IR and layout. Causal rows show the engine's line, trigger text, condition results with the values checked, outcome, report links and flip counts; the twin takes its edge, flip counter (windowed, automation flips only) and lux changes from the annotation, and every room's lux from `roomLux` (labelled "modelled"). Without an annotation the replay says why and falls back to the raw trace. Playback from before the violation now stops on it (the lux loop: step 49 of 1,205); Play again continues. |
 | 8.2 Share links | Done: workspace-only payload in the fragment, 8,192-character cap, confirmation before replacing. |
 | 8.3 Export menu | Done in `ExportPanel`, with download tests. |
@@ -85,12 +85,12 @@ Implement M8b after `.kiro/specs/ui-shell` is complete. Work from typed contract
   - [x] 8.3 Add export menu states and download tests. Ensure share import never overwrites the current workspace without confirmation.
   - [x] 8.4 Commit and push to `upstream`.
 
-- [ ] 9. Frontend release gates
+- [x] 9. Frontend release gates
   - [x] 9.1 Run `pnpm -F @hauntproof/web test`, web typecheck, production build, test build, and engine tests. Fix failures before proceeding.
   - [x] 9.2 Run Playwright keyboard replay, axe across both themes and all drawer states, reduced-motion, viewport sweep at 375/900/1280/1920, focus return, export downloads, and no-horizontal-scroll tests.
   - [x] 9.3 Run production scans for mock markers, inline scripts, CSP, runtime network calls, unsafe HTML APIs, user-controlled SVG, banned styles, forbidden claims, remote fonts, and audio.
-  - [x] 9.4 Run only the documented performance benchmark if the app is release-ready. Record real median output and machine/build details; otherwise leave the result unfilled. (Run at `4a4c5e0`, raw output in `docs/perf/`. Re-run before the 9.5 tag if app code changes.)
-  - [ ] 9.5 Add a journal entry from actual outputs, commit, push to `upstream`, and tag the release candidate only after every release blocker passes.
+  - [x] 9.4 Run only the documented performance benchmark if the app is release-ready. Record real median output and machine/build details; otherwise leave the result unfilled. (Re-run at `629b8bd` on 2 Dec 2026 after the zero-durations engine change; raw output in `docs/perf/2026-12-02-*.json`: median 282 ms local production, 432 ms deployed.)
+  - [x] 9.5 Add a journal entry from actual outputs, commit, push to `upstream`, and tag the release candidate only after every release blocker passes.
 
 ## Dependency graph
 

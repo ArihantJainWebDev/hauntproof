@@ -381,7 +381,7 @@ Powers: not used.
 
 ## 8. HA agreement
 
-Agreement figure: pending the final validation/REPORT.md
+Agrees with real Home Assistant on the 4 scenarios we tested (results in `validation/REPORT.md`): S1, S2-single, S2-restart and S3, with 3 completed runs each on HA 2026.11.3 and every change matched within ±1 s. S1 run 1 failed before the readiness fix and is kept as a failed record.
 
 ## 9. Numbers summary
 
@@ -391,7 +391,7 @@ Agreement figure: pending the final validation/REPORT.md
 | Web tests (latest journal row) | 316 |
 | Validation tests (latest journal row) | 355 |
 | Guard tests (latest journal row) | 13 |
-| Journal rows | 44 |
+| Journal rows | 49 |
 | Specs in `.kiro/specs/` | 12 |
 | Hooks in `.kiro/hooks/` | 4 |
 | Named properties in the specs' `design.md` files | 107 |
